@@ -1,0 +1,5 @@
+# Historial de prompts — Prueba técnica Instaleap
+
+Solo se incluirán prompts con una solicitud concreta de cambio, suficientemente estructurados y aprobados expresamente por el usuario antes de registrarlos.
+Cada entrada identificará el prompt original y su fecha. Las decisiones y resultados se documentarán en DEVELOPMENT_LOG.md.
+
