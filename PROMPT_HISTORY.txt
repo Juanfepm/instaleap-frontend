@@ -1,5 +1,64 @@
 # Historial de prompts — Prueba técnica Instaleap
 
-Solo se incluirán prompts con una solicitud concreta de cambio, suficientemente estructurados y aprobados expresamente por el usuario antes de registrarlos.
-Cada entrada identificará el prompt original y su fecha. Las decisiones y resultados se documentarán en DEVELOPMENT_LOG.md.
+Solo se registran prompts claros y estructurados que solicitan un cambio concreto,
+con autorización expresa del usuario. Se conserva el prompt original y se incluye
+su propósito, las decisiones tomadas, lo aceptado y lo modificado o rechazado, con
+sus motivos. Cuando el propósito no se explicita, se resume a partir del contexto.
+Las decisiones y resultados relevantes también se documentarán en DEVELOPMENT_LOG.md.
+
+========================================================================
+PROMPT 001
+Fecha: 16/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+Bueno teniendo en cuenta todo esto debemos empezar con algunas cosas.
+
+1. Crea una carpeta dentro de mi pc en la cual se va a ubicar el proyecto y en el cual tambien tendré acceso desde el vs code
+2. Crea un repositorio con el mismo nombre en el cual será almacenado todo el workspace
+3. No tendremos 4 días para ejecutar la prueba, debemos entregar la prueba entre hoy y mañana por lo cual debemos acelerar un poco el ritmo
+4. Una vez empecemos con el proyecto en si, crea un archivo txt el cual estará en la carpeta del proyecto y tambien se subirá al repositorio el cual estará un historial de los prompts empleados, sin embargo para almacenarlos debes analizar que el prompt esté bien estructurado, sea un prompt que ejerza cambios y no solo sea una pregunta basica, a demas me debes pedir autorización para añadir ese prompt en el txt del historial
+
+
+
+Anexo pregunta ¿Puedes incorporar las skills de frontend que usamos en el proyecto de debupa a las skills de este proyecto? Ya que el html y css que usé para entrenar la ia es la forma de programar que sé.
+
+En caso de que se pueda, añadelo a las skills de este proyecto
+
+PROPÓSITO Y CONTEXTO
+
+Preparar el entorno de trabajo de la prueba técnica para la vacante de aprendiz
+Frontend en Instaleap, disponer de control de versiones, adaptar la asistencia
+de IA al estilo de programación que el candidato conoce y acelerar el desarrollo
+para entregar el 17 de diciembre de 2026. Mantener transparencia sobre el uso de IA.
+
+DECISIONES Y QUÉ SE ACEPTÓ (CON MOTIVOS)
+
+- Crear una carpeta local llamada instaleap-frontend e inicializar Git en main:
+  permite abrir el proyecto en VS Code y mantener un historial de cambios
+  atómicos. Se comprobó la presencia de Git, Node.js y npm.
+- Usar el mismo nombre para el repositorio remoto. Se propuso que sea privado
+  durante el desarrollo para no exponer públicamente el trabajo sin autorización.
+- Priorizar los requisitos obligatorios de la prueba sobre los opcionales para
+  cumplir el nuevo plazo, sin sacrificar la comprensión del código.
+- Crear PROMPT_HISTORY.txt y registrar solo solicitudes concretas de cambio
+  autorizadas. El historial complementa la bitácora de desarrollo exigida.
+- Conservar las reglas útiles de debupa-frontend sobre HTML semántico,
+  indentación, nomenclatura, CSS organizado y código legible.
+
+QUÉ SE MODIFICÓ O RECHAZÓ (CON MOTIVOS)
+
+- No se trasladó literalmente la skill de Debupa ni su código: se adaptaron
+  sus convenciones a Angular, TypeScript y Tailwind CSS v3 porque son requisitos
+  obligatorios de la prueba. Los contratos de componentes exigidos en inglés
+  tendrán prioridad y no se editará el proyecto anterior.
+- La skill adaptada y las instrucciones del asistente permanecen locales y
+  excluidas del repositorio para separar la configuración de asistencia del
+  código y documentación que se entregarán.
+- El repositorio Git local está inicializado. La configuración remota requiere
+  completar el acceso y la creación del repositorio en GitHub; se verificará
+  el enlace antes de declarar completada la publicación.
+========================================================================
 
