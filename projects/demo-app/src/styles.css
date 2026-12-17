@@ -126,7 +126,11 @@
   ../../../angular.json -> projects.demo-app.architect.build.options.styles
   registra este CSS como global para la aplicación iniciada en main.ts.
   app/app.component.css -> utiliza las variables con var() para el fondo,
-  los selectores, los radios, los espaciados y el panel de resultados.
+  los selectores, los radios y los espaciados del layout.
+  ../../ui-lib/src/lib/button/button.component.css y
+  ../../ui-lib/src/lib/card/card.component.css -> reciben los tokens por
+  herencia CSS; el primero define botones y el segundo la superficie,
+  borde y padding de las tarjetas, incluido el panel de resultados.
   app/app.component.html -> recibe fuente, colores base, foco y utilidades.
   ../../../tailwind.config.js -> referencia las variables para generar
   utilidades como bg-panel, border-primario y rounded-control.

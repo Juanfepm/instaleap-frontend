@@ -122,20 +122,13 @@
 
 /* Panel de resultados */
 #resultados {
-  background-color: var(--color-panel);
-  border: var(--borde-acento) solid var(--color-primario);
-  border-radius: var(--radio-lg);
   flex: 1 1 0%;
-  gap: var(--espacio-lg);
   min-height: 0;
   min-width: 0;
-  padding: var(--espacio-md);
 }
 
-#titulo-resultados {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.25;
+#resultados > ui-card {
+  flex: 1 1 0%;
 }
 
 #contenedor-tabla {
@@ -147,14 +140,23 @@
   overflow: auto;
 }
 
-/* Muestra temporal del primer componente de la librería. */
+/* Muestra temporal de los componentes de la librería. */
+#pruebas-componentes {
+  gap: var(--espacio-xl);
+  margin: auto;
+  padding: var(--espacio-lg);
+  width: min(100%, 760px);
+}
+
+#prueba-tarjetas,
 #prueba-botones {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-lg);
-  margin: auto;
-  padding: var(--espacio-lg);
-  width: min(100%, 560px);
+}
+
+#variantes-tarjeta {
+  gap: var(--espacio-lg);
 }
 
 #titulo-prueba-botones {
@@ -167,7 +169,8 @@
   gap: var(--espacio-sm);
 }
 
-#contador-clics {
+#contador-clics,
+#encabezado-pulsado {
   color: var(--color-hielo);
   font-weight: 600;
 }
@@ -225,23 +228,11 @@
   #filtros {
     gap: var(--espacio-xl);
   }
-
-  #resultados {
-    padding: 20px;
-  }
-
-  #titulo-resultados {
-    font-size: 28px;
-  }
 }
 
 @media (min-width: 1536px) {
   #imagen-titulo {
     max-width: 400px;
-  }
-
-  #resultados {
-    padding: var(--espacio-xl);
   }
 }
 
@@ -281,11 +272,15 @@
   #filtros, .filtro, .etiqueta_filtro, .campo_provisional -> cajas y etiquetas.
   .selector_provisional -> ambos select id recurso y estado: fondo, borde,
   radio, altura y padding; .campo_provisional::after -> flecha.
-  #resultados, #titulo-resultados, #contenedor-tabla, #mensaje-construccion
-  -> panel, título y área de resultados.
-  #prueba-botones, #titulo-prueba-botones, .grupo_botones y #contador-clics
-  -> distribución de la muestra temporal; no modifican los botones internos
-  que se estilizan en ../../../ui-lib/src/lib/button/button.component.css.
+  #resultados y #resultados > ui-card -> tamaño y posición del panel;
+  el fondo, título, borde y padding internos pasan a
+  ../../../ui-lib/src/lib/card/card.component.css. #contenedor-tabla
+  mantiene el scroll del contenido proyectado dentro de ui-card.
+  #pruebas-componentes, #prueba-tarjetas, #variantes-tarjeta, #encabezado-pulsado,
+  #prueba-botones, #titulo-prueba-botones, .grupo_botones, #contador-clics y
+  #mensaje-construccion -> distribución de los ejemplos temporales.
+  Los botones internos se estilizan en
+  ../../../ui-lib/src/lib/button/button.component.css.
   #pie y #enlace-api -> footer y enlace.
 
   Ejemplo: ../styles.css (--color-primario) -> border de .selector_provisional

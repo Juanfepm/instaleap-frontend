@@ -154,3 +154,25 @@ Los prompts iniciales autorizados y el resumen de las decisiones se encuentran e
   en un navegador, tanto móvil como escritorio.
 - Se conserva el trabajo local para el visto bueno. El siguiente componente
   será ui-card; no se modificó el historial de prompts en esta fase.
+
+## 17 de diciembre de 2026 - Componente ui-card
+
+- Tras la aprobación del usuario, se creó el commit 320bfbd de ui-button.
+  El push desde el asistente falló por autenticación de Git; el usuario
+  realizó el push y se comprobó que main quedó al día con origin/main.
+- Se implementó CardComponent standalone y OnPush. El título es obligatorio,
+  subtitle acepta null y elevation tiene flat como valor por defecto. El
+  encabezado usa un botón nativo para emitir headerClicked con ratón/teclado.
+- La plantilla incorpora ng-content para permitir texto, otros componentes
+  o contenido de tablas sin acoplar la tarjeta a los datos de la demo. El
+  panel de resultados real usa outlined; las muestras internas usan flat y
+  raised. Se movieron los estilos del panel a Card, conservando su estructura
+  y el contenedor independiente de scroll de la aplicación.
+- Se mantuvieron tokens, fallbacks, convenciones de nombres en español y
+  comentarios de conexiones HTML/CSS. No se cambiaron los servicios de datos.
+- Pasaron npm run build:lib, ngc --noEmit para la demo, npm run test:card
+  (3), npm run test:button (3) y npm run test:api (4). También se verificaron
+  las utilidades generadas por Tailwind, los tokens y los IDs únicos.
+  La nueva vista se debe comprobar en el navegador con ng serve actualizado.
+- Se conserva el código de ui-card local hasta que el usuario lo apruebe.
+  No se añadió un prompt al historial al tratarse de la aprobación del paso anterior.

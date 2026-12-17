@@ -302,7 +302,13 @@ verificó en el navegador a 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080 p
 `ui-button` ya implementa las tres variantes y tamaños, así como los
 estados disabled y loading con spinner; usa los tokens acordados y el
 mínimo de 44 px. La muestra temporal de la demo no modifica los mockups
-finales. Card, Select, Table y la UI final siguen pendientes.
+finales. `ui-card` implementa las tres elevaciones, título y subtítulo
+opcional, encabezado interactivo y contenido proyectado. La tarjeta
+outlined reemplaza el contenedor visual del panel de resultados sin alterar
+el desplazamiento previsto: el encabezado permanece fijo y el consumidor
+controla el scroll de `#contenedor-tabla`. Los rellenos son 12/20/24 px
+en móvil/HD/Full HD y el radio es 16 px. Select, Table y la UI final siguen
+pendientes.
 
 
 ### Convención de código HTML/CSS aprobada

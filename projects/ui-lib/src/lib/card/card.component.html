@@ -1,0 +1,36 @@
+<article class="tarjeta flex flex-col" [attr.data-elevacion]="elevation()">
+  <header class="cabecera_tarjeta">
+    <h2>
+      <button
+        type="button"
+        class="encabezado_tarjeta flex flex-col"
+        (click)="alPulsarEncabezado()"
+      >
+        <span class="titulo_tarjeta">{{ title() }}</span>
+
+        @if (subtitle()) {
+          <span class="subtitulo_tarjeta">{{ subtitle() }}</span>
+        }
+      </button>
+    </h2>
+  </header>
+
+  <div class="contenido_tarjeta flex flex-col">
+    <ng-content></ng-content>
+  </div>
+</article>
+
+<!--
+  CONEXIONES DE ESTA PLANTILLA
+
+  card.component.ts -> templateUrl carga este HTML; aporta title(),
+  subtitle(), elevation() y alPulsarEncabezado(), que emite headerClicked.
+  card.component.css -> .tarjeta, data-elevacion, .cabecera_tarjeta,
+  .encabezado_tarjeta, .titulo_tarjeta, .subtitulo_tarjeta y .contenido_tarjeta.
+  ../../../../../tailwind.config.js -> escanea flex y flex-col de la plantilla.
+  ../../public-api.ts -> exporta CardComponent mediante el paquete 'ui-lib'.
+  ng-content -> recibe el HTML escrito entre <ui-card> y </ui-card> por
+  el componente consumidor. En la demo, el contenido y sus eventos siguen
+  perteneciendo a ../../../../demo-app/src/app/app.component.html y .ts.
+  No hay IDs fijos porque se pueden renderizar varias tarjetas a la vez.
+-->

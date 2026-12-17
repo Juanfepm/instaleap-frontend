@@ -8,6 +8,7 @@
     "build:lib": "ng build ui-lib",
     "watch:lib": "ng build ui-lib --watch",
     "test:button": "node --test scripts/comprobar-boton.mjs",
+    "test:card": "node --test scripts/comprobar-tarjeta.mjs",
     "test:api": "node scripts/comprobar-api.mjs",
     "test:api:real": "node scripts/comprobar-api.mjs --real"
   },

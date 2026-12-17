@@ -19,8 +19,8 @@ a la entrega final ni certifica que funcionen componentes todavía sin código.
 | TypeScript en modo estricto | Verificado | `tsconfig.json`: strict y strictTemplates habilitados. |
 | Tailwind CSS v3 | Verificado | Dependencia v3; configuración con plantillas de ambos proyectos. |
 | Workspace con una librería y una aplicación demo | Verificado | `projects/ui-lib` y `projects/demo-app`; se compilan por separado y mediante `npm run build`. |
-| Componentes standalone, OnPush, Signal APIs | Parcial | AppComponent y ButtonComponent son standalone/OnPush; Button usa input() y output(). Card, Select (model()) y Table aún faltan. |
-| Prefijo consistente, exportación pública, uso de la librería como paquete | Parcial | `ui-button` está exportado en `public-api.ts` y la demo importa `ButtonComponent` desde `ui-lib`, cuyo alias apunta a dist. Faltan los otros componentes. |
+| Componentes standalone, OnPush, Signal APIs | Parcial | AppComponent, ButtonComponent y CardComponent son standalone/OnPush; Button y Card usan input() y output(). Select (model()) y Table aún faltan. |
+| Prefijo consistente, exportación pública, uso de la librería como paquete | Parcial | `ui-button` y `ui-card` están exportados en `public-api.ts` y la demo importa ambos desde `ui-lib`, cuyo alias apunta a dist. Faltan Select y Table. |
 | Tipado estricto, no any y contratos públicos documentados | Parcial | Modelos de la API y métodos/signals del servicio definidos y documentados; falta completar los contratos de ui-lib. |
 
 ## 2. Componentes obligatorios
@@ -32,7 +32,7 @@ contratos exigidos conservan el inglés.
 | Componente | Contrato por implementar | Estado |
 | --- | --- | --- |
 | Button | `label: string`, `variant: 'primary' \| 'secondary' \| 'danger'`, `size: 'sm' \| 'md' \| 'lg'`, `disabled`, `loading`; output `clicked: void`, no emitir si está disabled/loading y mostrar spinner inline. | Verificado en compilación y lógica; falta revisión visual |
-| Card | `title`, `subtitle: string \| null`, `elevation: 'flat' \| 'raised' \| 'outlined'`; output `headerClicked: void` y proyección mediante ng-content. | Planificado |
+| Card | `title`, `subtitle: string \| null`, `elevation: 'flat' \| 'raised' \| 'outlined'`; output `headerClicked: void` y proyección mediante ng-content. | Implementado |
 | Select | `options` con objetos label/value, `label`, `placeholder`, `loading`, `disabled`; model `value: string \| null`, output `selectionChange` con el objeto de opción seleccionado. | Planificado |
 | Table | `columns: TableColumn[]` (key/header), `rows: T[]` genéricas, `loading` con skeleton, `emptyMessage`, `errorMessage: string \| null`; output `actionTriggered` con `{ action: 'view' \| 'delete', row: T }`. | Planificado |
 
@@ -128,7 +128,7 @@ documentar la entrega completa.
 | Fuentes y gráficos locales | Verificado en código | Se comprobaron las rutas de los cinco TTF, fondo y título. |
 | Estructura semántica Mobile First | Verificado en código | app.component.html con IDs únicos, labels y contenedor de resultados independiente. |
 | Aplicación standalone / OnPush | Verificado | Se conserva AppComponent con plantilla y CSS separados; el compilador Angular acepta la plantilla y TypeScript. |
-| Selectores, Card, Button y Table de ui-lib | Parcial | Button está implementado; los controles provisionales y el panel se reemplazarán al completar los demás componentes. |
+| Selectores, Card, Button y Table de ui-lib | Parcial | Button y Card están implementados; Card contiene los ejemplos provisionales y los selectores y la tabla se reemplazarán al completar Select y Table. |
 | Datos en el frontend | Pendiente | La interfaz aún no consume el servicio; se introducirán muestras estáticas para probar los componentes antes de la integración. |
 | Visualización en navegador | Verificado en la base | El servidor local respondió y la base Angular se revisó a 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080 px. La UI final y la integración siguen pendientes. |
 
@@ -180,3 +180,23 @@ en esta fase. No se han añadido dependencias.
   y probar el evento mediante el botón nativo en el navegador.
 - No se añadieron dependencias. Card, Select, Table y la integración final
   siguen pendientes. Los cambios esperan aprobación antes del commit.
+
+## 10. Segundo componente reutilizable: ui-card
+
+- CardComponent se exporta en public-api.ts y se consume por el import de
+  paquete `ui-lib`. Es standalone, OnPush y usa input()/output() para los
+  tres contratos obligatorios y el evento headerClicked de la prueba.
+- title obligatorio, subtitle null por defecto y elevation flat por defecto.
+  La cabecera usa un botón HTML para poder activarla con teclado; el resto
+  del contenido no dispara ese evento. `ng-content` acepta cualquier contenido
+  proyectado, incluido ui-button, sin depender de la API.
+- Se trasladó la superficie, radio, borde, título y padding responsive del
+  panel al CSS de la tarjeta. La demo usa la variante outlined en resultados y
+  muestras flat/raised; `#contenedor-tabla` conserva su scroll independiente.
+- Verificación: compilación de ui-lib y ngc --noEmit correctas. Las tres
+  pruebas de tarjeta confirmaron contrato, valores por defecto, emisión y
+  punto de proyección del paquete. Pasaron tres pruebas de botón y cuatro de
+  API; Tailwind y los IDs se comprobaron. La prueba automática no renderiza
+  el DOM: se requiere revisar la nueva versión en el navegador.
+- Select, Table, conexión con el servicio, diálogos y acciones reales de la
+  demo siguen pendientes. No se añadieron dependencias.

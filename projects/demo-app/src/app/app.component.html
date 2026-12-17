@@ -58,42 +58,71 @@
       </div>
     </section>
 
-    <!-- Este panel se convertirá en ui-card al implementar la librería. -->
-    <section id="resultados" aria-labelledby="titulo-resultados" class="flex flex-col">
-      <h2 id="titulo-resultados">
-        Characters
-      </h2>
+    <section id="resultados" aria-label="Characters" class="flex flex-col">
+      <ui-card
+        title="Characters"
+        elevation="outlined"
+        (headerClicked)="registrarEncabezado('Characters')"
+      >
+        <!-- Solo este contenedor se desplazará cuando existan registros. -->
+        <div id="contenedor-tabla" class="flex">
+          <!-- Contenido temporal que Angular proyecta dentro de ui-card. -->
+          <div id="pruebas-componentes" class="flex flex-col">
+            <section id="prueba-tarjetas" aria-label="Card component preview">
+              <div id="variantes-tarjeta" class="grid grid-cols-1 sm:grid-cols-2">
+                <ui-card
+                  title="Flat"
+                  subtitle="No shadow"
+                  elevation="flat"
+                  (headerClicked)="registrarEncabezado('Flat')"
+                >
+                  <p>Projected text.</p>
+                </ui-card>
 
-      <!-- Solo este contenedor se desplazará cuando existan registros. -->
-      <div id="contenedor-tabla" class="flex">
-        <!-- Ejemplos temporales para probar ui-button antes de integrar datos. -->
-        <section id="prueba-botones" aria-labelledby="titulo-prueba-botones">
-          <h3 id="titulo-prueba-botones">Button component — preview</h3>
+                <ui-card
+                  title="Raised"
+                  subtitle="Soft shadow"
+                  elevation="raised"
+                  (headerClicked)="registrarEncabezado('Raised')"
+                >
+                  <ui-button label="Projected button" size="sm" (clicked)="registrarClic()"></ui-button>
+                </ui-card>
+              </div>
 
-          <div class="grupo_botones flex flex-wrap">
-            <ui-button label="Primary" (clicked)="registrarClic()"></ui-button>
-            <ui-button label="Secondary" variant="secondary" (clicked)="registrarClic()"></ui-button>
-            <ui-button label="Danger" variant="danger" (clicked)="registrarClic()"></ui-button>
+              <p id="encabezado-pulsado" aria-live="polite">
+                Last header: {{ encabezadoPulsado() ?? 'None' }}
+              </p>
+            </section>
+
+            <section id="prueba-botones" aria-labelledby="titulo-prueba-botones">
+              <h3 id="titulo-prueba-botones">Button component — preview</h3>
+
+              <div class="grupo_botones flex flex-wrap">
+                <ui-button label="Primary" (clicked)="registrarClic()"></ui-button>
+                <ui-button label="Secondary" variant="secondary" (clicked)="registrarClic()"></ui-button>
+                <ui-button label="Danger" variant="danger" (clicked)="registrarClic()"></ui-button>
+              </div>
+
+              <div class="grupo_botones flex flex-wrap">
+                <ui-button label="Small" size="sm" (clicked)="registrarClic()"></ui-button>
+                <ui-button label="Medium" size="md" (clicked)="registrarClic()"></ui-button>
+                <ui-button label="Large" size="lg" (clicked)="registrarClic()"></ui-button>
+              </div>
+
+              <div class="grupo_botones flex flex-wrap">
+                <ui-button label="Disabled" [disabled]="true" (clicked)="registrarClic()"></ui-button>
+                <ui-button label="Loading" [loading]="true" (clicked)="registrarClic()"></ui-button>
+              </div>
+
+              <p id="contador-clics" aria-live="polite">Clicks recorded: {{ clics() }}</p>
+            </section>
+
+            <p id="mensaje-construccion">
+              The results table and filters are still under construction.
+            </p>
           </div>
-
-          <div class="grupo_botones flex flex-wrap">
-            <ui-button label="Small" size="sm" (clicked)="registrarClic()"></ui-button>
-            <ui-button label="Medium" size="md" (clicked)="registrarClic()"></ui-button>
-            <ui-button label="Large" size="lg" (clicked)="registrarClic()"></ui-button>
-          </div>
-
-          <div class="grupo_botones flex flex-wrap">
-            <ui-button label="Disabled" [disabled]="true" (clicked)="registrarClic()"></ui-button>
-            <ui-button label="Loading" [loading]="true" (clicked)="registrarClic()"></ui-button>
-          </div>
-
-          <p id="contador-clics" aria-live="polite">Clicks recorded: {{ clics() }}</p>
-
-          <p id="mensaje-construccion">
-            The results table and filters are still under construction.
-          </p>
-        </section>
-      </div>
+        </div>
+      </ui-card>
     </section>
   </main>
 
@@ -113,8 +142,9 @@
 
   Archivos de los que recibe estilos:
   app.component.css -> IDs: aplicacion, encabezado, titulo-principal,
-  imagen-titulo, subtitulo, contenido, filtros, resultados, titulo-resultados,
-  contenedor-tabla, prueba-botones, titulo-prueba-botones, contador-clics,
+  imagen-titulo, subtitulo, contenido, filtros, resultados,
+  contenedor-tabla, pruebas-componentes, prueba-tarjetas, variantes-tarjeta,
+  encabezado-pulsado, prueba-botones, titulo-prueba-botones, contador-clics,
   mensaje-construccion, pie y enlace-api.
   app.component.css -> clases: filtro, etiqueta_filtro, campo_provisional
   y selector_provisional (compartida por los selects recurso y estado),
@@ -131,8 +161,13 @@
   Recurso: ../assets/images/resource-title.png -> img imagen-titulo.
   Angular sirve esa imagen mediante assets en ../../../../angular.json.
   ../../../ui-lib/src/public-api.ts -> ButtonComponent -> import de 'ui-lib'
-  en app.component.ts -> ui-button en esta plantilla. Cada componente usa
-  su propio button.component.html y button.component.css. Su evento clicked
+  en app.component.ts -> ui-button en esta plantilla. Cada botón usa
+  button.component.html y button.component.css. Su evento clicked
   llega a registrarClic() en app.component.ts y actualiza el contador clics().
+  ../../../ui-lib/src/public-api.ts -> CardComponent -> ui-card.
+  card.component.html recibe title, subtitle y elevation como inputs, y
+  ng-content aloja los hijos de ui-card de esta plantilla (incluido
+  contenedor-tabla). headerClicked -> registrarEncabezado() en app.component.ts.
+  card.component.css define el aspecto interno de todas las tarjetas.
   No se reciben datos de recursos.service.ts en esta plantilla todavía.
 -->

@@ -1,0 +1,124 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.tarjeta {
+  background-color: var(--color-panel, #ffffff);
+  border: var(--borde-acento, 2px) solid transparent;
+  border-radius: var(--radio-lg, 16px);
+  color: var(--color-texto, #1f2937);
+  flex: 1 1 auto;
+  gap: var(--espacio-lg, 16px);
+  min-height: 0;
+  min-width: 0;
+  padding: var(--espacio-md, 12px);
+}
+
+/* Elevaciones */
+.tarjeta[data-elevacion='flat'] {
+  box-shadow: none;
+}
+
+.tarjeta[data-elevacion='raised'] {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.tarjeta[data-elevacion='outlined'] {
+  border-color: var(--color-primario, #2563eb);
+}
+
+/* Encabezado interactivo */
+.cabecera_tarjeta {
+  flex-shrink: 0;
+}
+
+.cabecera_tarjeta h2 {
+  margin: 0;
+}
+
+.encabezado_tarjeta {
+  align-items: flex-start;
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radio-sm, 8px);
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+  gap: var(--espacio-xs, 4px);
+  justify-content: center;
+  min-height: var(--alto-control, 44px);
+  overflow-wrap: anywhere;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+
+.encabezado_tarjeta:hover .titulo_tarjeta {
+  color: var(--color-primario, #2563eb);
+}
+
+.encabezado_tarjeta:focus-visible {
+  outline: 2px solid var(--color-secundario, #2563eb);
+  outline-offset: 3px;
+}
+
+.titulo_tarjeta {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.subtitulo_tarjeta {
+  color: var(--color-texto-secundario, #475569);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* El consumidor decide qué contenido mostrar y dónde permitir scroll. */
+.contenido_tarjeta {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Adaptación Mobile First */
+@media (min-width: 1024px) {
+  .tarjeta {
+    padding: 20px;
+  }
+
+  .titulo_tarjeta {
+    font-size: 28px;
+  }
+}
+
+@media (min-width: 1536px) {
+  .tarjeta {
+    padding: var(--espacio-xl, 24px);
+  }
+}
+
+/*
+  CONEXIONES DE ESTOS ESTILOS
+
+  card.component.ts -> styleUrl carga este CSS.
+  :host -> elemento ui-card del componente consumidor.
+  card.component.html -> .tarjeta define superficie, dimensiones y radio;
+  data-elevacion recibe elevation() y selecciona sombra o borde.
+  .cabecera_tarjeta y .encabezado_tarjeta -> header y button; las clases
+  del título y subtítulo estilizan sus correspondientes span.
+  .contenido_tarjeta -> div que envuelve el contenido proyectado, sin
+  imponer datos, acciones ni scroll a los elementos del consumidor.
+
+  La demo aporta opcionalmente los tokens desde ../../../../demo-app/src/styles.css:
+  --color-panel, --color-texto, --color-texto-secundario, --color-primario,
+  --color-secundario, --borde-acento, --radio-sm/lg, --alto-control,
+  --espacio-xs/md/lg/xl. Ejemplo: --radio-lg -> border-radius de .tarjeta
+  -> article de card.component.html. var() contiene valores de respaldo.
+  La librería no importa estilos ni imágenes de la demo.
+*/

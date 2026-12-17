@@ -27,7 +27,7 @@ La aplicación se abre normalmente en `http://localhost:4200`. Para compilar amb
 - `DEVELOPMENT_LOG.md`: bitácora de desarrollo y uso de IA.
 - `DESIGN_SYSTEM.md`: paleta, tipografía, medidas, adaptación, mockups de estados y recursos gráficos de la demo.
 
-La capa de datos ya está implementada y probada de forma aislada. `ui-button` es el primer componente reutilizable; Card, Select, Table y la conexión de la interfaz con el servicio se desarrollarán en las siguientes fases.
+La capa de datos ya está implementada y probada de forma aislada. `ui-button` y `ui-card` son los primeros componentes reutilizables; Select, Table y la conexión de la interfaz con el servicio se desarrollarán en las siguientes fases.
 
 ## Componentes de ui-lib
 
@@ -69,6 +69,42 @@ Para comprobar el contrato y la lógica del botón compilado, ejecutar
 y Angular sin dependencias adicionales. Los estados se simulan mediante
 signals de prueba, por lo que esta comprobación no sustituye la revisión
 del botón nativo, los estilos ni los bindings en el navegador.
+
+### `ui-card`
+
+Contenedor reutilizable, standalone y OnPush. La tarjeta tiene un encabezado
+interactivo y un cuerpo donde se proyecta el contenido del consumidor.
+
+| Entrada | Tipo | Valor inicial |
+| --- | --- | --- |
+| `title` | `string` | Obligatorio |
+| `subtitle` | `string \| null` | `null` |
+| `elevation` | `CardElevation`: `flat`, `raised`, `outlined` | `flat` |
+
+**Salida:** `headerClicked` (`void`). Se emite al pulsar el botón nativo del
+encabezado. Interactuar con el contenido proyectado no emite este evento.
+
+Importar `CardComponent` desde `ui-lib` y agregarlo a `imports` del
+componente consumidor. Por ejemplo, si también se importa `ButtonComponent`:
+
+```html
+<ui-card title="Details" subtitle="Selected record" elevation="outlined">
+  <p>Record information</p>
+  <ui-button label="Close" (clicked)="cerrar()"></ui-button>
+</ui-card>
+```
+
+Angular coloca los hijos escritos dentro de `ui-card` en el `ng-content`
+de `card.component.html`. Sus propiedades y eventos siguen perteneciendo
+al componente consumidor; por eso `cerrar()` se define fuera de la librería.
+La tarjeta no conoce los datos ni impone un desplazamiento propio.
+La demo aporta los tokens CSS y decide qué sección puede desplazarse.
+
+La tarjeta outlined es el panel de resultados real. Dentro contiene
+ejemplos temporales flat y raised, y permite probar los encabezados y un
+botón proyectado sin acceder a la API. Ejecutar `npm run build:lib` y
+`npm run test:card` para comprobar el contrato, los valores iniciales,
+el evento y el punto de proyección del componente compilado.
 
 ## Planeación visual
 
@@ -171,9 +207,9 @@ la plantilla. El servicio conserva su consulta inicial independiente.
 - `projects/demo-app/src/app/app.component.css`: fondo y detalles de la demo.
 
 Abrir `http://localhost:4200` después de ejecutar `npm start`.
-Los selectores están deshabilitados hasta implementar ui-select y el panel
-está reservado para ui-card y ui-table. Por ahora contiene ejemplos de
-ui-button sin datos de la API. No hay cambios en el servicio de la API.
+Los selectores están deshabilitados hasta implementar ui-select. El panel
+ya utiliza ui-card y, por ahora, proyecta ejemplos de tarjetas y botones
+en lugar de ui-table. No hay cambios en el servicio de la API.
 
 
 ### Convenciones de implementación
