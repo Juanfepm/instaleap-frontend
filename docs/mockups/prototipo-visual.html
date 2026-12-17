@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rick &amp; Morty Resource Explorer — prototype</title>
+  <style>
+    /* Maqueta aislada: estos estilos NO forman parte de Angular ni de ui-lib. */
+    @font-face {
+      font-family: Inter;
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("../../projects/demo-app/src/assets/fonts/Inter-Regular.ttf") format("truetype");
+    }
+    @font-face {
+      font-family: Inter;
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("../../projects/demo-app/src/assets/fonts/Inter-Medium.ttf") format("truetype");
+    }
+    @font-face {
+      font-family: Inter;
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("../../projects/demo-app/src/assets/fonts/Inter-SemiBold.ttf") format("truetype");
+    }
+    @font-face {
+      font-family: Inter;
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("../../projects/demo-app/src/assets/fonts/Inter-Bold.ttf") format("truetype");
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #15192D url("../../projects/demo-app/src/assets/images/space-background.png") center center / cover no-repeat fixed;
+      color: #F7F9F0;
+      font-family: Inter, system-ui, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      margin: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    button, select {
+      font: inherit;
+    }
+
+    button, select, summary {
+      cursor: pointer;
+    }
+
+    button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible, #contenedor-tabla:focus-visible {
+      outline: 3px solid #10ABC1;
+      outline-offset: 3px;
+    }
+
+    button:disabled, select:disabled {
+      cursor: not-allowed;
+      opacity: .55;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    #aplicacion {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100dvh;
+      margin: 0 auto;
+      max-width: 1200px;
+      min-height: 0;
+      padding: 8px 16px 12px;
+    }
+
+    #contenido {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    #encabezado {
+      align-items: center;
+      display: flex;
+      flex-shrink: 0;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    #encabezado h1 {
+      max-width: 100%;
+      width: 280px;
+    }
+
+    .titulo_imagen {
+      display: block;
+      height: auto;
+      width: 100%;
+    }
+
+    .subtitulo {
+      align-items: center;
+      color: #B2DDEB;
+      display: flex;
+      font-size: 14px;
+      font-weight: 600;
+      gap: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .subtitulo::before, .subtitulo::after {
+      background: #10ABC1;
+      border-radius: 2px;
+      content: "";
+      height: 2px;
+      width: 24px;
+    }
+
+    #filtros {
+      display: grid;
+      flex-shrink: 0;
+      gap: 10px;
+    }
+
+    .campo {
+      min-width: 0;
+    }
+
+    .campo label {
+      background: #15192D;
+      border-radius: 4px;
+      display: table;
+      font-weight: 600;
+      margin-bottom: 8px;
+      margin-left: -4px;
+      padding: 0 4px;
+    }
+
+    .selector {
+      align-items: center;
+      display: flex;
+      position: relative;
+    }
+
+    .icono_selector {
+      align-items: center;
+      color: #A6D54A;
+      display: flex;
+      height: 24px;
+      justify-content: center;
+      left: 12px;
+      pointer-events: none;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      z-index: 1;
+    }
+
+    .icono_selector .icono { display: block; }
+
+    .selector:has(select:disabled) .icono_selector { color: #B6C2D2; }
+
+    .selector::after {
+      border-bottom: 2px solid #F7F9F0;
+      border-right: 2px solid #F7F9F0;
+      content: "";
+      height: 9px;
+      pointer-events: none;
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-70%) rotate(45deg);
+      width: 9px;
+    }
+
+    select {
+      appearance: none;
+      background: #15192D;
+      border: 2px solid #A6D54A;
+      border-radius: 12px;
+      color: #F7F9F0;
+      min-height: 48px;
+      padding: 8px 38px 8px 46px;
+      width: 100%;
+    }
+
+    .selector select:disabled {
+      border-color: #50617A;
+      color: #B6C2D2;
+      opacity: 1;
+    }
+
+    .ayuda {
+      color: #B6C2D2;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .tarjeta {
+      background: #222A43;
+      border: 2px solid #A6D54A;
+      border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .25);
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      padding: 12px;
+    }
+
+    .titulo_seccion {
+      align-items: center;
+      display: flex;
+      flex-shrink: 0;
+      font-size: 24px;
+      gap: 10px;
+      line-height: 1.25;
+      margin: 0 0 16px;
+    }
+
+    .titulo_seccion .icono {
+      color: #A6D54A;
+      height: 26px;
+      width: 26px;
+    }
+
+    .icono {
+      display: block;
+      flex: 0 0 auto;
+      height: 22px;
+      vertical-align: middle;
+      width: 22px;
+    }
+
+    #contenedor-tabla {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-color: #64768C #15192D;
+      scrollbar-width: thin;
+      width: 100%;
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 14px;
+      min-width: 280px;
+      text-align: left;
+      width: 100%;
+    }
+
+    th {
+      background: #303B55;
+      border-bottom: 1px solid #50617A;
+      border-top: 1px solid #50617A;
+      color: #F7F9F0;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 6px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    th:first-child {
+      border-left: 1px solid #50617A;
+      border-radius: 8px 0 0 8px;
+    }
+
+    th:last-child {
+      border-radius: 0 8px 8px 0;
+      border-right: 1px solid #50617A;
+    }
+
+    td {
+      border-bottom: 1px solid #50617A;
+      height: 104px;
+      overflow-wrap: anywhere;
+      padding: 8px 6px;
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .columna_extra {
+      display: none;
+    }
+
+    .solo_escritorio {
+      display: none;
+    }
+
+    .resumen_movil {
+      display: grid;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .dato_resumen {
+      display: grid;
+      font-size: 13px;
+      gap: 1px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .etiqueta_resumen {
+      color: #B6C2D2;
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .celda_nombre {
+      align-items: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .nombre_registro {
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .miniatura {
+      background: #303744;
+      border: 1px solid #50617A;
+      border-radius: 8px;
+      display: block;
+      flex: 0 0 auto;
+      height: 64px;
+      object-fit: cover;
+      width: 64px;
+    }
+
+    .miniatura[data-recurso="personajes"] {
+      border-color: #A6D54A;
+      height: 72px;
+      width: 72px;
+    }
+
+    .estado {
+      align-items: center;
+      display: inline-flex;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .punto {
+      background: #B6C2D2;
+      border-radius: 50%;
+      flex: 0 0 9px;
+      height: 9px;
+      width: 9px;
+    }
+
+    .estado[data-estado="Alive"] .punto { background: #A6D54A; }
+    .estado[data-estado="Dead"] .punto { background: #E88B7B; }
+
+    .columna_acciones {
+      min-width: 100px;
+      text-align: center;
+      width: 100px;
+    }
+
+    .acciones {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .boton_icono {
+      background: transparent;
+      border: 1px solid #10ABC1;
+      border-radius: 12px;
+      color: #10ABC1;
+      display: inline-grid;
+      flex: 0 0 44px;
+      height: 44px;
+      place-items: center;
+      padding: 0;
+      width: 44px;
+    }
+
+    .boton_icono:hover {
+      background: #15192D;
+    }
+
+    .contenido_mas {
+      align-items: center;
+      display: flex;
+      flex-direction: column;
+      font-size: 10px;
+      font-weight: 700;
+      gap: 1px;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .contenido_mas .icono {
+      height: 18px;
+      width: 18px;
+    }
+
+    .boton_eliminar {
+      border-color: #E88B7B;
+      color: #E88B7B;
+    }
+
+    .boton {
+      align-items: center;
+      border: 2px solid #A6D54A;
+      border-radius: 12px;
+      display: inline-flex;
+      font-weight: 700;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 16px;
+    }
+
+    .boton_primario { background: #A6D54A; color: #15192D; }
+    .boton_secundario { background: transparent; border-color: #10ABC1; color: #F7F9F0; }
+    .boton_peligro { background: #E88B7B; border-color: #E88B7B; color: #15192D; }
+
+    .boton:hover {
+      filter: brightness(1.12);
+    }
+
+    .mensaje_estado {
+      align-items: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: center;
+      min-height: 258px;
+      padding: 28px 10px;
+      text-align: center;
+    }
+
+    .mensaje_estado h3 {
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .mensaje_estado p {
+      color: #B6C2D2;
+      font-size: 15px;
+    }
+
+    .mensaje_estado .boton {
+      margin-top: 8px;
+      min-width: 160px;
+    }
+
+    .portal {
+      border: 6px solid #A6D54A;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 5px #2D8A50, 0 0 18px #2D8A50;
+      display: inline-flex;
+      height: 46px;
+      margin-bottom: 8px;
+      transform: rotate(-22deg);
+      width: 78px;
+    }
+
+    .portal::after {
+      border: 5px solid #10ABC1;
+      border-bottom-color: #2D8A50;
+      border-radius: 50%;
+      content: "";
+      height: 18px;
+      margin: auto;
+      width: 38px;
+    }
+
+    .advertencia {
+      color: #E88B7B;
+      height: 58px;
+      width: 58px;
+    }
+
+    .esqueleto {
+      background: #64768C;
+      border-radius: 8px;
+      display: block;
+      height: 12px;
+      max-width: 100%;
+      width: 70px;
+    }
+
+    .esqueleto_cuadrado { height: 72px; width: 72px; }
+    .esqueleto_corto { margin-top: 6px; width: 45px; }
+    .esqueleto_accion { height: 40px; width: 40px; }
+
+    .texto_carga {
+      color: #B6C2D2;
+      font-size: 14px;
+      padding: 16px 8px 8px;
+      text-align: center;
+    }
+
+    #mensaje-estado:has(.texto_carga) {
+      background: #222A43;
+      bottom: 0;
+      position: sticky;
+      z-index: 1;
+    }
+
+    #pie {
+      align-items: center;
+      color: #B2DDEB;
+      display: flex;
+      font-size: 14px;
+      gap: 12px;
+      justify-content: center;
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    #pie::before, #pie::after {
+      background: #50617A;
+      content: "";
+      height: 1px;
+      width: 24px;
+    }
+
+    #pie a {
+      background: #15192D;
+      border-radius: 8px;
+      color: inherit;
+      padding: 4px 8px;
+      text-decoration: none;
+    }
+
+    #pie a:hover {
+      text-decoration: underline;
+    }
+
+    dialog {
+      background: #222A43;
+      border: 2px solid #A6D54A;
+      border-radius: 16px;
+      box-shadow: 0 16px 48px rgba(0,0,0,.4);
+      color: #F7F9F0;
+      margin: auto;
+      max-height: 85dvh;
+      max-width: min(640px, calc(100% - 32px));
+      overflow: auto;
+      padding: 16px;
+      width: 100%;
+    }
+
+    dialog::backdrop {
+      background: rgba(8, 12, 23, .72);
+    }
+
+    #dialogo-detalle[open] {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .dialogo_encabezado {
+      align-items: flex-start;
+      display: flex;
+      flex-shrink: 0;
+      gap: 8px;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .dialogo_encabezado h2 {
+      font-size: 22px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .cerrar {
+      border: 0;
+      color: #B2DDEB;
+      flex-shrink: 0;
+    }
+
+    .ficha {
+      display: grid;
+      gap: 12px;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .ficha .miniatura {
+      height: 104px;
+      width: 104px;
+      margin: 0 auto;
+    }
+
+    .datos_detalle {
+      display: grid;
+      gap: 8px 16px;
+      margin: 0;
+    }
+
+    .dato {
+      background: #15192D;
+      border: 1px solid #50617A;
+      border-radius: 8px;
+      min-width: 0;
+      padding: 8px 12px;
+    }
+
+    .dato dt {
+      color: #B6C2D2;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .dato dd {
+      margin: 2px 0 0;
+      overflow-wrap: anywhere;
+    }
+
+    .dato details summary, details summary {
+      color: #B2DDEB;
+      font-weight: 600;
+    }
+
+    .dato details ul {
+      font-size: 14px;
+      max-height: 112px;
+      overflow-y: auto;
+      padding-left: 20px;
+    }
+
+    .acciones_dialogo {
+      display: flex;
+      flex-shrink: 0;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .acciones_dialogo .boton {
+      flex: 1;
+    }
+
+    #dialogo-confirmacion {
+      max-width: min(420px, calc(100% - 32px));
+      text-align: center;
+    }
+
+    #dialogo-confirmacion .dialogo_encabezado {
+      justify-content: flex-end;
+      margin-bottom: 0;
+    }
+
+    .confirmacion_texto {
+      color: #B6C2D2;
+      margin-top: 8px;
+    }
+
+    .controles_maqueta {
+      background: #15192D;
+      border: 1px solid #50617A;
+      border-radius: 12px;
+      color: #B6C2D2;
+      font-size: 14px;
+      padding: 4px 12px;
+      flex-shrink: 0;
+      max-height: 90px;
+      overflow: auto;
+    }
+
+    .controles_maqueta[hidden] {
+      display: none;
+    }
+
+    .estados_maqueta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .estados_maqueta button {
+      background: #222A43;
+      border: 1px solid #50617A;
+      border-radius: 8px;
+      color: #F7F9F0;
+      min-height: 44px;
+      padding: 8px 12px;
+    }
+
+    @media (max-width: 359px) {
+      #aplicacion {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      .miniatura { height: 56px; width: 56px; }
+      .miniatura[data-recurso="personajes"] { height: 64px; width: 64px; }
+      .tarjeta { padding: 8px; }
+      .columna_acciones { min-width: 52px; width: 52px; }
+      .acciones { align-items: center; flex-direction: column; gap: 4px; }
+      table { min-width: 244px; }
+      td, th { padding-left: 4px; padding-right: 4px; }
+    }
+
+    @media (min-width: 640px) {
+      #aplicacion { padding: 12px 24px 16px; }
+      #filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tarjeta { padding: 20px; }
+      .celda_nombre { flex-direction: row; text-align: left; gap: 12px; }
+      td, th { padding-left: 12px; padding-right: 12px; }
+      .datos_detalle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dato_ancho { grid-column: 1 / -1; }
+      dialog { padding: 24px; }
+      .acciones_dialogo .boton { flex: 0 1 160px; }
+    }
+
+    @media (min-width: 1024px) {
+      body { background-position: center top; }
+      #aplicacion {
+        gap: 12px;
+        padding: 8px 32px 16px;
+      }
+      #encabezado h1 { width: 320px; }
+      .subtitulo { font-size: 16px; }
+      #filtros { gap: 24px; }
+      .tarjeta { padding: 20px; }
+      .titulo_seccion { font-size: 28px; }
+      .columna_extra { display: table-cell; }
+      .solo_movil { display: none; }
+      .solo_escritorio { display: inline-block; }
+      .resumen_movil { display: none; }
+      .contenido_mas { display: none; }
+      table { font-size: 16px; }
+      th { font-size: 14px; }
+      td { height: 100px; padding-bottom: 6px; padding-top: 6px; }
+      .miniatura { height: 72px; width: 72px; }
+      .miniatura[data-recurso="personajes"], .esqueleto_cuadrado { height: 88px; width: 88px; }
+      .ficha .miniatura { height: 128px; width: 128px; }
+      .columna_acciones { width: 120px; }
+      .mensaje_estado { min-height: 268px; }
+      .dialogo_encabezado h2 { font-size: 24px; }
+    }
+
+    @media (min-width: 1536px) {
+      #encabezado h1 { width: 400px; }
+      .tarjeta { padding: 24px; }
+      .miniatura { height: 80px; width: 80px; }
+      .miniatura[data-recurso="personajes"], .esqueleto_cuadrado { height: 96px; width: 96px; }
+      td { height: 112px; }
+      .ficha .miniatura { height: 144px; width: 144px; }
+    }
+
+    @media (max-height: 600px) {
+      #encabezado h1 { width: 180px; }
+      #aplicacion { gap: 6px; padding-top: 4px; padding-bottom: 4px; }
+      #contenido { gap: 8px; }
+      #filtros { gap: 8px; }
+      .campo label { margin-bottom: 2px; }
+      .titulo_seccion { font-size: 20px; margin-bottom: 8px; }
+      .tarjeta { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="aplicacion">
+    <header id="encabezado">
+      <h1 id="titulo-principal">
+        <img id="imagen-titulo" class="titulo_imagen" src="../../projects/demo-app/src/assets/images/resource-title.png" alt="Rick &amp; Morty">
+      </h1>
+      <p id="subtitulo" class="subtitulo">Resource Explorer</p>
+    </header>
+
+    <main id="contenido">
+      <section id="filtros" aria-label="Resource filters">
+        <div id="campo-recurso" class="campo">
+          <label for="recurso">Resource</label>
+          <div id="selector-recurso" class="selector">
+            <span id="icono-recurso" class="icono_selector" aria-hidden="true"></span>
+            <select id="recurso">
+              <option value="personajes">Characters</option>
+              <option value="ubicaciones">Locations</option>
+              <option value="episodios">Episodes</option>
+            </select>
+          </div>
+        </div>
+        <div id="campo-estado" class="campo">
+          <label for="filtro-estado">Status</label>
+          <div id="selector-estado" class="selector">
+            <span id="icono-estado" class="icono_selector" aria-hidden="true"></span>
+            <select id="filtro-estado" aria-describedby="ayuda-estado">
+              <option value="">All statuses</option>
+              <option value="Alive">Alive</option>
+              <option value="Dead">Dead</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+          <p class="ayuda" id="ayuda-estado" hidden>Only available for characters.</p>
+        </div>
+      </section>
+
+      <section id="resultados" class="tarjeta" aria-labelledby="titulo-recurso">
+        <h2 class="titulo_seccion" id="titulo-recurso"></h2>
+        <div id="contenedor-tabla" tabindex="0" role="region" aria-label="Resource table">
+          <table id="tabla-registros" aria-labelledby="titulo-recurso">
+            <thead id="cabecera-tabla"></thead>
+            <tbody id="cuerpo-tabla"></tbody>
+          </table>
+          <div id="mensaje-estado" hidden></div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="pie">
+      <a href="https://rickandmortyapi.com/" target="_blank" rel="noopener noreferrer">Rick and Morty API</a>
+    </footer>
+
+    <details class="controles_maqueta" id="controles-maqueta">
+      <summary>Prototype controls · sample data</summary>
+      <div class="estados_maqueta">
+        <button type="button" data-vista="datos">Data</button>
+        <button type="button" data-vista="carga">Loading</button>
+        <button type="button" data-vista="vacio">Empty</button>
+        <button type="button" data-vista="error">Error</button>
+        <button type="button" data-vista="detalle">Detail</button>
+        <button type="button" data-vista="confirmacion">Delete confirmation</button>
+        <button type="button" data-vista="restablecer">Restore sample data</button>
+      </div>
+    </details>
+  </div>
+
+  <dialog id="dialogo-detalle" aria-labelledby="titulo-detalle">
+    <div class="dialogo_encabezado">
+      <h2 id="titulo-detalle"></h2>
+      <button class="boton_icono cerrar" type="button" data-cerrar aria-label="Close details"></button>
+    </div>
+    <div class="ficha" id="ficha-detalle"></div>
+    <div class="acciones_dialogo">
+      <button class="boton boton_secundario" type="button" data-cerrar>Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="dialogo-confirmacion" aria-labelledby="titulo-confirmacion" aria-describedby="texto-confirmacion">
+    <div class="dialogo_encabezado">
+      <button class="boton_icono cerrar" type="button" data-cerrar aria-label="Cancel deletion"></button>
+    </div>
+    <div id="icono-confirmacion" aria-hidden="true"></div>
+    <h2 id="titulo-confirmacion"></h2>
+    <p class="confirmacion_texto" id="texto-confirmacion"></p>
+    <div class="acciones_dialogo">
+      <button class="boton boton_secundario" type="button" data-cerrar autofocus>Cancel</button>
+      <button class="boton boton_peligro" id="confirmar-eliminacion" type="button">Delete</button>
+    </div>
+  </dialog>
+
+  <script>
+    // Datos de muestra independientes de la API; no se efectúan peticiones ni borrados remotos.
+    const iconos = {
+      personajes: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+      ubicaciones: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+      episodios: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4M10 9l5 3-5 3Z"/>',
+      estado: '<path d="M2 12h5l3-8 4 16 3-8h5"/>',
+      ver: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>',
+      mas: '<circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/>',
+      eliminar: '<path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',
+      cerrar: '<path d="m6 6 12 12M18 6 6 18"/>',
+      advertencia: '<path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14A2 2 0 0 1 20 21H4a2 2 0 0 1-1.7-3.1Z"/><path d="M12 9v4M12 17h.01"/>'
+    };
+
+    function dibujarIcono(nombre, clase = '') {
+      return '<svg class="icono ' + clase + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + iconos[nombre] + '</svg>';
+    }
+
+    const catalogo = {
+      personajes: {
+        titulo: 'Characters', singular: 'character',
+        resumen: { principal: 'estado', etiqueta: 'Status', adicionales: [['Species', 'especie']] },
+        columnas: [
+          ['Name', 'nombre'], ['Status', 'estado'], ['Species', 'especie', true],
+          ['Gender', 'genero', true], ['Origin', 'origen', true]
+        ],
+        registros: [
+          { id: 1, nombre: 'Rick Sanchez', estado: 'Alive', especie: 'Human', tipo: '', genero: 'Male', origen: 'Earth (C-137)', ubicacion: 'Citadel of Ricks', episodios: ['Pilot', 'Lawnmower Dog', 'Anatomy Park', 'M. Night Shaym-Aliens!'], creado: '2017-11-04T18:48:46.250Z' },
+          { id: 2, nombre: 'Morty Smith', estado: 'Alive', especie: 'Human', tipo: '', genero: 'Male', origen: 'unknown', ubicacion: 'Citadel of Ricks', episodios: ['Pilot', 'Lawnmower Dog', 'Anatomy Park'], creado: '2017-11-04T18:50:21.651Z' },
+          { id: 3, nombre: 'Summer Smith', estado: 'Alive', especie: 'Human', tipo: '', genero: 'Female', origen: 'Earth (Replacement Dimension)', ubicacion: 'Earth (Replacement Dimension)', episodios: ['Pilot', 'Lawnmower Dog'], creado: '2017-11-04T19:09:56.428Z' },
+          { id: 8, nombre: 'Adjudicator Rick', estado: 'Dead', especie: 'Human', tipo: '', genero: 'Male', origen: 'unknown', ubicacion: 'Citadel of Ricks', episodios: ['The Ricklantis Mixup'], creado: '2017-11-04T20:03:34.737Z' }
+        ]
+      },
+      ubicaciones: {
+        titulo: 'Locations', singular: 'location',
+        resumen: { principal: 'tipo', etiqueta: 'Type', adicionales: [['Dimension', 'dimension']] },
+        columnas: [
+          ['Name', 'nombre'], ['Type', 'tipo'], ['Dimension', 'dimension', true],
+          ['Residents', 'habitantes', true]
+        ],
+        registros: [
+          { id: 1, nombre: 'Earth (C-137)', tipo: 'Planet', dimension: 'Dimension C-137', habitantes: 27, referencias: ['Rick Sanchez', 'Beth Smith', 'Jerry Smith'], creado: '2017-11-10T12:42:04.162Z' },
+          { id: 2, nombre: 'Abadango', tipo: 'Cluster', dimension: 'unknown', habitantes: 1, referencias: ['Abadango Cluster Princess'], creado: '2017-11-10T13:06:38.182Z' },
+          { id: 3, nombre: 'Citadel of Ricks', tipo: 'Space station', dimension: 'unknown', habitantes: 101, referencias: ['Rick Sanchez', 'Morty Smith', 'Alien Rick'], creado: '2017-11-10T13:08:13.191Z' },
+          { id: 4, nombre: "Worldender's lair", tipo: 'Planet', dimension: 'unknown', habitantes: 9, referencias: ['Worldender', 'Alan Rails'], creado: '2017-11-10T13:08:20.569Z' }
+        ]
+      },
+      episodios: {
+        titulo: 'Episodes', singular: 'episode',
+        resumen: { principal: 'codigo', etiqueta: 'Episode', adicionales: [['Air date', 'fecha'], ['Characters', 'personajes']] },
+        columnas: [
+          ['Name', 'nombre'], ['Episode', 'codigo'], ['Air date', 'fecha', true],
+          ['Characters', 'personajes', true]
+        ],
+        registros: [
+          { id: 1, nombre: 'Pilot', codigo: 'S01E01', fecha: 'Dec 2, 2013', personajes: 19, referencias: ['Rick Sanchez', 'Morty Smith', 'Summer Smith'], creado: '2017-11-10T12:56:33.798Z' },
+          { id: 2, nombre: 'Lawnmower Dog', codigo: 'S01E02', fecha: 'Dec 9, 2013', personajes: 19, referencias: ['Rick Sanchez', 'Morty Smith', 'Snuffles'], creado: '2017-11-10T12:56:33.916Z' },
+          { id: 3, nombre: 'Anatomy Park', codigo: 'S01E03', fecha: 'Dec 16, 2013', personajes: 24, referencias: ['Morty Smith', 'Rick Sanchez', 'Annie'], creado: '2017-11-10T12:56:34.022Z' },
+          { id: 4, nombre: 'M. Night Shaym-Aliens!', codigo: 'S01E04', fecha: 'Jan 13, 2014', personajes: 18, referencias: ['Rick Sanchez', 'Morty Smith', 'Jerry Smith'], creado: '2017-11-10T12:56:34.129Z' }
+        ]
+      }
+    };
+
+    const selectorRecurso = document.querySelector('#recurso');
+    const selectorEstado = document.querySelector('#filtro-estado');
+    const cuerpoTabla = document.querySelector('#cuerpo-tabla');
+    const cabeceraTabla = document.querySelector('#cabecera-tabla');
+    const contenedorTabla = document.querySelector('#contenedor-tabla');
+    const mensajeEstado = document.querySelector('#mensaje-estado');
+    const dialogoDetalle = document.querySelector('#dialogo-detalle');
+    const dialogoConfirmacion = document.querySelector('#dialogo-confirmacion');
+    const parametros = new URLSearchParams(location.search);
+    const eliminados = new Set();
+    let vistaActual = 'datos';
+    let registroSeleccionado = null;
+    let focoAnterior = null;
+
+    function escapar(valor) {
+      return String(valor).replace(/[&<>"']/g, caracter => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[caracter]);
+    }
+
+    function recursoActual() {
+      return catalogo[selectorRecurso.value];
+    }
+
+    function registrosVisibles() {
+      return recursoActual().registros.filter(registro =>
+        !eliminados.has(selectorRecurso.value + ':' + registro.id) &&
+        (selectorRecurso.value !== 'personajes' || !selectorEstado.value || registro.estado === selectorEstado.value)
+      );
+    }
+
+    function miniatura(registro) {
+      const recurso = selectorRecurso.value;
+      const carpeta = '../../projects/demo-app/src/assets/images/';
+      const dummies = { personajes: 'personaje', ubicaciones: 'ubicacion', episodios: 'episodio' };
+      const respaldo = carpeta + 'dummy-' + dummies[recurso] + '.png';
+      const imagen = recurso === 'personajes'
+        ? 'https://rickandmortyapi.com/api/character/avatar/' + registro.id + '.jpeg'
+        : respaldo;
+      return '<img class="miniatura" data-recurso="' + recurso + '" src="' + imagen + '" data-respaldo="' + respaldo + '" alt="" loading="lazy">';
+    }
+
+    function mostrarCelda(registro, columna) {
+      const [, propiedad, extra] = columna;
+      const clase = extra ? ' class="columna_extra"' : '';
+      let contenido = escapar(registro[propiedad]);
+
+      if (propiedad === 'nombre') {
+        contenido = '<div class="celda_nombre">' + miniatura(registro) + '<span class="nombre_registro">' + contenido + '</span></div>';
+      } else if (propiedad === 'estado') {
+        contenido = '<span class="estado" data-estado="' + contenido + '"><span class="punto"></span>' + (contenido === 'unknown' ? 'Unknown' : contenido) + '</span>';
+      }
+
+      const resumen = recursoActual().resumen;
+      if (propiedad === resumen.principal) {
+        const adicionales = resumen.adicionales.map(([etiqueta, clave]) =>
+          '<span class="dato_resumen"><span class="etiqueta_resumen">' + escapar(etiqueta) +
+          '</span><span>' + escapar(registro[clave]) + '</span></span>'
+        ).join('');
+        contenido = '<span class="etiqueta_resumen solo_movil">' + escapar(resumen.etiqueta) + '</span>' +
+          contenido + '<span class="resumen_movil">' + adicionales + '</span>';
+      }
+
+      return '<td' + clase + '>' + contenido + '</td>';
+    }
+
+    function mostrarFila(registro) {
+      const nombre = escapar(registro.nombre);
+      return '<tr>' + recursoActual().columnas.map(columna => mostrarCelda(registro, columna)).join('') +
+        '<td class="columna_acciones"><div class="acciones">' +
+        '<button class="boton_icono" type="button" data-accion="ver" data-id="' + registro.id + '" aria-label="View details for ' + nombre + '" title="View details">' +
+        dibujarIcono('ver', 'solo_escritorio') + '<span class="contenido_mas">' + dibujarIcono('mas') + '<span>More</span></span></button>' +
+        '<button class="boton_icono boton_eliminar" type="button" data-accion="eliminar" data-id="' + registro.id + '" aria-label="Delete ' + nombre + '" title="Delete">' + dibujarIcono('eliminar') + '</button></div></td></tr>';
+    }
+
+    function mostrarCarga() {
+      cuerpoTabla.innerHTML = Array.from({ length: 4 }, () =>
+        '<tr aria-hidden="true">' + recursoActual().columnas.map((columna, indice) =>
+          '<td' + (columna[2] ? ' class="columna_extra"' : '') + '>' +
+          (indice === 0
+            ? '<div class="celda_nombre"><span class="esqueleto esqueleto_cuadrado"></span><div><span class="esqueleto"></span><span class="esqueleto esqueleto_corto"></span></div></div>'
+            : '<span class="esqueleto"></span>' + (indice === 1
+              ? '<span class="resumen_movil"><span class="esqueleto esqueleto_corto"></span><span class="esqueleto"></span></span>'
+              : '')) + '</td>'
+        ).join('') + '<td><div class="acciones"><span class="esqueleto esqueleto_accion"></span><span class="esqueleto esqueleto_accion"></span></div></td></tr>'
+      ).join('');
+      mensajeEstado.hidden = false;
+      mensajeEstado.setAttribute('role', 'status');
+      mensajeEstado.innerHTML = '<p class="texto_carga">Loading ' + recursoActual().titulo.toLowerCase() + '…</p>';
+    }
+
+    function mostrarMensaje(tipo) {
+      const esError = tipo === 'error';
+      const recurso = recursoActual().titulo.toLowerCase();
+      const puedeRestablecer = selectorRecurso.value === 'personajes';
+      mensajeEstado.hidden = false;
+      mensajeEstado.setAttribute('role', esError ? 'alert' : 'status');
+      mensajeEstado.innerHTML = '<div class="mensaje_estado">' +
+        (esError ? dibujarIcono('advertencia', 'advertencia') : '<span class="portal" aria-hidden="true"></span>') +
+        '<h3>' + (esError ? 'Unable to load ' + recurso : 'No results found') + '</h3>' +
+        '<p>' + (esError ? 'Check your connection and try again.' : puedeRestablecer ? 'Try another status filter.' : 'No ' + recurso + ' to display.') + '</p>' +
+        (esError ? '<button class="boton boton_primario" type="button" data-vista="datos">Retry</button>' : puedeRestablecer ? '<button class="boton boton_secundario" type="button" data-vista="restablecer-filtro">Reset filter</button>' : '') +
+        '</div>';
+    }
+
+    function renderizar() {
+      const recurso = recursoActual();
+      const registros = registrosVisibles();
+      const filtroDisponible = selectorRecurso.value === 'personajes';
+      selectorEstado.disabled = !filtroDisponible;
+      document.querySelector('#ayuda-estado').hidden = filtroDisponible;
+      document.querySelector('#icono-recurso').innerHTML = dibujarIcono(selectorRecurso.value);
+      document.querySelector('#titulo-recurso').innerHTML = dibujarIcono(selectorRecurso.value) + escapar(recurso.titulo);
+      cabeceraTabla.innerHTML = '<tr>' + recurso.columnas.map(columna => {
+        const etiqueta = columna[1] === recurso.resumen.principal
+          ? '<span class="solo_escritorio">' + escapar(columna[0]) + '</span><span class="solo_movil">Details</span>'
+          : escapar(columna[0]);
+        return '<th scope="col"' + (columna[2] ? ' class="columna_extra"' : '') + '>' + etiqueta + '</th>';
+      }).join('') + '<th scope="col" class="columna_acciones">Actions</th></tr>';
+      cuerpoTabla.innerHTML = '';
+      mensajeEstado.innerHTML = '';
+      mensajeEstado.hidden = true;
+      mensajeEstado.removeAttribute('role');
+      contenedorTabla.setAttribute('aria-busy', String(vistaActual === 'carga'));
+      contenedorTabla.scrollTop = 0;
+
+      if (vistaActual === 'carga') {
+        mostrarCarga();
+      } else if (vistaActual === 'error' || vistaActual === 'vacio' || registros.length === 0) {
+        mostrarMensaje(vistaActual === 'error' ? 'error' : 'vacio');
+      } else {
+        cuerpoTabla.innerHTML = registros.map(mostrarFila).join('');
+      }
+    }
+
+    function campoDetalle(etiqueta, valor, ancho = false) {
+      return '<div class="dato' + (ancho ? ' dato_ancho' : '') + '"><dt>' + escapar(etiqueta) + '</dt><dd>' + escapar(valor || '—') + '</dd></div>';
+    }
+
+    function listaDetalle(etiqueta, valores) {
+      return '<div class="dato dato_ancho"><dt>' + etiqueta + '</dt><dd><details><summary>View sample references (' + valores.length + ')</summary><ul>' +
+        valores.map(valor => '<li>' + escapar(valor) + '</li>').join('') + '</ul></details></dd></div>';
+    }
+
+    function abrirDetalle(registro) {
+      focoAnterior = document.activeElement;
+      document.querySelector('#titulo-detalle').textContent = registro.nombre;
+      const esPersonaje = selectorRecurso.value === 'personajes';
+      const esUbicacion = selectorRecurso.value === 'ubicaciones';
+      const campos = [campoDetalle('ID', registro.id)];
+
+      if (esPersonaje) {
+        campos.push(campoDetalle('Status', registro.estado), campoDetalle('Species', registro.especie), campoDetalle('Gender', registro.genero), campoDetalle('Type', registro.tipo), campoDetalle('Origin', registro.origen), campoDetalle('Location', registro.ubicacion), listaDetalle('Episodes', registro.episodios), campoDetalle('Image', 'https://rickandmortyapi.com/api/character/avatar/' + registro.id + '.jpeg', true));
+      } else if (esUbicacion) {
+        campos.push(campoDetalle('Type', registro.tipo), campoDetalle('Dimension', registro.dimension), campoDetalle('Residents', registro.habitantes), listaDetalle('Residents references', registro.referencias));
+      } else {
+        campos.push(campoDetalle('Episode', registro.codigo), campoDetalle('Air date', registro.fecha), campoDetalle('Characters', registro.personajes), listaDetalle('Characters references', registro.referencias));
+      }
+
+      campos.push(campoDetalle('Created', registro.creado, true));
+      campos.push(campoDetalle('URL', 'https://rickandmortyapi.com/api/' + recursoActual().singular + '/' + registro.id, true));
+      document.querySelector('#ficha-detalle').innerHTML = miniatura(registro) + '<dl class="datos_detalle">' + campos.join('') + '</dl>';
+      dialogoDetalle.showModal();
+    }
+
+    function abrirConfirmacion(registro) {
+      focoAnterior = document.activeElement;
+      registroSeleccionado = registro;
+      document.querySelector('#titulo-confirmacion').textContent = 'Delete ' + recursoActual().singular + '?';
+      document.querySelector('#texto-confirmacion').textContent = 'Remove ' + registro.nombre + ' from this list?';
+      dialogoConfirmacion.showModal();
+    }
+
+    function cambiarVista(vista) {
+      if (vista === 'restablecer') {
+        eliminados.clear();
+        selectorEstado.value = '';
+        vista = 'datos';
+      }
+
+      if (vista === 'restablecer-filtro') {
+        selectorEstado.value = '';
+        vista = 'datos';
+      }
+
+      if (vista === 'detalle' || vista === 'confirmacion') {
+        vistaActual = 'datos';
+        renderizar();
+        const registro = registrosVisibles()[0];
+        if (registro) {
+          vista === 'detalle' ? abrirDetalle(registro) : abrirConfirmacion(registro);
+        }
+      } else {
+        vistaActual = vista;
+        renderizar();
+      }
+    }
+
+    selectorRecurso.addEventListener('change', () => {
+      selectorEstado.value = '';
+      cambiarVista('datos');
+    });
+
+    selectorEstado.addEventListener('change', () => cambiarVista('datos'));
+
+    document.addEventListener('error', evento => {
+      const imagen = evento.target;
+      if (imagen instanceof HTMLImageElement && imagen.dataset.respaldo) {
+        const respaldo = imagen.dataset.respaldo;
+        delete imagen.dataset.respaldo;
+        imagen.src = respaldo;
+      }
+    }, true);
+
+    document.addEventListener('click', evento => {
+      const boton = evento.target.closest('button');
+      if (!boton) return;
+
+      if (boton.dataset.vista) cambiarVista(boton.dataset.vista);
+      if (boton.hasAttribute('data-cerrar')) boton.closest('dialog').close();
+      if (boton.dataset.accion) {
+        const registro = registrosVisibles().find(elemento => elemento.id === Number(boton.dataset.id));
+        if (registro) {
+          boton.dataset.accion === 'ver' ? abrirDetalle(registro) : abrirConfirmacion(registro);
+        }
+      }
+    });
+
+    document.querySelector('#confirmar-eliminacion').addEventListener('click', () => {
+      if (!registroSeleccionado) return;
+      eliminados.add(selectorRecurso.value + ':' + registroSeleccionado.id);
+      dialogoConfirmacion.close();
+      renderizar();
+      selectorRecurso.focus();
+    });
+
+    for (const dialogo of [dialogoDetalle, dialogoConfirmacion]) {
+      dialogo.addEventListener('close', () => {
+        if (focoAnterior?.isConnected) focoAnterior.focus();
+      });
+    }
+
+    document.querySelector('#icono-estado').innerHTML = dibujarIcono('estado');
+    document.querySelector('#icono-confirmacion').innerHTML = dibujarIcono('advertencia', 'advertencia');
+    document.querySelectorAll('.cerrar').forEach(boton => boton.innerHTML = dibujarIcono('cerrar'));
+
+    if (catalogo[parametros.get('recurso')]) selectorRecurso.value = parametros.get('recurso');
+    if (parametros.get('captura') === '1') document.querySelector('#controles-maqueta').hidden = true;
+    const vistaInicial = parametros.get('vista') || 'datos';
+    cambiarVista(['datos', 'carga', 'vacio', 'error', 'detalle', 'confirmacion'].includes(vistaInicial) ? vistaInicial : 'datos');
+  </script>
+</body>
+</html>

@@ -31,7 +31,14 @@
             "index": "projects/demo-app/src/index.html",
             "browser": "projects/demo-app/src/main.ts",
             "tsConfig": "projects/demo-app/tsconfig.app.json",
-            "styles": ["projects/demo-app/src/styles.css"]
+            "styles": ["projects/demo-app/src/styles.css"],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/demo-app/src/assets",
+                "output": "assets"
+              }
+            ]
           },
           "configurations": {
             "production": {
@@ -52,7 +59,8 @@
               "buildTarget": "demo-app:build:production"
             },
             "development": {
-              "buildTarget": "demo-app:build:development"
+              "buildTarget": "demo-app:build:development",
+              "prebundle": false
             }
           },
           "defaultConfiguration": "development"

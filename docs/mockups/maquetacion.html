@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maquetación semántica — Resource Explorer</title>
+  <style>
+    /* Wireframe didáctico: únicamente cajas, estructura HTML e identificadores. */
+    * { box-sizing: border-box; }
+    body {
+      background: #f1f2f4;
+      color: #233040;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      height: 100dvh;
+      margin: 0;
+      overflow: hidden;
+    }
+    h1, p { font-size: inherit; margin: 0; }
+    #aplicacion {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100dvh;
+      margin: 0 auto;
+      max-width: 1200px;
+      min-height: 0;
+      padding: 8px 16px 12px;
+    }
+    #encabezado {
+      background: #f4d9bb;
+      border: 1px solid #725c44;
+      display: grid;
+      flex-shrink: 0;
+      gap: 6px;
+      justify-items: center;
+      min-height: 100px;
+      padding: 8px;
+    }
+    #titulo-principal {
+      background: #fff1df;
+      border: 1px dashed #725c44;
+      display: grid;
+      min-height: 48px;
+      place-items: center;
+      width: min(100%, 280px);
+    }
+    #contenido {
+      background: #e2e5e9;
+      border: 1px dashed #8b939c;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+      padding: 8px;
+    }
+    #filtros {
+      background: #c4e0e6;
+      border: 1px solid #517880;
+      display: grid;
+      flex-shrink: 0;
+      gap: 8px;
+      padding: 8px;
+    }
+    #etiqueta-filtros { grid-column: 1 / -1; }
+    #campo-recurso, #campo-estado {
+      background: #e9f6f7;
+      border: 1px dashed #517880;
+      min-width: 0;
+      padding: 6px;
+    }
+    .caja_select {
+      background: #fff;
+      border: 1px solid #517880;
+      display: grid;
+      min-height: 44px;
+      place-items: center;
+    }
+    #resultados {
+      background: #d3d9e2;
+      border: 1px solid #65768b;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      min-width: 0;
+      padding: 8px;
+    }
+    #titulo-recurso {
+      background: #eef1f6;
+      border: 1px dashed #65768b;
+      flex-shrink: 0;
+      padding: 6px;
+    }
+    #contenedor-tabla {
+      background: #fff;
+      border: 1px dashed #60748c;
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    #tabla-registros {
+      border-collapse: separate;
+      border-spacing: 4px;
+      min-width: 260px;
+      table-layout: fixed;
+      width: 100%;
+    }
+    th {
+      background: #aec3de;
+      border: 1px solid #627e9e;
+      padding: 8px 3px;
+      position: sticky;
+      text-align: center;
+      top: 0;
+      z-index: 1;
+    }
+    td {
+      background: #f1f5fa;
+      border: 1px solid #9aabbe;
+      font-size: 11px;
+      height: 104px;
+      padding: 4px;
+      text-align: center;
+    }
+    .caja_nombre {
+      align-items: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .caja_imagen {
+      background: #d8dce1;
+      border: 1px solid #83909e;
+      display: grid;
+      flex-shrink: 0;
+      height: 72px;
+      place-items: center;
+      width: 72px;
+    }
+    .caja_acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+    }
+    .caja_datos {
+      display: grid;
+      gap: 6px;
+      text-align: left;
+    }
+    .caja_datos span {
+      border: 1px dashed #9aabbe;
+      padding: 4px;
+    }
+    .caja_boton {
+      background: #dfd6ec;
+      border: 1px solid #8c789f;
+      display: grid;
+      height: 44px;
+      place-items: center;
+      width: 44px;
+    }
+    .columna_extra { display: none; }
+    #pie {
+      background: #d9e3c7;
+      border: 1px solid #6c8051;
+      flex-shrink: 0;
+      padding: 8px;
+      text-align: center;
+    }
+    .etiqueta { font-weight: 600; overflow-wrap: anywhere; }
+    .nota { display: block; font-size: 11px; padding-top: 3px; }
+    @media (max-width: 359px) {
+      #aplicacion { padding-left: 12px; padding-right: 12px; }
+      .caja_imagen { height: 64px; width: 64px; }
+      .caja_acciones { align-items: center; flex-direction: column; }
+    }
+    @media (min-width: 640px) {
+      #aplicacion { padding: 12px 24px 16px; }
+      #filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .caja_nombre { flex-direction: row; text-align: left; }
+    }
+    @media (min-width: 1024px) {
+      #aplicacion { padding: 8px 32px 16px; }
+      #titulo-principal { width: 320px; }
+      .columna_extra { display: table-cell; }
+      .dato_secundario { display: none; }
+      .caja_imagen { height: 88px; width: 88px; }
+      td { height: 104px; }
+    }
+    @media (min-width: 1536px) {
+      #titulo-principal { width: 400px; }
+      .caja_imagen { height: 96px; width: 96px; }
+      td { height: 112px; }
+    }
+    @media (max-height: 600px) {
+      #encabezado { min-height: 64px; }
+      #titulo-principal { min-height: 26px; }
+      #aplicacion, #contenido { gap: 6px; }
+      #filtros { gap: 4px; padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="aplicacion">
+    <header id="encabezado">
+      <span class="etiqueta">&lt;header id="encabezado"&gt;</span>
+      <h1 id="titulo-principal">&lt;h1&gt; &lt;img&gt;</h1>
+      <p id="subtitulo">&lt;p id="subtitulo"&gt;</p>
+    </header>
+
+    <main id="contenido">
+      <span class="etiqueta">&lt;main id="contenido"&gt;</span>
+
+      <section id="filtros" aria-label="Contenedor fijo de filtros">
+        <span id="etiqueta-filtros" class="etiqueta">&lt;section id="filtros"&gt; · fijo</span>
+        <div id="campo-recurso">
+          <span class="etiqueta">&lt;div id="campo-recurso"&gt;</span>
+          <div class="caja_select">&lt;ui-select&gt;</div>
+        </div>
+        <div id="campo-estado">
+          <span class="etiqueta">&lt;div id="campo-estado"&gt;</span>
+          <div class="caja_select">&lt;ui-select&gt;</div>
+        </div>
+      </section>
+
+      <section id="resultados" aria-label="Tarjeta de resultados">
+        <span class="etiqueta">&lt;section id="resultados"&gt; · &lt;ui-card&gt;</span>
+        <div id="titulo-recurso">&lt;h2 id="titulo-recurso"&gt;</div>
+        <div id="contenedor-tabla" tabindex="0" aria-label="Único contenedor con desplazamiento">
+          <table id="tabla-registros" aria-label="Estructura de ui-table">
+            <thead id="cabecera-tabla">
+              <tr>
+                <th scope="col">&lt;th&gt;<span class="nota">Imagen / nombre</span></th>
+                <th scope="col">&lt;th&gt;<span class="nota">Datos agrupados</span></th>
+                <th scope="col" class="columna_extra">&lt;th&gt;<span class="nota">Dato extra</span></th>
+                <th scope="col" class="columna_extra">&lt;th&gt;<span class="nota">Dato extra</span></th>
+                <th scope="col">&lt;th&gt;<span class="nota">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-tabla">
+              <tr>
+                <td><div class="caja_nombre"><span class="caja_imagen">&lt;img&gt;</span><span>&lt;td&gt;</span></div></td>
+                <td><div class="caja_datos"><span>&lt;span&gt; Dato principal</span><span class="dato_secundario">&lt;span&gt; Dato adicional</span></div></td>
+                <td class="columna_extra">&lt;td&gt;</td>
+                <td class="columna_extra">&lt;td&gt;</td>
+                <td><div class="caja_acciones"><span class="caja_boton">&lt;button&gt;</span><span class="caja_boton">&lt;button&gt;</span></div></td>
+              </tr>
+              <tr>
+                <td><div class="caja_nombre"><span class="caja_imagen">&lt;img&gt;</span><span>&lt;td&gt;</span></div></td>
+                <td><div class="caja_datos"><span>&lt;span&gt; Dato principal</span><span class="dato_secundario">&lt;span&gt; Dato adicional</span></div></td>
+                <td class="columna_extra">&lt;td&gt;</td>
+                <td class="columna_extra">&lt;td&gt;</td>
+                <td><div class="caja_acciones"><span class="caja_boton">&lt;button&gt;</span><span class="caja_boton">&lt;button&gt;</span></div></td>
+              </tr>
+              <tr>
+                <td><div class="caja_nombre"><span class="caja_imagen">&lt;img&gt;</span><span>&lt;td&gt;</span></div></td>
+                <td><div class="caja_datos"><span>&lt;span&gt; Dato principal</span><span class="dato_secundario">&lt;span&gt; Dato adicional</span></div></td>
+                <td class="columna_extra">&lt;td&gt;</td>
+                <td class="columna_extra">&lt;td&gt;</td>
+                <td><div class="caja_acciones"><span class="caja_boton">&lt;button&gt;</span><span class="caja_boton">&lt;button&gt;</span></div></td>
+              </tr>
+              <tr>
+                <td><div class="caja_nombre"><span class="caja_imagen">&lt;img&gt;</span><span>&lt;td&gt;</span></div></td>
+                <td><div class="caja_datos"><span>&lt;span&gt; Dato principal</span><span class="dato_secundario">&lt;span&gt; Dato adicional</span></div></td>
+                <td class="columna_extra">&lt;td&gt;</td>
+                <td class="columna_extra">&lt;td&gt;</td>
+                <td><div class="caja_acciones"><span class="caja_boton">&lt;button&gt;</span><span class="caja_boton">&lt;button&gt;</span></div></td>
+              </tr>
+              <tr>
+                <td><div class="caja_nombre"><span class="caja_imagen">&lt;img&gt;</span><span>&lt;td&gt;</span></div></td>
+                <td><div class="caja_datos"><span>&lt;span&gt; Dato principal</span><span class="dato_secundario">&lt;span&gt; Dato adicional</span></div></td>
+                <td class="columna_extra">&lt;td&gt;</td>
+                <td class="columna_extra">&lt;td&gt;</td>
+                <td><div class="caja_acciones"><span class="caja_boton">&lt;button&gt;</span><span class="caja_boton">&lt;button&gt;</span></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer id="pie" class="etiqueta">&lt;footer id="pie"&gt;</footer>
+  </div>
+</body>
+</html>

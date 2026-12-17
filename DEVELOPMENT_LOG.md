@@ -11,3 +11,56 @@
 ### Asistencia de IA
 
 Los prompts iniciales autorizados y el resumen de las decisiones se encuentran en `PROMPT_HISTORY.txt`. La IA ayudó a configurar la arquitectura inicial y a delimitar las buenas prácticas al alcance de la prueba; la instalación y la validación de funcionamiento todavía están pendientes.
+
+## Validación de la configuración inicial
+
+- Las dependencias se instalaron y `npm run build` compiló correctamente la librería y la demo. npm generó `package-lock.json`.
+- El servidor de desarrollo falló en la optimización de dependencias de Vite. Se probó desactivar `prebundle`: Angular compiló y el servidor respondió correctamente. Se dejó la opción desactivada únicamente en la configuración de desarrollo, sin cambiar las dependencias.
+
+## 17 de diciembre de 2026 - Diseño Mobile First
+
+- Se analizaron las referencias visuales del candidato y se ajustó su propuesta: tabla para cada recurso, selectores de navegación y filtro, ficha de detalle con tarjeta y acciones View/Delete, conservando la estética espacial.
+- Se generaron mockups de las vistas, fichas y estados. Se documentó el sistema visual en `DESIGN_SYSTEM.md`, incluyendo tokens, tipografía, medidas, adaptación y accesibilidad.
+- Con IA se generaron el fondo decorativo y una imagen de título original, ambos PNG reutilizables en todas las resoluciones, y el mockup de carga, vacío, error y confirmación. Se verificó la transparencia del título y se configuró Angular para servir los recursos de la demo.
+- Se compararon los mockups con los requisitos y los colores acordados, separando las mejoras opcionales de los contratos obligatorios. La programación de la interfaz y su validación interactiva quedan pendientes.
+- Se ejecutó `npm run build`: compilaron la librería y la demo, y los dos PNG se copiaron sin cambios a `dist/demo-app/browser/assets/images` (hashes verificados).
+
+## 17 de diciembre de 2026 - Maquetación móvil y propuesta HD
+
+- Se preparó una maqueta aislada en `docs/mockups/maquetacion.html`, con datos de muestra, filtros, tablas, fichas y estados de interacción. No se modificó la aplicación Angular ni se aplicaron sus variables globales.
+- Se compusieron diez vistas móviles y diez mockups HD de 1280 × 720 px usando los PNG existentes, medidas y paleta acordada. Se centró el fondo móvil para mejorar la lectura del título, y se compactaron las filas y el encabezado de HD.
+- Se comprobó la sintaxis del HTML, CSS y JS, las rutas y la lógica de los estados con DOM simulado. La apertura en Opera fue visible por el título de la ventana; la inspección del contenido local y las capturas en navegador no estuvieron disponibles. Los mockups HD son composiciones gráficas independientes y queda pendiente verificar la UI en un navegador real.
+- Se actualizó la convención de código de proyecto: identificadores internos, comentarios y descripciones de commits en español, conservando nombres requeridos por el PDF, API y librerías.
+
+## 17 de diciembre de 2026 - Corrección de la maquetación y jerarquía visual
+
+- Se releyeron las secciones 2, 3 y 4 del PDF: la tabla genérica es obligatoria; las columnas son decisión del candidato. La acción delete debe emitir el registro y tener confirmación; eliminar realmente el registro local es opcional.
+- Se separó el wireframe semántico sin datos (`maquetacion.html`) del prototipo interactivo (`prototipo-visual.html`). Se asignaron IDs únicos a los contenedores estructurales y clases a elementos repetidos.
+- Se aumentaron las fotos de personajes a 72 px móvil, 88 px HD y 96 px Full HD. Se añadieron tres dummies grises reutilizables; el prototipo vincula las fotografías de la API y los montajes sin conexión usan el respaldo.
+- Se centraron los iconos mediante flex/grid y se limitó el desplazamiento de los registros al contenedor de tabla, con cabecera sticky y filtros siempre visibles. Se regeneraron las diez vistas móviles, cuatro estados y diez mockups HD.
+- Se verificaron la sintaxis, IDs, rutas, breakpoints, CSS de desplazamiento y lógica de interacción del prototipo con DOM simulado. Sigue pendiente una verificación visual en navegador real; no se han iniciado los componentes Angular ni aplicado variables CSS globales.
+- `npm run build` terminó correctamente y los tres dummies se copiaron al resultado de compilación con hashes idénticos.
+
+
+## 17 de diciembre de 2026 — Cierre de planeación visual
+
+- Se reorganizó la tabla móvil: foto/nombre, datos agrupados con etiquetas
+  y acciones. Personajes muestran estado y especie; ubicaciones tipo y
+  dimensión; episodios código, fecha y cantidad de personajes. More y los
+  tres puntos indican que hay más campos disponibles en la ficha.
+- Se mantuvo la distribución HD, los filtros visibles y los tamaños de
+  imágenes. El wireframe y los veinte mockups se actualizaron. Se descargaron
+  avatares de ejemplo desde la API pública para los montajes, sin duplicarlos
+  como recursos de la aplicación.
+- Se guardaron Inter en cuatro pesos y Rubik Wet Paint Regular, con sus
+  licencias OFL. El prototipo y los mockups utilizan Inter local. Las
+  variables y estilos globales Angular aún no cambian.
+- Se registraron los prompts 007 y 008 con autorización expresa y se añadió
+  `docs/VALIDACION_PRUEBA.md` para distinguir los requisitos implementados,
+  diseñados y pendientes.
+- La comprobación del prototipo con DOM simulado pasó; se dejó el script
+  en `docs/mockups/comprobar-maqueta.cjs`. Se revisaron las composiciones
+  visuales. La validación en navegador real sigue pendiente.
+- `npm run build` compiló ambos proyectos; los 13 archivos de assets llegaron
+  al resultado de la compilación con hashes SHA-256 idénticos. Se incluye
+  el lockfile para reproducir la instalación.

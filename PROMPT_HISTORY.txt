@@ -82,3 +82,201 @@ DECISIONES
   y validar la instalación antes de desarrollar los componentes.
 
 ========================================================================
+
+========================================================================
+PROMPT 003
+Fecha: 17/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+Entendiendo un poco más como funcionan estas tecnologías me gustaría empezar por hacer unos mockups de como va a lucir la web antes de empezar a establecer conceptos y codigos.
+
+Para eso debemos establecer que usaremos el principio de Mobile First, aplicando primero la información a un formato para celular y despues un formato de pc medio-grande para ver como la información en pantalla pasa de lo minimo a lo maximo para mostrar.
+
+A continuación te enviaré fan pages para que más o menos tengas en cuenta los colores y la distribución de la info solo para que analices
+
+1. [https://rickandmorty.fandom.com/es/wiki/Rickipedia](https://rickandmorty.fandom.com/es/wiki/Rickipedia)
+2. [https://rickandmorty.fandom.com/wiki/Rick_and_Morty\_(TV_series)](https://rickandmorty.fandom.com/wiki/Rick_and_Morty_\(TV_series\))
+3. [https://rick-n-morty-fan-page.netlify.app/character](https://rick-n-morty-fan-page.netlify.app/character) (esta pagina la encontré por casualidad y creo que es exactamente el ejercicio que se implementa y consume exactamente la api que nos brindan por lo cual ya con una pagina hecha, vamos a entender cual sería un resultado final del ejercicio)
+4. img anexada de la serie oficial, para esta si nos guiaremos para sacar una paleta de colores variada para despues implementarla (a cada color asignalo como una variable para que sea más facil llamarlo por su nombre de variable y no solo por el codigo)
+
+
+
+A partir de todo ese analisis, dame los resultados para despues pasarte mi propuesta de interfaz
+
+ANEXO: Imagen de referencia de Rick y Morty frente a un portal verde.
+
+PROPÓSITO
+
+Definir la apariencia y la distribución de la información antes de programar,
+empezando por pantallas móviles.
+
+DECISIONES
+
+- Aplicar Mobile First y mostrar más información al aumentar el ancho de pantalla.
+- Tomar de las páginas la organización de categorías y fichas, sin copiar su diseño.
+- Proponer una paleta basada en la imagen, con nombres de variables CSS para
+  reutilizar los colores fácilmente.
+- Mantener los cuatro componentes y los estados que exige la prueba.
+- Esperar la propuesta de interfaz del usuario antes de modificar el código.
+
+========================================================================
+
+========================================================================
+PROMPT 004
+Fecha: 17/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+Esta podría ser la propuesta de interfaz, obviamente le faltan muchos detalles como formas, colores, tipografia, iconografia y demas, las cuales son cosas que se le añadiran (más que todo al fondo, como estrellas, formas irregulares, portales y demás)
+A partir de esto, analiza la propuesta basica de diseño y haz la comparación como se debe ver o interactuar en la interfaz que nos piden en el pdf de la prueba tecnica.
+En caso de que no sea lo que no se está pidiendo en la prueba hazme la corrección.
+A partir de eso, haz los mock ups para movil de todas las pestañas navegables, hazlas con más detalle, usando la paleta de colores propuesta, formas y demas caracteristicas visuales, recuerda estandarizar redondeado de esquinas, formas, espacios entre información y entre las margenes, usa una fuente de letra similar a la propuesta originalmente en la serie y otra fuente de letra para la información más pequeña, la fuente más pequeña debe ser más visible.
+Genera una sección de imagenes por cada pestaña como mock up para movil si se cumplen los requisitos anteriormente escritos.
+
+ANEXO: Boceto móvil del usuario con inicio, carrusel de personajes y listado de episodios.
+
+PROPÓSITO
+
+Definir la interfaz antes de programar, manteniendo el tema de la serie
+y cumpliendo con lo que pide la prueba.
+
+DECISIONES
+
+- Mantener el fondo espacial, verde portal y estilos redondeados.
+- Usar selectores, tablas y fichas en lugar del inicio, carrusel y vídeos,
+  porque se ajustan a lo que pide el PDF.
+- Hacer mockups móviles de Characters, Locations, Episodes y sus detalles.
+- Usar una tipografía temática para el título y una más legible para los datos.
+
+========================================================================
+
+========================================================================
+PROMPT 005
+Fecha: 17/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+Me gusta la propuesta, sin embargo añadamos las siguientes cosas&#x20;
+
+0. Añade el prompt al historial
+1. En un documento txt o .md anexa toda la información con respecto al diseño, desde colores, variables, formas, tamaños, fuentes etc, ese será el documento contextualizador para tener toda la información al alcance de un solo documento y no de toda la conversación
+2. Genera un mockup de lo siguiente; estados de carga, ausencia de resultados, error y confirmación de eliminación siguiendo esos estandares que se pactaron&#x20;
+3. Entrega los visuales estaticos de la pagina como; imagen de fondo, imagen de titulo (recuerda que debe ser imagenes que se adapten al media queries, por lo cual debe ser una sola imagen para todas las resoluciones pero que sirvan esteticamente)
+4. Haz validación y comparación con lo que se esté presente en el style design pactado y que concuerde con los mockups propuestos por ti
+
+PROPÓSITO
+
+Tener el diseño y los recursos listos en un solo lugar antes de programar.
+
+DECISIONES
+
+- Documentar colores, fuentes, tamaños y reglas responsive en DESIGN_SYSTEM.md.
+- Diseñar carga, vacío, error y confirmación manteniendo la misma estética.
+- Crear un fondo y un título reutilizables en móvil y PC, sin duplicar imágenes.
+- Verificar que los mockups respeten lo acordado y que Angular copie los PNG.
+
+========================================================================
+
+========================================================================
+PROMPT 006
+Fecha: 17/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+Listo, vamos bien.
+
+Pero no empecemos a establecer variables globales aún, haz lo siguiente:
+
+0. Añade el prompt al historial
+1. A partir de esas interfaces en un solo archivo del formato que desees una maquetación del frontend para la vista movil, teniendo en cuenta que debe tener escalabilidad para pc HD y FULL HD
+2. Haz verificación de la maquetación propuesta para que concuerde con las propuestas visuales de UI
+3. Terminada la verificación, haz las mismas interfaces ya adaptadas para pc, hazle los mockups en su totalidad a la pc (hazlo primero a HD que es la resolución más pequeña, no lo haremos a FULL HD porque solo será de mover la información ligeramente y no habrá mucho cambio)
+4. Prioriza que todos los commits, nombres de variables dentro del codigo, funciones etc estén explicitamente en español, a excepción de lo que se nos pida en el pdf o que sea nativo de las librerias
+
+PROPÓSITO
+
+Ver cómo se adapta el diseño a móvil y PC antes de programar Angular.
+
+DECISIONES
+
+- Crear una maqueta HTML aislada y revisar las diez vistas en móvil y HD.
+- Mantener Full HD como ampliación responsiva, sin duplicar los mockups.
+- No aplicar todavía las variables globales ni implementar Angular.
+- Usar español en nombres propios y commits, respetando los contratos del PDF
+  y las APIs nativas.
+
+========================================================================
+
+
+========================================================================
+PROMPT 007
+Fecha: 17/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+Está bien sin embargo hay varios puntos por cambiar, modificar y añadir
+
+0. Sube el prompt al historial
+1. El archivo maquetación quería que fuera simplemente una vista vacia de como se verian las cajas contenedoras, anexo ejemplo img, así quiero conocer como se va a distribuir la información en movil y en pc para tener mayor entendimiento de la estructura del html
+2. Se le está quitando demasiado peso visual a la imagen de cada imagen, es mejor que sea más grande, (recuerdame si en el pdf exigen que sea una tabla) acomoda mejor la imagen para que se note un poco más y tenga ese peso que se requiere (recuerda analizar bien lo que pide el pdf para no entregar nada no deseado)
+3. Recuerda tambien implementar el uso de ids en el html para no dejarlo todo a una clase cuando se desee mover un contenedor o un elemento
+4. La iconografia está mal centrada en la maqueta.html, corriguelo
+5. En el resto de elementos que no cuentan con foto, pon al menos un dummy como un planeta gris sin caracteristicas destacables y en los episodios como un rollo de pelicula con un botón de play o un rollo de cine, todos estos manejando tonalidades grises para que no generen impacto ni peso visual al usuario
+6. Si hay demasiados registros y se hace scroll, los filtros se pierden a lo cual se debe subir para volver a filtrar la información, eso no nos sirve, haz que los filtros se queden estaticos y que unicamente el contenido de la tabla sea el que baje
+7. Hazle todos esos cambios a los mockups, a la maquetación y estandariza tamaños teniendo en cuenta el cambio de resoluciones para una mayor visibilidad y entendimiento del usuario
+
+ANEXO: Ejemplo de distribución semántica de HTML mediante cajas vacías.
+
+PROPÓSITO
+
+Entender la estructura HTML y dar más protagonismo a las imágenes sin
+perder los filtros ni la tabla.
+
+DECISIONES
+
+- Separar el wireframe de cajas vacías del prototipo visual.
+- Mantener la tabla que exige el PDF, ampliar las fotos y usar dummies grises.
+- Centrar los iconos, usar IDs en los contenedores y limitar el scroll a la tabla.
+- Actualizar los mockups y las medidas responsive.
+
+========================================================================
+
+========================================================================
+PROMPT 008
+Fecha: 17/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+Me gusta el resultado sin embargo se deben hacer unas cuantas cosas.
+
+0. Añade al historial de prompts
+1. En la vista movil se reducen demasiados datos, puedes dejar que muestre la foto, el estatus y otro dato adicional, tambien dar a entender que hay más datos si se le oprime al botón, puedes apoyarte de unos 3 puntos o similar para dar a entender al usuario que hay más info y no se le reduzca tanto a primer vistazo
+2. Una vez hayas hecho todas esas correcciones y actualices la información, generá un commit y pull al repositorio, este pull será el pull donde estará toda la planeación visual, o sea que habrá la maquetación final, los elementos visuales como fuentes, letras, dummys, etc..
+3. Por ultimo haz validación de que todo lo que llevemos esté acorde a lo que nos piden en el pdf
+
+PROPÓSITO
+
+Mejorar lo que se ve desde el celular y cerrar la planeación visual
+antes de programar.
+
+DECISIONES
+
+- Agrupar datos adicionales en móvil y usar tres puntos con la etiqueta More.
+- Mantener las columnas de escritorio y el detalle completo como objetivo.
+- Guardar fuentes con licencia, imágenes, mockups y documentos de diseño.
+- Validar lo que ya está listo frente al PDF y hacer el commit de cierre.
+
+========================================================================
