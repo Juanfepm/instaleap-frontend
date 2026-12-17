@@ -27,38 +27,58 @@ Anexo pregunta ¿Puedes incorporar las skills de frontend que usamos en el proye
 
 En caso de que se pueda, añadelo a las skills de este proyecto
 
-PROPÓSITO Y CONTEXTO
+PROPÓSITO
 
-Preparar el entorno de trabajo de la prueba técnica para la vacante de aprendiz
-Frontend en Instaleap, disponer de control de versiones, adaptar la asistencia
-de IA al estilo de programación que el candidato conoce y acelerar el desarrollo
-para entregar el 17 de diciembre de 2026. Mantener transparencia sobre el uso de IA.
+Dejar listo el entorno para trabajar y entregar la prueba entre hoy y mañana,
+usando el estilo de código que ya conozco.
 
-DECISIONES Y QUÉ SE ACEPTÓ (CON MOTIVOS)
+DECISIONES
 
-- Crear una carpeta local llamada instaleap-frontend e inicializar Git en main:
-  permite abrir el proyecto en VS Code y mantener un historial de cambios
-  atómicos. Se comprobó la presencia de Git, Node.js y npm.
-- Usar el mismo nombre para el repositorio remoto. Se propuso que sea privado
-  durante el desarrollo para no exponer públicamente el trabajo sin autorización.
-- Priorizar los requisitos obligatorios de la prueba sobre los opcionales para
-  cumplir el nuevo plazo, sin sacrificar la comprensión del código.
-- Crear PROMPT_HISTORY.txt y registrar solo solicitudes concretas de cambio
-  autorizadas. El historial complementa la bitácora de desarrollo exigida.
-- Conservar las reglas útiles de debupa-frontend sobre HTML semántico,
-  indentación, nomenclatura, CSS organizado y código legible.
+- Crear instaleap-frontend y conectarlo con GitHub para guardar el avance.
+- Usar un historial de prompts aprobado para explicar el uso de IA.
+- Adaptar las reglas de Debupa sin copiar su proyecto ni cambiar el stack.
+- Dar prioridad a los requisitos obligatorios. El repositorio remoto es privado
+  y todavía falta verificar el primer push.
 
-QUÉ SE MODIFICÓ O RECHAZÓ (CON MOTIVOS)
-
-- No se trasladó literalmente la skill de Debupa ni su código: se adaptaron
-  sus convenciones a Angular, TypeScript y Tailwind CSS v3 porque son requisitos
-  obligatorios de la prueba. Los contratos de componentes exigidos en inglés
-  tendrán prioridad y no se editará el proyecto anterior.
-- La skill adaptada y las instrucciones del asistente permanecen locales y
-  excluidas del repositorio para separar la configuración de asistencia del
-  código y documentación que se entregarán.
-- El repositorio Git local está inicializado. La configuración remota requiere
-  completar el acceso y la creación del repositorio en GitHub; se verificará
-  el enlace antes de declarar completada la publicación.
 ========================================================================
 
+========================================================================
+PROMPT 002
+Fecha: 16/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+El link del repo es el siguiente: [https://github.com/Juanfepm/instaleap-frontend](https://github.com/Juanfepm/instaleap-frontend)
+
+
+
+Cosas para tener en cuenta y/o hacer
+
+1. En caso de no haber creado la carpeta local en la que se va a albergar el proyecto, creala en una ubicación que sea propicia como ubicación y pasame la ruta&#x20;
+2. Implementa en tus skills las siguientes caracteristicas que están presentes en el documento txt que anexo, sin embargo no sobreescribas las skills ya anexadas de front al menos en su modo de escribir codigo
+3. Con las nuevas skills analizalas antes de integrarlas y anexa unicamente las que sean relevantes para el proyecto y no interfieran con los objetivos principales y caracteristicas que requiere el desarrollo
+4. Recuerda primero hacer los cambios de manera local para que despues de que yo les dé el visto bueno, se le haga un commit descriptivo al repositorio
+5. Recuerda cumplir con todas las exigencias y caracteristicas que impone la prueba
+6. En el documento txt anexado, ignora el punto 5, toma como base la estructura que se indica en el pdf de la prueba tecnica
+
+
+
+A demas, propón ideas para empezar con el proyecto. Una de mis ideas es primero crear las carpetas y estructura basica que seguiremos y hacer la instalación de todo lo necesario para empezar a almacenar el codigo ya con la estructura base y los frameworks instalados para evitar problemas a futuro
+
+PROPÓSITO
+
+Definir cómo vamos a organizar el proyecto y evitar cambios o tecnologías
+innecesarios antes de empezar a programar.
+
+DECISIONES
+
+- Vincular GitHub con la carpeta existente y trabajar primero de forma local.
+- Mantener el estilo de Debupa y añadir las reglas útiles del TXT.
+- Seguir la estructura del PDF; no usar la estructura del punto 5 del TXT
+  ni dependencias como Nx y Sheriff, porque no hacen falta.
+- Elegir Angular 21, TypeScript estricto y Tailwind 3; preparar la base primero
+  y validar la instalación antes de desarrollar los componentes.
+
+========================================================================
