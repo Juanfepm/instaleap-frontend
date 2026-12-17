@@ -1,6 +1,6 @@
 # Validación de alcance de la prueba técnica
 
-**Cierre de planeación visual — 17 de diciembre de 2026**
+**Planeación visual y capa de datos — 17 de diciembre de 2026**
 
 Se compara el workspace y la propuesta con el PDF de Instaleap. No equivale
 a la entrega final ni certifica que funcionen componentes todavía sin código.
@@ -9,6 +9,7 @@ a la entrega final ni certifica que funcionen componentes todavía sin código.
 - **Planificado:** aparece en el diseño/prototipo o la arquitectura, pero aún no
   se implementó en Angular.
 - **Pendiente:** requiere programación, documentación o una prueba real.
+- **Parcial:** una parte ya se implementó y otra permanece pendiente.
 
 ## 1. Configuración y organización
 
@@ -20,7 +21,7 @@ a la entrega final ni certifica que funcionen componentes todavía sin código.
 | Workspace con una librería y una aplicación demo | Verificado | `projects/ui-lib` y `projects/demo-app`; se compilan por separado y mediante `npm run build`. |
 | Componentes standalone, OnPush, Signal APIs | Planificado | El componente raíz ya es standalone/OnPush. Los cuatro componentes y sus input/output/model todavía faltan. |
 | Prefijo consistente, exportación pública, uso de la librería como paquete | Planificado | Prefijos ui y app configurados; alias ui-lib apunta a dist. `public-api.ts` está vacío hasta desarrollar los componentes. No importar archivos internos de la librería desde la demo. |
-| Tipado estricto, no any y contratos públicos documentados | Planificado | Modelos y contratos deben definirse y comprobarse al programar. |
+| Tipado estricto, no any y contratos públicos documentados | Parcial | Modelos de la API y métodos/signals del servicio definidos y documentados; falta completar los contratos de ui-lib. |
 
 ## 2. Componentes obligatorios
 
@@ -44,15 +45,15 @@ contener llamadas HTTP ni lógica específica de la serie.
 
 | Requisito | Estado | Comparación con la propuesta |
 | --- | --- | --- |
-| Characters por defecto al iniciar | Planificado | Se representa en el prototipo. |
-| Seleccionar Characters, Locations o Episodes | Planificado | Selector Resource; cambiarlo limpia el filtro y solicita el recurso nuevo en la futura app. |
-| Filtrar por Alive, Dead o Unknown | Planificado | Selector Status en Characters. Locations y Episodes no poseen status, así que el control se deshabilita con explicación. |
-| Consumir la API pública con peticiones según recurso y filtro | Pendiente | El prototipo usa datos de muestra; las imágenes se enlazan a la API, pero no existe aún el servicio de consulta. No confundir las fotos con la integración HTTP de datos. |
-| Estado manejado en un servicio con signals | Pendiente | Definir modelos de respuesta, loading, error, datos, recurso/filtro y peticiones; los componentes consumen el estado sin HTTP directo. |
+| Characters por defecto al iniciar | Verificado en capa de datos | El servicio inicia con character; app.config.ts dispara la consulta. Falta integrar y comprobar la pantalla Angular. |
+| Seleccionar Characters, Locations o Episodes | Parcial | El servicio consulta el recurso nuevo y reinicia filtro/página; falta conectar el selector Resource. |
+| Filtrar por Alive, Dead o Unknown | Parcial | Consultas HTTP con status verificadas; el servicio impide aplicarlo a Locations/Episodes. Falta conectar el selector y su estado deshabilitado. |
+| Consumir la API pública con peticiones según recurso y filtro | Verificado | El servicio usa HttpClient; se comprobaron los tres endpoints, tres estados y paginación con respuestas reales mediante FetchBackend. Falta validación en navegador. |
+| Estado manejado en un servicio con signals | Verificado en capa de datos | RecursosService gestiona datos, recurso, filtro, carga, error y paginación con signals. La interfaz aún no los consume. |
 | Mostrar los datos en una tabla genérica | Planificado | Tres columnas en móvil: foto/nombre, Details y Actions; en escritorio se separan los campos. El PDF exige tabla, pero no una distribución fija de todas las columnas. |
 | Ver un registro usando una Card | Planificado | Mockups y prototipo muestran modal de detalle; la app final deberá mostrar **todos** los campos, incluidas listas, URLs y metadatos. |
 | Emitir acción de eliminación con el registro | Planificado | La tabla emitirá delete; la demo presenta confirmación explícita. Retirar el registro de los datos locales es opcional, no es una eliminación remota. |
-| Feedback de carga, vacío, error y confirmación | Planificado | Las cuatro pantallas están diseñadas y son comprobables con datos de muestra. En Angular deberán responder a los estados reales. |
+| Feedback de carga, vacío, error y confirmación | Parcial | Los signals de carga, vacío y error se probaron en el servicio. Falta conectarlos a los componentes y desarrollar la confirmación de eliminación. |
 
 ## 4. Cierre de planeación visual
 
@@ -85,8 +86,8 @@ contener llamadas HTTP ni lógica específica de la serie.
 | README con instrucciones de instalación y ejecución | Verificado | Instrucciones básicas y enlaces de planeación; actualizar al finalizar. |
 | README con explicación de arquitectura y uso de componentes | Planificado | Añadir tablas de inputs/outputs y ejemplos después de implementar. |
 | JSDoc de APIs públicas | Pendiente | Parámetros y comportamiento de componentes, tipos y métodos públicos. |
-| Uso de IA y decisiones | Verificado hasta esta fase | `PROMPT_HISTORY.txt` (prompts aprobados 001–008) y `DEVELOPMENT_LOG.md`; seguir registrando únicamente prompts autorizados. |
-| Repositorio remoto con código y entregables | Pendiente de sincronización | Commit de cierre visual local; el acceso remoto debe confirmar la subida. Se entregará el código completo al finalizar. |
+| Uso de IA y decisiones | Verificado hasta esta fase | `PROMPT_HISTORY.txt` (prompts aprobados 001–009) y `DEVELOPMENT_LOG.md`; seguir registrando únicamente prompts autorizados. |
+| Repositorio remoto con código y entregables | Parcial | La rama local está sincronizada con origin/main para el cierre visual; los nuevos cambios de la capa de datos esperan aprobación antes del commit. |
 | Video de explicación/demostración | Pendiente | Grabar solo cuando funcione la demo y el candidato pueda explicar la arquitectura. |
 | Pruebas de la librería y validación de integración | Pendiente | Verificar inputs, outputs, loading/error/empty, filtros, formularios, detalle, confirmación y accesibilidad. Las pruebas sugeridas, Storybook, publicación o despliegue son mejoras opcionales, no sustituyen lo obligatorio. |
 
@@ -96,6 +97,24 @@ La propuesta satisface el alcance **visual** solicitado: interfaz de tabla,
 dos selectores, tres recursos, cuatro estados y detalle. No se añade
 un carrusel, reproductor ni pantalla de inicio ajenos a la prueba. La
 arquitectura inicial cumple las versiones y estructura. Lo siguiente
-es desarrollar la librería genérica, exportar sus contratos, construir
-el servicio con signals y conectar la demo real; después validar y
+es desarrollar la librería genérica, exportar sus contratos y conectar
+la demo con el servicio de datos ya implementado; después validar y
 documentar la entrega completa.
+
+
+## 6. Validación de la capa de datos
+
+- Consultas reales del 17 de diciembre de 2026: Characters (826 registros),
+  Locations (126), Episodes (51); Alive (439), Dead (287), Unknown (100).
+  Son los totales observados en la API en el momento de las pruebas, no
+  valores fijos del código.
+- Cinco pruebas pasaron: cuatro pruebas controladas con HttpClient y una
+  prueba de integración externa mediante HttpClient y FetchBackend. Esta
+  última valida los tres recursos, tres filtros y una segunda página.
+- Una petición con Origin http://localhost:4200 respondió HTTP 200 con Access-Control-Allow-Origin: *. La prueba en navegador real permanece pendiente.
+- El análisis de TypeScript estricto sin emitir código pasó. Se verificó
+  la compilación de ui-lib, pero la ejecución de build completa de la demo
+  no pudo confirmarse por una restricción del entorno de asistencia sobre
+  una posible conexión de telemetría. Repetir `npm run build` localmente.
+- No se implementó ni modificó la UI visual de Angular en esta fase:
+  debe conectarse al servicio y comprobarse en el navegador posteriormente.

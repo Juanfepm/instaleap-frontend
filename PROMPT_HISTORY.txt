@@ -280,3 +280,31 @@ DECISIONES
 - Validar lo que ya está listo frente al PDF y hacer el commit de cierre.
 
 ========================================================================
+
+
+========================================================================
+PROMPT 009
+Fecha: 17/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+Dale, entonces por el momento teniendo en cuenta que la personalidad visual ya está "consolidada" por el momento, creería que lo principal sería empezar con el "backend"
+Empecemos a darle inicio al backend y al llamado de la api y una vez corroborado que se está llamando los datos principales y todo esté funcionando bien, empezamos con la conexión del frontend
+
+PROPÓSITO
+
+Comprobar los datos y la comunicación con la API antes de conectar la
+interfaz.
+
+DECISIONES
+
+- Usar la API REST existente sin crear otro servidor.
+- Modelar las respuestas y manejar las peticiones y su estado en un
+  servicio Angular con signals.
+- Consultar por recurso, estado y página; conservar todos los campos
+  para la ficha de detalle.
+- Probar el servicio por separado antes de implementar las vistas.
+
+========================================================================

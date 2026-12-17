@@ -64,3 +64,31 @@ Los prompts iniciales autorizados y el resumen de las decisiones se encuentran e
 - `npm run build` compiló ambos proyectos; los 13 archivos de assets llegaron
   al resultado de la compilación con hashes SHA-256 idénticos. Se incluye
   el lockfile para reproducir la instalación.
+
+
+## 17 de diciembre de 2026 — Capa de datos y consumo de la API
+
+- Se abrió la fase de datos según el prompt 009 autorizado. Se consultó
+  la documentación REST y se probaron los endpoints reales; corresponden
+  a character, location y episode. La API existente es de lectura, sin
+  necesidad de montar otro servidor o una base de datos.
+- Se definieron los modelos TypeScript con los campos originales, incluyendo
+  referencias, listas de URLs, metadatos y paginación. El servicio
+  RecursosService centraliza las peticiones mediante HttpClient y signals.
+- Se decidió solicitar una página de hasta 20 resultados por vez; se
+  conservan los metadatos para cambiar de página más adelante. Los cambios
+  de recurso/filtro reinician la página y cancelan peticiones anteriores.
+  Un 404 con el mensaje de ausencia de coincidencias se transforma en
+  estado vacío; otros fallos conservan el estado de error. Se fijó un
+  timeout de 15 segundos para evitar una espera indefinida.
+- Se configuró el inicio automático de Characters mediante
+  provideAppInitializer, sin bloquear el renderizado. No se modificaron
+  los estilos, las plantillas ni los componentes de ui-lib.
+- Se añadieron comprobaciones reproducibles sin dependencias nuevas:
+  npm run test:api y npm run test:api:real. Cinco pruebas pasaron,
+  incluida la consulta externa mediante HttpClient y FetchBackend.
+  Se comprobó HTTP 200 y CORS permitido para el origen localhost:4200.
+  TypeScript estricto pasó; ui-lib compiló, pero no se pudo confirmar
+  la compilación completa de demo-app por una restricción del entorno
+  sobre posible telemetría durante el build. Queda probar el navegador.
+- Los cambios se mantienen locales a la espera de visto bueno del usuario.

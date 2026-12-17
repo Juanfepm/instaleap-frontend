@@ -6,7 +6,9 @@
     "start": "ng serve demo-app",
     "build": "ng build ui-lib && ng build demo-app",
     "build:lib": "ng build ui-lib",
-    "watch:lib": "ng build ui-lib --watch"
+    "watch:lib": "ng build ui-lib --watch",
+    "test:api": "node scripts/comprobar-api.mjs",
+    "test:api:real": "node scripts/comprobar-api.mjs --real"
   },
   "engines": {
     "node": "^20.19.0 || ^22.12.0 || ^24.0.0"

@@ -1,6 +1,6 @@
 # Instaleap Frontend — UI Component Library
 
-Prueba técnica para el rol de aprendiz frontend. El workspace contiene una librería Angular de componentes reutilizables (`ui-lib`) y una aplicación de demostración (`demo-app`) que consumirá la API de Rick and Morty.
+Prueba técnica para el rol de aprendiz frontend. El workspace contiene una librería Angular de componentes reutilizables (`ui-lib`) y una aplicación de demostración (`demo-app`) que consulta la API de Rick and Morty mediante un servicio Angular.
 
 ## Configuración inicial
 
@@ -27,7 +27,7 @@ La aplicación se abre normalmente en `http://localhost:4200`. Para compilar amb
 - `DEVELOPMENT_LOG.md`: bitácora de desarrollo y uso de IA.
 - `DESIGN_SYSTEM.md`: paleta, tipografía, medidas, adaptación, mockups de estados y recursos gráficos de la demo.
 
-Esta es la base inicial; los cuatro componentes, sus contratos, la integración con la API y sus ejemplos de uso se documentarán conforme avance el desarrollo. Las dependencias ya se instalaron y se validó la compilación inicial.
+La capa de datos ya está implementada y probada de forma aislada. Los cuatro componentes reutilizables y la conexión de la interfaz real con el servicio se desarrollarán en las siguientes fases.
 
 ## Planeación visual
 
@@ -40,3 +40,78 @@ Esta es la base inicial; los cuatro componentes, sus contratos, la integración 
 - [Validación de alcance de la prueba](docs/VALIDACION_PRUEBA.md): requisitos verificados, planificados y pendientes.
 
 La vista móvil agrupa los datos relevantes sin ocultar la foto ni las acciones. More abre la ficha de detalle y los filtros permanecen visibles mientras se desplazan los registros. El prototipo está separado de Angular: la API, la librería y los contratos funcionales todavía se deben implementar.
+
+
+## Capa de datos de la demo
+
+El servidor REST ya existe: [Rick and Morty API](https://rickandmortyapi.com/documentation).
+No hace falta instalar una base de datos ni crear un backend PHP, Python o Node.js.
+
+- `projects/demo-app/src/app/models/recursos.model.ts`: interfaces de personajes,
+  ubicaciones, episodios, campos comunes y respuesta paginada. Se mantienen
+  los nombres originales de las propiedades de la API.
+- `projects/demo-app/src/app/services/recursos.service.ts`: servicio de Angular
+  con `HttpClient`, signals de solo lectura para los componentes y control de
+  peticiones. No pertenece a la librería genérica `ui-lib`.
+- `projects/demo-app/src/app/app.config.ts`: configura HttpClient y hace la
+  consulta inicial de personajes al arrancar, sin bloquear la interfaz.
+
+| Consulta | Ejemplo |
+| --- | --- |
+| Characters | GET /api/character?page=1 |
+| Locations | GET /api/location?page=1 |
+| Episodes | GET /api/episode?page=1 |
+| Personajes filtrados | GET /api/character?page=1&status=dead |
+
+La API entrega hasta 20 registros por página, además de total, número de
+páginas y enlaces siguiente/anterior. El servicio conserva esa información,
+incluidos todos los campos de cada registro para la futura ficha de detalle.
+No descarga todos los recursos a la vez. La demo aún no tiene controles de
+paginación ni componentes conectados; se decidirán al implementar la UI.
+
+### API del servicio
+
+| Signal pública | Contenido |
+| --- | --- |
+| `recurso()` | character, location o episode |
+| `filtroEstado()` | alive, dead, unknown o null (todos) |
+| `pagina()` | Página activa |
+| `registros()` | Registros completos de la consulta |
+| `paginacion()` | count, pages, next, prev; null mientras se consulta |
+| `cargando()` | Petición en curso |
+| `error()` | Mensaje de error o null |
+| `permiteFiltroEstado()` | Solo true para personajes |
+| `sinResultados()` | Respuesta vacía, sin error ni carga |
+
+Los componentes llamarán a `cambiarRecurso(recurso)`,
+`cambiarFiltroEstado(filtro)`, `cambiarPagina(pagina)` o
+`cargarRecursos()` (consulta inicial/reintento) y leerán los signals.
+Al cambiar de recurso se limpia el filtro y se vuelve a página 1. Al cambiar
+el filtro se vuelve a página 1. El servicio cancela peticiones anteriores
+para no mostrar datos desactualizados. El 404 de la API que indica que
+no hay coincidencias se trata como vacío, no como fallo de conexión.
+
+### Comprobar el servicio
+
+Desde la raíz, con las dependencias ya instaladas:
+
+```sh
+npm run test:api
+npm run test:api:real
+```
+
+La primera comprobación usa respuestas controladas, pero el HttpClient real
+de Angular, para probar carga, filtros, paginación, vacío, errores, reintento
+y cancelación. La segunda añade consultas mediante HttpClient y FetchBackend
+a la API pública; requiere internet. Utiliza Node y TypeScript ya instalados,
+sin agregar dependencias de pruebas. En entornos de Node 24 con proxy puede
+ejecutarse `node --use-env-proxy scripts/comprobar-api.mjs --real`.
+
+Para comprobar TypeScript estricto sin generar una compilación:
+
+```sh
+npx tsc --noEmit -p projects/demo-app/tsconfig.app.json
+```
+
+La prueba real valida el servicio y las respuestas de la API de manera aislada;
+no sustituye verificar la aplicación Angular renderizada en el navegador.
