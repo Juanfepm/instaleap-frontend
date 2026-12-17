@@ -1,10 +1,108 @@
-<main class="min-h-screen bg-slate-950 px-6 py-12 text-slate-100">
-  <section class="mx-auto max-w-5xl">
-    <h1 class="text-3xl font-semibold">
-      Explorer de recursos
+<div id="aplicacion" class="flex flex-col items-center">
+  <header id="encabezado" class="flex flex-col items-center">
+    <h1 id="titulo-principal">
+      <img
+        id="imagen-titulo"
+        src="assets/images/resource-title.png"
+        alt="Rick &amp; Morty"
+        width="2172"
+        height="724"
+      >
     </h1>
-    <p class="mt-3 text-slate-300">
-      Estructura inicial de la aplicación demo.
+
+    <p id="subtitulo">
+      Resource Explorer
     </p>
-  </section>
-</main>
+  </header>
+
+  <main id="contenido" class="flex flex-col">
+    <!-- Controles provisionales: serán reemplazados por ui-select. -->
+    <section id="filtros" aria-label="Resource filters" class="grid grid-cols-1 sm:grid-cols-2">
+      <div id="filtro-recurso" class="filtro">
+        <label for="recurso" class="etiqueta_filtro">
+          Resource
+        </label>
+
+        <div class="campo_provisional">
+          <select
+            id="recurso"
+            class="selector_provisional"
+            aria-describedby="mensaje-construccion"
+            disabled
+          >
+            <option value="character">Characters</option>
+            <option value="location">Locations</option>
+            <option value="episode">Episodes</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="filtro-estado" class="filtro">
+        <label for="estado" class="etiqueta_filtro">
+          Status
+        </label>
+
+        <div class="campo_provisional">
+          <select
+            id="estado"
+            class="selector_provisional"
+            aria-describedby="mensaje-construccion"
+            disabled
+          >
+            <option value="">All statuses</option>
+            <option value="alive">Alive</option>
+            <option value="dead">Dead</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Este panel se convertirá en ui-card al implementar la librería. -->
+    <section id="resultados" aria-labelledby="titulo-resultados" class="flex flex-col">
+      <h2 id="titulo-resultados">
+        Characters
+      </h2>
+
+      <!-- Solo este contenedor se desplazará cuando existan registros. -->
+      <div id="contenedor-tabla" class="flex">
+        <p id="mensaje-construccion">
+          The reusable controls and results table are under construction.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="pie">
+    <a id="enlace-api" href="https://rickandmortyapi.com/" target="_blank" rel="noopener noreferrer">
+      Rick and Morty API
+    </a>
+  </footer>
+</div>
+
+<!--
+  CONEXIONES DE ESTA PLANTILLA
+
+  Archivo que la carga:
+  app.component.ts -> templateUrl: './app.component.html'.
+  ../index.html -> app-root -> AppComponent -> esta plantilla.
+
+  Archivos de los que recibe estilos:
+  app.component.css -> IDs: aplicacion, encabezado, titulo-principal,
+  imagen-titulo, subtitulo, contenido, filtros, resultados, titulo-resultados,
+  contenedor-tabla, mensaje-construccion, pie y enlace-api.
+  app.component.css -> clases: filtro, etiqueta_filtro, campo_provisional
+  y selector_provisional (compartida por los selects recurso y estado).
+  ../styles.css -> fuente Inter, colores, medidas y estilo global.
+  ../styles.css + ../../../../tailwind.config.js -> utilidades flex, flex-col,
+  items-center, grid, grid-cols-1 y sm:grid-cols-2 de Tailwind.
+  ../../../../.postcssrc.json -> procesamiento de Tailwind durante la compilación.
+
+  Ejemplo del recorrido de un selector:
+  ../styles.css (--radio-md y --color-primario) -> app.component.css
+  (.selector_provisional: border-radius y border) -> select recurso/estado.
+
+  Recurso: ../assets/images/resource-title.png -> img imagen-titulo.
+  Angular sirve esa imagen mediante assets en ../../../../angular.json.
+  No se reciben datos de recursos.service.ts en esta plantilla todavía.
+-->

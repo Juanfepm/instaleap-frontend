@@ -1,12 +1,29 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Instaleap | Explorer de recursos</title>
+    <title>Rick &amp; Morty | Resource Explorer</title>
     <base href="/">
   </head>
   <body>
     <app-root></app-root>
   </body>
 </html>
+
+<!--
+  CONEXIONES DE ESTE DOCUMENTO
+
+  ../../../angular.json -> projects.demo-app.architect.build.options.index
+  establece este archivo como página de entrada.
+  ../../../angular.json -> options.styles incluye styles.css como CSS global.
+  main.ts -> bootstrapApplication(AppComponent, appConfig) inicia Angular.
+  app/app.config.ts -> configuración de HttpClient y consulta inicial.
+  app/app.component.ts -> selector app-root, utilizado en este documento.
+  app/app.component.ts -> templateUrl app.component.html
+                      -> styleUrl app.component.css.
+  styles.css -> estilos base que se aplican a body y al contenido de app-root.
+
+  En este HTML no hay clases Tailwind ni selectores específicos de la demo.
+  Angular incorpora los estilos y la plantilla cuando inicia la aplicación.
+-->

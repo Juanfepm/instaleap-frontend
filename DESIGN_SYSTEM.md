@@ -1,6 +1,6 @@
 # Sistema de diseño — Rick & Morty Resource Explorer
 
-**Versión 1.1 · 17 de diciembre de 2026**
+**Versión 1.2 · 17 de diciembre de 2026**
 
 Este documento reúne las decisiones visuales de la demo de la prueba técnica de Instaleap. Es la referencia para programar la interfaz sin tener que recuperar la conversación. Los mockups orientan la apariencia; el PDF determina los requisitos funcionales. No es una modificación de los contratos de la librería.
 
@@ -101,7 +101,7 @@ El objetivo mínimo es 4.5:1 para texto normal. El verde oscuro, los colores dec
 
 `--fuente-texto: "Inter", system-ui, "Segoe UI", sans-serif;`
 
-La imagen del título usa lettering original de inspiración temática, no reproduce una fuente exacta. Rubik Wet Paint e Inter están guardadas localmente en `projects/demo-app/src/assets/fonts/`, con licencias SIL Open Font License. Inter se usa en las cuatro variantes de peso (400, 500, 600, 700) en el prototipo y los mockups; Rubik Wet Paint se reserva para títulos temáticos en texto, mientras el título principal conserva la imagen. Se aplicarán al frontend Angular en la siguiente fase; por ahora no se han definido sus variables ni fuentes globales. Mantener tipografía sans-serif para tablas, formularios, texto largo y controles. No usar letras decorativas en datos.
+La imagen del título usa lettering original de inspiración temática, no reproduce una fuente exacta. Rubik Wet Paint e Inter están guardadas localmente en `projects/demo-app/src/assets/fonts/`, con licencias SIL Open Font License. Inter se usa en las cuatro variantes de peso (400, 500, 600, 700) en el prototipo y los mockups; Rubik Wet Paint se reserva para títulos temáticos en texto, mientras el título principal conserva la imagen. Las fuentes y sus variables globales ya están declaradas en `projects/demo-app/src/styles.css`. Inter se aplica al texto y Rubik Wet Paint queda disponible para títulos temáticos; el título principal conserva la imagen. Mantener tipografía sans-serif para tablas, formularios, texto largo y controles. No usar letras decorativas en datos.
 
 ## 4. Medidas y formas
 
@@ -135,7 +135,7 @@ Trabajar con una escala de 4 px: `4, 8, 12, 16, 24, 32, 48`. Usar unidades relat
 | Botón de acción | 44 × 44 px | 44 × 44 px | 44 × 44 px |
 | Icono de acción | 22 × 22 px | 22 × 22 px | 22 × 22 px |
 
-Para móviles de 320–359 px, la foto se reduce a 64 px y el dummy a 56 px, sin ocultarlos. Estas dimensiones son estándares de diseño de la maqueta, no variables globales ya instaladas.
+Para móviles de 320–359 px, la foto se reduce a 64 px y el dummy a 56 px, sin ocultarlos. Las dimensiones de miniaturas se aplicarán al implementar ui-table. Los tokens globales de colores, espaciados, radios y tipografía ya están definidos en styles.css.
 
 **Formas:** bordes de acento verde, esquinas redondeadas uniformes; sombras suaves en paneles elevados. Las formas orgánicas se reservan para la ilustración de fondo, no para controles, columnas o cajas. Sin brillo intenso ni degradados que dificulten la lectura.
 
@@ -152,7 +152,7 @@ Tomar los breakpoints de Tailwind v3, sin crear una segunda escala:
 | `xl`: desde 1280 px | Mantener ancho de contenido máximo de 1200 px; aprovechar el espacio lateral para la ilustración. |
 | `2xl`: desde 1536 px | No estirar indefinidamente el contenido; conservar el ancho de lectura. |
 
-**Desplazamiento:** la aplicación ocupa `100dvh`; el encabezado, los filtros, el título de resultados y el pie permanecen visibles. El panel de resultados usa flex y `min-height: 0`, y solo `#contenedor-tabla` tiene `overflow: auto` para los registros. La cabecera de la tabla permanece fija dentro de ese contenedor con `position: sticky; top: 0`. El desplazamiento horizontal, si es inevitable en teléfonos estrechos, queda dentro de la tabla y no en el body. Al cambiar el recurso o filtro, volver al inicio de la lista. Mantener las acciones accesibles; permitir que nombres largos envuelvan. Los datos complementarios que no quepan en móvil continúan disponibles mediante More (acción View). Probar 320, 390, 768, 1280 y 1920 px, además de zoom y pantallas de poca altura. No esconder botones obligatorios. Los modales pueden desplazar sus propias fichas de forma independiente.
+**Desplazamiento:** la aplicación ocupa `100dvh`; el encabezado, los filtros, el título de resultados y el pie permanecen visibles. El panel de resultados usa flex y `min-height: 0`, y solo `#contenedor-tabla` tiene `overflow: auto` para los registros. La cabecera de la tabla permanece fija dentro de ese contenedor con `position: sticky; top: 0`. El desplazamiento horizontal, si es inevitable en teléfonos estrechos, queda dentro de la tabla y no en el body. Al cambiar el recurso o filtro, volver al inicio de la lista. Mantener las acciones accesibles; permitir que nombres largos envuelvan. Los datos complementarios que no quepan en móvil continúan disponibles mediante More (acción View). Probar 320, 390, 768, 1280 y 1920 px, además de zoom y pantallas de poca altura. No esconder botones obligatorios. Los modales pueden desplazar sus propias fichas de forma independiente. Excepción de accesibilidad: en alturas de 480 px o menos, como pantallas en horizontal o zoom elevado, se permite desplazar también la página para evitar recortar los controles.
 
 ## 6. Pantallas y componentes
 
@@ -277,3 +277,42 @@ Las etiquetas y la atribución pueden llevar una pequeña superficie azul noche 
 Se acordó escribir en español los identificadores propios del proyecto, funciones y comentarios, y las descripciones de commits. Los nombres requeridos por el PDF, las propiedades de la API y las APIs nativas de las librerías mantienen sus nombres originales. Los textos de interfaz permanecen en inglés, según el diseño.
 
 La revisión de alcance contra el PDF se encuentra en [docs/VALIDACION_PRUEBA.md](docs/VALIDACION_PRUEBA.md).
+
+
+## 12. Traslado a Angular: base visual
+
+- `projects/demo-app/src/styles.css` declara las cinco fuentes locales,
+  la paleta, sus alias semánticos, medidas, radios y foco visible.
+- `tailwind.config.js` referencia esas variables para utilizar clases como
+  `bg-panel`, `border-primario`, `text-texto`, `rounded-tarjeta` y
+  `max-w-contenido` sin repetir valores.
+- `app.component.html` contiene header, main, filtros, resultados y footer.
+  Los selectores nativos deshabilitados y el mensaje de construcción son
+  provisionales. Se reemplazarán por los componentes públicos de ui-lib.
+- `app.component.css` contiene las reglas particulares del layout, el fondo,
+  los filtros, el panel, el pie y sus media queries. Los grupos visuales
+  repetidos se definen en clases propias; las utilidades cortas de Tailwind
+  se conservan en HTML para Flexbox y Grid.
+- No se muestran datos reales ni ficticios todavía. El servicio permanece
+  independiente y conserva su consulta inicial de personajes.
+
+Se comprobó la plantilla con el compilador Angular, la generación de
+Tailwind v3, los tokens y las rutas de recursos. La base provisional se
+verificó en el navegador a 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080 px.
+Los componentes button, card, select y table y la UI final siguen pendientes.
+
+
+### Convención de código HTML/CSS aprobada
+
+- Utilizar clases Tailwind cortas y claras para la distribución y los
+  breakpoints. No repetir cadenas extensas en varios elementos.
+- Usar IDs descriptivos para contenedores únicos, y clases propias con
+  guiones bajos para conjuntos de reglas reutilizables.
+- Agrupar las propiedades visuales complejas en el CSS del componente,
+  aprovechando las variables globales y CSS nativo. Utilizar @apply solo
+  cuando realmente simplifique un patrón repetido.
+- Añadir un comentario de referencias al final de los HTML y CSS escritos
+  para el proyecto: archivo que los carga, archivo donde se definen los estilos
+  y variables, y destino concreto de los selectores en las plantillas.
+  Las notas describen conexiones internas, no un glosario general, y no
+  afectan el contenido visible.

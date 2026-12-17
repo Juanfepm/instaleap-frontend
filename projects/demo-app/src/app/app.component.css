@@ -1,1 +1,271 @@
-/* Estilos específicos del componente, cuando sean necesarios. */
+/* Estructura principal */
+#aplicacion {
+  background-color: var(--color-fondo);
+  background-image: url('../assets/images/space-background.png');
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  gap: var(--espacio-lg);
+  height: 100dvh;
+  overflow: hidden;
+  padding: var(--espacio-md) var(--espacio-lg);
+}
+
+#encabezado,
+#contenido {
+  max-width: var(--ancho-contenido);
+  width: 100%;
+}
+
+#encabezado {
+  flex-shrink: 0;
+  gap: var(--espacio-xs);
+}
+
+#titulo-principal {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+#imagen-titulo {
+  height: auto;
+  max-width: 280px;
+  width: 100%;
+}
+
+#subtitulo,
+.etiqueta_filtro,
+#pie {
+  background-color: var(--color-fondo);
+  border-radius: var(--radio-sm);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+#subtitulo {
+  align-items: center;
+  color: var(--color-hielo);
+  display: flex;
+  font-weight: 600;
+  gap: var(--espacio-md);
+  padding: 0 var(--espacio-sm);
+}
+
+#subtitulo::before,
+#subtitulo::after {
+  background-color: var(--color-turquesa);
+  content: '';
+  height: 1px;
+  width: 24px;
+}
+
+#contenido {
+  flex: 1 1 0%;
+  gap: var(--espacio-lg);
+  min-height: 0;
+}
+
+/* Filtros provisionales */
+#filtros {
+  flex-shrink: 0;
+  gap: var(--espacio-md);
+}
+
+.filtro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-sm);
+  min-width: 0;
+}
+
+.etiqueta_filtro {
+  font-weight: 600;
+  padding: 0 var(--espacio-xs);
+  width: fit-content;
+}
+
+.campo_provisional {
+  position: relative;
+}
+
+.selector_provisional {
+  appearance: none;
+  background-color: var(--color-fondo);
+  border: var(--borde-acento) solid var(--color-primario);
+  border-radius: var(--radio-md);
+  color: var(--color-texto);
+  font-weight: 500;
+  min-height: var(--alto-control);
+  padding: var(--espacio-sm) 40px var(--espacio-sm) var(--espacio-lg);
+  width: 100%;
+}
+
+/* La flecha es decorativa y no interfiere con el selector nativo. */
+.campo_provisional::after {
+  border-bottom: 2px solid var(--color-texto);
+  border-right: 2px solid var(--color-texto);
+  content: '';
+  height: 8px;
+  pointer-events: none;
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-70%) rotate(45deg);
+  width: 8px;
+}
+
+.selector_provisional:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+/* Panel de resultados */
+#resultados {
+  background-color: var(--color-panel);
+  border: var(--borde-acento) solid var(--color-primario);
+  border-radius: var(--radio-lg);
+  flex: 1 1 0%;
+  gap: var(--espacio-lg);
+  min-height: 0;
+  min-width: 0;
+  padding: var(--espacio-md);
+}
+
+#titulo-resultados {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+#contenedor-tabla {
+  border: var(--borde-fino) dashed var(--color-borde);
+  border-radius: var(--radio-sm);
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+#mensaje-construccion {
+  color: var(--color-texto-secundario);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  margin: auto;
+  max-width: 20rem;
+  padding: var(--espacio-lg);
+  text-align: center;
+}
+
+/* Pie de página */
+#pie {
+  color: var(--color-hielo);
+  flex-shrink: 0;
+  padding: 0 var(--espacio-sm);
+  text-align: center;
+}
+
+#enlace-api {
+  border-radius: var(--radio-sm);
+  display: inline-block;
+  padding: var(--espacio-xs);
+}
+
+#enlace-api:hover {
+  color: var(--color-primario);
+  text-decoration: underline;
+}
+
+/* Adaptación Mobile First */
+@media (min-width: 640px) {
+  #aplicacion {
+    padding-left: var(--espacio-xl);
+    padding-right: var(--espacio-xl);
+  }
+}
+
+@media (min-width: 1024px) {
+  #aplicacion {
+    background-position: center top;
+    padding-left: var(--espacio-2xl);
+    padding-right: var(--espacio-2xl);
+  }
+
+  #imagen-titulo {
+    max-width: 320px;
+  }
+
+  #subtitulo,
+  .etiqueta_filtro {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  #filtros {
+    gap: var(--espacio-xl);
+  }
+
+  #resultados {
+    padding: 20px;
+  }
+
+  #titulo-resultados {
+    font-size: 28px;
+  }
+}
+
+@media (min-width: 1536px) {
+  #imagen-titulo {
+    max-width: 400px;
+  }
+
+  #resultados {
+    padding: var(--espacio-xl);
+  }
+}
+
+/* En alturas muy reducidas se permite desplazar la página para no recortar controles. */
+@media (max-height: 480px) {
+  #aplicacion {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  #imagen-titulo {
+    max-width: 220px;
+  }
+
+  #contenedor-tabla {
+    min-height: 120px;
+    max-height: 45dvh;
+  }
+}
+
+/*
+  CONEXIONES DE ESTOS ESTILOS
+
+  Origen:
+  app.component.ts -> styleUrl: './app.component.css' carga este archivo.
+  ../styles.css -> variables CSS: --color-fondo, --color-panel, --color-texto,
+  --color-primario, --color-hielo, --color-turquesa, --color-borde y --color-texto-secundario.
+  También aporta --espacio-xs/sm/md/lg/xl/2xl, --radio-sm/md/lg, --alto-control,
+  --borde-fino, --borde-acento y --ancho-contenido.
+  ../assets/images/space-background.png -> background-image de #aplicacion.
+
+  Destino de los estilos (app.component.html):
+  #aplicacion -> div id aplicacion: fondo, altura y espaciado.
+  #encabezado, #titulo-principal, #imagen-titulo, #subtitulo -> encabezado.
+  #contenido -> main: distribución de filtros y resultados.
+  #filtros, .filtro, .etiqueta_filtro, .campo_provisional -> cajas y etiquetas.
+  .selector_provisional -> ambos select id recurso y estado: fondo, borde,
+  radio, altura y padding; .campo_provisional::after -> flecha.
+  #resultados, #titulo-resultados, #contenedor-tabla, #mensaje-construccion
+  -> panel, título y área de resultados.
+  #pie y #enlace-api -> footer y enlace.
+
+  Ejemplo: ../styles.css (--color-primario) -> border de .selector_provisional
+  en este CSS -> select class selector_provisional en app.component.html.
+  Las media queries modifican esos mismos elementos de la plantilla;
+  no existe un HTML separado para móvil ni para PC.
+*/

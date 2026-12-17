@@ -92,3 +92,45 @@ Los prompts iniciales autorizados y el resumen de las decisiones se encuentran e
   la compilación completa de demo-app por una restricción del entorno
   sobre posible telemetría durante el build. Queda probar el navegador.
 - Los cambios se mantienen locales a la espera de visto bueno del usuario.
+
+
+## 17 de diciembre de 2026 — Estilos globales y base visual
+
+- Se trasladó el sistema de diseño definitivo a styles.css: paleta,
+  variables semánticas, cinco fuentes locales, radios, espaciados y foco
+  visible. Tailwind v3 referencia las variables en vez de duplicar valores.
+- Se construyeron header, main, filtros, resultados y footer en AppComponent
+  con el fondo y título existentes. Se mantienen IDs descriptivos y la
+  estructura Mobile First. Los filtros provisionales están deshabilitados
+  y los resultados quedan reservados para los componentes de ui-lib.
+- No se conectó ningún dato al HTML ni se modificó RecursosService; la
+  consulta inicial de la API sigue independiente. Los datos de muestra
+  se incorporarán al probar los componentes.
+- El compilador Angular (ngc --noEmit) aceptó la plantilla y TypeScript.
+  Se comprobó mediante PostCSS la generación de Tailwind, tokens,
+  breakpoints, rutas de recursos, IDs y etiquetas de formulario. Falta
+  verificar el navegador real y la compilación completa con la CLI.
+- No se añadieron dependencias ni se creó un commit. El siguiente paso
+  es implementar ui-button con su contrato obligatorio y probarlo de
+  manera aislada.
+
+
+## 17 de diciembre de 2026 — Refactorización del HTML y CSS
+
+- Se aplicó el prompt 010: trasladar los grupos extensos de utilidades a
+  reglas CSS descriptivas, reutilizar una clase para ambos selectores y
+  dejar las utilidades Tailwind claras de distribución en la plantilla.
+- Se conservaron todos los IDs anteriores, los textos, las etiquetas y los
+  atributos. Se añadieron dos IDs descriptivos al título y enlace del pie.
+  El número de referencias a clases en la plantilla bajó de 143 a 22;
+  el máximo por elemento pasó de 13 a 3.
+- El compilador Angular y la generación de Tailwind pasaron. Se inspeccionó
+  la pantalla real en 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080 px;
+  se verificaron la distribución de filtros, los recursos, el pie y el
+  contenedor con scroll. Se mantiene el mensaje de construcción.
+- Se aplicó el prompt 011: comentarios de referencia al final de los seis HTML/CSS
+  propios, para indicar la conexión entre los archivos: de dónde reciben estilos,
+  qué variables consumen y a qué elementos HTML se aplican. La aclaración
+  del usuario sustituyó las referencias generales por rutas y ejemplos internos.
+- El servicio de datos y la librería siguen sin cambios. Se documentó
+  la nueva convención para las próximas plantillas. No se hizo commit.

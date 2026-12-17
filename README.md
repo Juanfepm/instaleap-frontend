@@ -115,3 +115,31 @@ npx tsc --noEmit -p projects/demo-app/tsconfig.app.json
 
 La prueba real valida el servicio y las respuestas de la API de manera aislada;
 no sustituye verificar la aplicación Angular renderizada en el navegador.
+
+
+## Base visual de Angular
+
+La demo ya presenta la estructura Mobile First con los recursos definitivos.
+Todavía está en construcción y no consume los signals del servicio desde
+la plantilla. El servicio conserva su consulta inicial independiente.
+
+- `projects/demo-app/src/styles.css`: variables de diseño, fuentes y base global.
+- `tailwind.config.js`: utilidades de Tailwind vinculadas a los tokens.
+- `projects/demo-app/src/app/app.component.html`: encabezado, filtros
+  provisionales, panel de resultados y pie.
+- `projects/demo-app/src/app/app.component.css`: fondo y detalles de la demo.
+
+Abrir `http://localhost:4200` después de ejecutar `npm start`.
+Los selectores están deshabilitados hasta implementar ui-select y el panel
+está reservado para ui-card y ui-table. Los datos estáticos se incorporarán
+cuando se prueben los componentes. No hay cambios en el servicio de la API.
+
+
+### Convenciones de implementación
+
+Se utiliza una combinación de utilidades breves de Tailwind v3 y CSS
+semántico. Los IDs describen contenedores únicos, las clases propias
+agrupan estilos repetidos y los valores compartidos provienen de styles.css.
+Las anotaciones al final de los archivos HTML y CSS identifican los archivos
+que los cargan, el origen de sus estilos y el destino de los selectores, sin
+mostrarse en la interfaz.

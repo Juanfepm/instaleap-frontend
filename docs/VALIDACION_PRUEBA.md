@@ -1,6 +1,6 @@
 # Validación de alcance de la prueba técnica
 
-**Planeación visual y capa de datos — 17 de diciembre de 2026**
+**Planeación visual, capa de datos y base de la demo — 17 de diciembre de 2026**
 
 Se compara el workspace y la propuesta con el PDF de Instaleap. No equivale
 a la entrega final ni certifica que funcionen componentes todavía sin código.
@@ -86,7 +86,7 @@ contener llamadas HTTP ni lógica específica de la serie.
 | README con instrucciones de instalación y ejecución | Verificado | Instrucciones básicas y enlaces de planeación; actualizar al finalizar. |
 | README con explicación de arquitectura y uso de componentes | Planificado | Añadir tablas de inputs/outputs y ejemplos después de implementar. |
 | JSDoc de APIs públicas | Pendiente | Parámetros y comportamiento de componentes, tipos y métodos públicos. |
-| Uso de IA y decisiones | Verificado hasta esta fase | `PROMPT_HISTORY.txt` (prompts aprobados 001–009) y `DEVELOPMENT_LOG.md`; seguir registrando únicamente prompts autorizados. |
+| Uso de IA y decisiones | Verificado hasta esta fase | `PROMPT_HISTORY.txt` (prompts aprobados 001–011) y `DEVELOPMENT_LOG.md`; seguir registrando únicamente prompts autorizados. |
 | Repositorio remoto con código y entregables | Parcial | La rama local está sincronizada con origin/main para el cierre visual; los nuevos cambios de la capa de datos esperan aprobación antes del commit. |
 | Video de explicación/demostración | Pendiente | Grabar solo cuando funcione la demo y el candidato pueda explicar la arquitectura. |
 | Pruebas de la librería y validación de integración | Pendiente | Verificar inputs, outputs, loading/error/empty, filtros, formularios, detalle, confirmación y accesibilidad. Las pruebas sugeridas, Storybook, publicación o despliegue son mejoras opcionales, no sustituyen lo obligatorio. |
@@ -118,3 +118,42 @@ documentar la entrega completa.
   una posible conexión de telemetría. Repetir `npm run build` localmente.
 - No se implementó ni modificó la UI visual de Angular en esta fase:
   debe conectarse al servicio y comprobarse en el navegador posteriormente.
+
+
+## 7. Implementación de la base visual
+
+| Elemento | Estado | Evidencia |
+| --- | --- | --- |
+| Variables y tema Tailwind v3 | Verificado | Tokens semánticos en styles.css y referencias en tailwind.config.js; CSS generado correctamente. |
+| Fuentes y gráficos locales | Verificado en código | Se comprobaron las rutas de los cinco TTF, fondo y título. |
+| Estructura semántica Mobile First | Verificado en código | app.component.html con IDs únicos, labels y contenedor de resultados independiente. |
+| Aplicación standalone / OnPush | Verificado | Se conserva AppComponent con plantilla y CSS separados; el compilador Angular acepta la plantilla y TypeScript. |
+| Selectores, Card, Button y Table de ui-lib | Pendiente | Los controles nativos provisionales se reemplazarán por los componentes de la librería. |
+| Datos en el frontend | Pendiente | La interfaz aún no consume el servicio; se introducirán muestras estáticas para probar los componentes antes de la integración. |
+| Visualización en navegador | Verificado en la base | El servidor local respondió y la base Angular se revisó a 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080 px. La UI final y la integración siguen pendientes. |
+
+La adaptación se verificó en el CSS generado para los breakpoints de
+640, 1024 y 1536 px; falta comprobar las dimensiones y el desplazamiento
+en un navegador real. No se ejecutó una compilación completa de la CLI
+en esta fase. No se han añadido dependencias.
+
+
+## 8. Refactorización de legibilidad
+
+- La plantilla conservó sus etiquetas, textos, atributos e IDs anteriores.
+  Se añadieron los IDs titulo-principal y enlace-api para facilitar su
+  identificación. Las referencias a clases bajaron de 143 a 22; máximo
+  por elemento de 13 a 3.
+- Se mantuvo Tailwind v3 en las utilidades Flexbox y Grid, y las reglas
+  visuales repetidas se agruparon en el CSS del componente.
+- Angular (ngc --noEmit) aceptó la plantilla; Tailwind generó correctamente
+  las utilidades y el breakpoint sm.
+- El navegador real mostró la base de Angular en móvil, HD y Full HD:
+  una columna de filtros en móvil, dos en escritorio, controles de 44 px,
+  título adaptable, pie visible y sin scroll general a las resoluciones
+  probadas. Los registros aún no están implementados; su contenedor tiene
+  overflow: auto.
+- Se añadieron anotaciones de conexiones internas al final de los seis HTML/CSS propios
+  actuales, incluidas las dos maquetas de documentación: archivos vinculados,
+  origen de estilos y variables, y destino de selectores. No son contenido
+  visible ni afectan a los contratos de la prueba.

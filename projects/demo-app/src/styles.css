@@ -1,3 +1,143 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Tipografía local, compartida por todas las vistas de la demo. */
+@font-face {
+  font-display: swap;
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./assets/fonts/Inter-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  src: url('./assets/fonts/Inter-Medium.ttf') format('truetype');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  src: url('./assets/fonts/Inter-SemiBold.ttf') format('truetype');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./assets/fonts/Inter-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Rubik Wet Paint';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./assets/fonts/RubikWetPaint-Regular.ttf') format('truetype');
+}
+
+:root {
+  /* Paleta original y sus usos dentro de la aplicación. */
+  --color-espacio: #15192D;
+  --color-superficie: #222A43;
+  --color-portal: #A6D54A;
+  --color-portal-oscuro: #2D8A50;
+  --color-turquesa: #10ABC1;
+  --color-hielo: #B2DDEB;
+  --color-morty: #F8EB77;
+  --color-salmon: #F5B99C;
+  --color-coral: #E88B7B;
+  --color-naranja: #F59429;
+  --color-lavanda: #B393CD;
+  --color-blanco: #F7F9F0;
+  --color-gris: #B6C2D2;
+  --color-fondo: var(--color-espacio);
+  --color-panel: var(--color-superficie);
+  --color-texto: var(--color-blanco);
+  --color-texto-secundario: var(--color-gris);
+  --color-primario: var(--color-portal);
+  --color-secundario: var(--color-turquesa);
+  --color-peligro: var(--color-coral);
+  --color-alive: var(--color-portal);
+  --color-dead: var(--color-coral);
+  --color-unknown: var(--color-gris);
+  --color-borde: #50617A;
+  --color-skeleton: #64768C;
+  --color-overlay: rgba(8, 12, 23, 0.72);
+
+  /* Medidas comunes para los componentes reutilizables. */
+  --espacio-xs: 4px;
+  --espacio-sm: 8px;
+  --espacio-md: 12px;
+  --espacio-lg: 16px;
+  --espacio-xl: 24px;
+  --espacio-2xl: 32px;
+  --radio-sm: 8px;
+  --radio-md: 12px;
+  --radio-lg: 16px;
+  --radio-pill: 999px;
+  --alto-control: 44px;
+  --borde-fino: 1px;
+  --borde-acento: 2px;
+  --ancho-contenido: 1200px;
+  --ancho-dialogo: 640px;
+  --ancho-confirmacion: 420px;
+
+  --fuente-titulo: 'Rubik Wet Paint', system-ui, sans-serif;
+  --fuente-texto: 'Inter', system-ui, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    font-family: var(--fuente-texto);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-secundario);
+    outline-offset: 3px;
+  }
+}
+
+/*
+  CONEXIONES DE LOS ESTILOS GLOBALES
+
+  Archivos de origen:
+  ../../../DESIGN_SYSTEM.md -> valores de colores, tipografías y medidas.
+  assets/fonts/Inter-*.ttf y RubikWetPaint-Regular.ttf -> @font-face.
+  ../../../tailwind.config.js -> tema y rutas de búsqueda de plantillas.
+  ../../../.postcssrc.json -> procesamiento de las directivas @tailwind.
+
+  Archivos de destino:
+  ../../../angular.json -> projects.demo-app.architect.build.options.styles
+  registra este CSS como global para la aplicación iniciada en main.ts.
+  app/app.component.css -> utiliza las variables con var() para el fondo,
+  los selectores, los radios, los espaciados y el panel de resultados.
+  app/app.component.html -> recibe fuente, colores base, foco y utilidades.
+  ../../../tailwind.config.js -> referencia las variables para generar
+  utilidades como bg-panel, border-primario y rounded-control.
+  El escaneo incluye app/ y ../../ui-lib/src; las clases
+  se generan en el CSS de la demo. No son un CSS exportado por ui-lib.
+
+  Ejemplos de destino:
+  --color-portal -> --color-primario -> app/app.component.css, border
+  de .selector_provisional -> app/app.component.html, select recurso/estado.
+  --radio-md -> app/app.component.css, border-radius de .selector_provisional.
+  --fuente-texto -> body (este archivo) -> todos los descendientes de la demo.
+  --color-panel -> theme.extend.colors.panel en ../../../tailwind.config.js
+  -> utilidad bg-panel cuando se use en alguna plantilla.
+*/

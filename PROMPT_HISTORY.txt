@@ -308,3 +308,53 @@ DECISIONES
 - Probar el servicio por separado antes de implementar las vistas.
 
 ========================================================================
+
+
+========================================================================
+PROMPT 010
+Fecha: 17/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+Adelante, haz refactorización del codigo para dejar el html lo más legible posible
+
+PROPÓSITO
+
+Facilitar la lectura del HTML sin cambiar la interfaz ni dejar de usar
+Tailwind.
+
+DECISIONES
+
+- Agrupar los estilos repetidos en clases propias y usar IDs para elementos únicos.
+- Mantener las utilidades sencillas de Tailwind para Flexbox y Grid.
+- Conservar variables, tamaños, comportamiento y estructura Mobile First.
+
+========================================================================
+
+
+========================================================================
+PROMPT 011
+Fecha: 17/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+Anexa tambien a pie de pagina de todos los html, css de donde salen las propiedades que están usando
+
+PROPÓSITO
+
+Entender qué archivos se enlazan y de dónde salen o a dónde se aplican
+las propiedades de estilos.
+
+DECISIONES
+
+- Añadir comentarios al final del código, sin cambiar la interfaz.
+- Indicar rutas de archivos vinculados, origen de variables y destino de
+  los selectores, según la aclaración posterior del usuario.
+- Documentar los seis HTML/CSS actuales y mantener esta convención en los
+  próximos componentes.
+
+========================================================================

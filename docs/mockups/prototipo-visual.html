@@ -1195,3 +1195,21 @@
   </script>
 </body>
 </html>
+
+<!--
+  CONEXIONES DEL PROTOTIPO VISUAL
+
+  Origen: ../../DESIGN_SYSTEM.md -> paleta, fuentes, tamaños y responsive.
+  ../../projects/demo-app/src/assets/images/ -> fondo, título y dummies.
+  ../../projects/demo-app/src/assets/fonts/ -> fuentes del bloque style.
+
+  Destino: el bloque style de ESTE ARCHIVO aplica sus IDs y clases al HTML
+  del mismo documento: #filtros a los filtros, #resultados y .tarjeta al panel,
+  #contenedor-tabla a la tabla, .miniatura a imágenes y .boton_icono a acciones.
+  El bloque script del mismo archivo genera filas en #cuerpo-tabla, cambia
+  estados y utiliza las clases que están definidas en su bloque style.
+  Los ejemplos del catálogo son locales; las fotos enlazan a la API.
+
+  Sirve de referencia visual para ../../projects/demo-app/src/app/.
+  No se importa desde Angular y no utiliza styles.css ni Tailwind.
+-->
