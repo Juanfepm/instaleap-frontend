@@ -27,7 +27,48 @@ La aplicación se abre normalmente en `http://localhost:4200`. Para compilar amb
 - `DEVELOPMENT_LOG.md`: bitácora de desarrollo y uso de IA.
 - `DESIGN_SYSTEM.md`: paleta, tipografía, medidas, adaptación, mockups de estados y recursos gráficos de la demo.
 
-La capa de datos ya está implementada y probada de forma aislada. Los cuatro componentes reutilizables y la conexión de la interfaz real con el servicio se desarrollarán en las siguientes fases.
+La capa de datos ya está implementada y probada de forma aislada. `ui-button` es el primer componente reutilizable; Card, Select, Table y la conexión de la interfaz con el servicio se desarrollarán en las siguientes fases.
+
+## Componentes de ui-lib
+
+### `ui-button`
+
+Botón reutilizable, standalone y OnPush. Utiliza un botón HTML nativo.
+
+| Entrada | Tipo | Valor inicial |
+| --- | --- | --- |
+| `label` | `string` | Obligatorio |
+| `variant` | `ButtonVariant`: `primary`, `secondary`, `danger` | `primary` |
+| `size` | `ButtonSize`: `sm`, `md`, `lg` | `md` |
+| `disabled` | `boolean` | `false` |
+| `loading` | `boolean` | `false` |
+
+**Salida:** `clicked` (`void`). No se emite mientras el botón esté
+deshabilitado o cargando. En carga muestra un indicador junto al texto.
+
+Importar `ButtonComponent` desde `ui-lib` y añadirlo a `imports` del
+componente standalone consumidor. Ejemplo de plantilla:
+
+```html
+<ui-button label="Retry" variant="primary" (clicked)="reintentar()"></ui-button>
+```
+
+El método `reintentar()` lo proporciona el componente que usa el botón;
+la librería no decide qué acción se realiza. La demo aporta los tokens del
+sistema de diseño mediante CSS global, y Tailwind incluye las utilidades
+de la plantilla gracias al escaneo de `projects/ui-lib/src`. Si se utiliza
+el paquete compilado en otro proyecto con Tailwind, se debe incluir su
+bundle en las rutas de escaneo (o generar las utilidades equivalentes).
+Los colores y las medidas tienen valores de respaldo en el CSS del botón.
+
+La muestra temporal de la demo presenta las variantes, tamaños y estados,
+y cuenta los clics válidos. Se retirará al integrar las acciones reales.
+
+Para comprobar el contrato y la lógica del botón compilado, ejecutar
+`npm run build:lib` seguido de `npm run test:button`. La prueba usa Node
+y Angular sin dependencias adicionales. Los estados se simulan mediante
+signals de prueba, por lo que esta comprobación no sustituye la revisión
+del botón nativo, los estilos ni los bindings en el navegador.
 
 ## Planeación visual
 
@@ -131,8 +172,8 @@ la plantilla. El servicio conserva su consulta inicial independiente.
 
 Abrir `http://localhost:4200` después de ejecutar `npm start`.
 Los selectores están deshabilitados hasta implementar ui-select y el panel
-está reservado para ui-card y ui-table. Los datos estáticos se incorporarán
-cuando se prueben los componentes. No hay cambios en el servicio de la API.
+está reservado para ui-card y ui-table. Por ahora contiene ejemplos de
+ui-button sin datos de la API. No hay cambios en el servicio de la API.
 
 
 ### Convenciones de implementación

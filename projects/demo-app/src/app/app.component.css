@@ -147,14 +147,35 @@
   overflow: auto;
 }
 
+/* Muestra temporal del primer componente de la librería. */
+#prueba-botones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-lg);
+  margin: auto;
+  padding: var(--espacio-lg);
+  width: min(100%, 560px);
+}
+
+#titulo-prueba-botones {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.grupo_botones {
+  align-items: center;
+  gap: var(--espacio-sm);
+}
+
+#contador-clics {
+  color: var(--color-hielo);
+  font-weight: 600;
+}
+
 #mensaje-construccion {
   color: var(--color-texto-secundario);
   font-size: 0.875rem;
   line-height: 1.25rem;
-  margin: auto;
-  max-width: 20rem;
-  padding: var(--espacio-lg);
-  text-align: center;
 }
 
 /* Pie de página */
@@ -262,6 +283,9 @@
   radio, altura y padding; .campo_provisional::after -> flecha.
   #resultados, #titulo-resultados, #contenedor-tabla, #mensaje-construccion
   -> panel, título y área de resultados.
+  #prueba-botones, #titulo-prueba-botones, .grupo_botones y #contador-clics
+  -> distribución de la muestra temporal; no modifican los botones internos
+  que se estilizan en ../../../ui-lib/src/lib/button/button.component.css.
   #pie y #enlace-api -> footer y enlace.
 
   Ejemplo: ../styles.css (--color-primario) -> border de .selector_provisional

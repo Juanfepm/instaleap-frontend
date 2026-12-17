@@ -19,8 +19,8 @@ a la entrega final ni certifica que funcionen componentes todavía sin código.
 | TypeScript en modo estricto | Verificado | `tsconfig.json`: strict y strictTemplates habilitados. |
 | Tailwind CSS v3 | Verificado | Dependencia v3; configuración con plantillas de ambos proyectos. |
 | Workspace con una librería y una aplicación demo | Verificado | `projects/ui-lib` y `projects/demo-app`; se compilan por separado y mediante `npm run build`. |
-| Componentes standalone, OnPush, Signal APIs | Planificado | El componente raíz ya es standalone/OnPush. Los cuatro componentes y sus input/output/model todavía faltan. |
-| Prefijo consistente, exportación pública, uso de la librería como paquete | Planificado | Prefijos ui y app configurados; alias ui-lib apunta a dist. `public-api.ts` está vacío hasta desarrollar los componentes. No importar archivos internos de la librería desde la demo. |
+| Componentes standalone, OnPush, Signal APIs | Parcial | AppComponent y ButtonComponent son standalone/OnPush; Button usa input() y output(). Card, Select (model()) y Table aún faltan. |
+| Prefijo consistente, exportación pública, uso de la librería como paquete | Parcial | `ui-button` está exportado en `public-api.ts` y la demo importa `ButtonComponent` desde `ui-lib`, cuyo alias apunta a dist. Faltan los otros componentes. |
 | Tipado estricto, no any y contratos públicos documentados | Parcial | Modelos de la API y métodos/signals del servicio definidos y documentados; falta completar los contratos de ui-lib. |
 
 ## 2. Componentes obligatorios
@@ -31,7 +31,7 @@ contratos exigidos conservan el inglés.
 
 | Componente | Contrato por implementar | Estado |
 | --- | --- | --- |
-| Button | `label: string`, `variant: 'primary' \| 'secondary' \| 'danger'`, `size: 'sm' \| 'md' \| 'lg'`, `disabled`, `loading`; output `clicked: void`, no emitir si está disabled/loading y mostrar spinner inline. | Planificado |
+| Button | `label: string`, `variant: 'primary' \| 'secondary' \| 'danger'`, `size: 'sm' \| 'md' \| 'lg'`, `disabled`, `loading`; output `clicked: void`, no emitir si está disabled/loading y mostrar spinner inline. | Verificado en compilación y lógica; falta revisión visual |
 | Card | `title`, `subtitle: string \| null`, `elevation: 'flat' \| 'raised' \| 'outlined'`; output `headerClicked: void` y proyección mediante ng-content. | Planificado |
 | Select | `options` con objetos label/value, `label`, `placeholder`, `loading`, `disabled`; model `value: string \| null`, output `selectionChange` con el objeto de opción seleccionado. | Planificado |
 | Table | `columns: TableColumn[]` (key/header), `rows: T[]` genéricas, `loading` con skeleton, `emptyMessage`, `errorMessage: string \| null`; output `actionTriggered` con `{ action: 'view' \| 'delete', row: T }`. | Planificado |
@@ -128,7 +128,7 @@ documentar la entrega completa.
 | Fuentes y gráficos locales | Verificado en código | Se comprobaron las rutas de los cinco TTF, fondo y título. |
 | Estructura semántica Mobile First | Verificado en código | app.component.html con IDs únicos, labels y contenedor de resultados independiente. |
 | Aplicación standalone / OnPush | Verificado | Se conserva AppComponent con plantilla y CSS separados; el compilador Angular acepta la plantilla y TypeScript. |
-| Selectores, Card, Button y Table de ui-lib | Pendiente | Los controles nativos provisionales se reemplazarán por los componentes de la librería. |
+| Selectores, Card, Button y Table de ui-lib | Parcial | Button está implementado; los controles provisionales y el panel se reemplazarán al completar los demás componentes. |
 | Datos en el frontend | Pendiente | La interfaz aún no consume el servicio; se introducirán muestras estáticas para probar los componentes antes de la integración. |
 | Visualización en navegador | Verificado en la base | El servidor local respondió y la base Angular se revisó a 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080 px. La UI final y la integración siguen pendientes. |
 
@@ -157,3 +157,26 @@ en esta fase. No se han añadido dependencias.
   actuales, incluidas las dos maquetas de documentación: archivos vinculados,
   origen de estilos y variables, y destino de selectores. No son contenido
   visible ni afectan a los contratos de la prueba.
+
+## 9. Primer componente reutilizable: ui-button
+
+- Se implementó ButtonComponent standalone y OnPush con los cinco inputs
+  de signal y el output clicked de la prueba; se exporta en public-api.ts
+  y la demo lo consume mediante el import de paquete `ui-lib`.
+- El botón nativo combina disabled y loading mediante computed(); el método
+  también comprueba esa condición antes de emitir. La plantilla incluye
+  spinner inline, aria-busy y soporte de movimiento reducido. Los estilos
+  usan los tokens acordados y valores de respaldo, sin importar archivos
+  de la demo. Se mantiene la altura mínima de 44 px y la trazabilidad HTML/CSS.
+- Se añadieron ocho ejemplos temporales y un contador de clics en la demo,
+  sin conectar datos ni cambiar RecursosService. Los tres tamaños comparten
+  el mínimo táctil; se distinguen mediante su padding y el tamaño de texto.
+- Validaciones: npm run build:lib y ngc --noEmit de demo-app correctos;
+  npm run test:button (3 pruebas de contrato y lógica, con entradas simuladas)
+  y npm run test:api (4 pruebas controladas) correctos. PostCSS/Tailwind
+  generó las utilidades y los tokens requeridos. La instancia previa en
+  localhost:4200 mostraba la versión antigua y el nuevo ng serve en 4201
+  terminó durante la compilación, por lo que falta observar la nueva vista
+  y probar el evento mediante el botón nativo en el navegador.
+- No se añadieron dependencias. Card, Select, Table y la integración final
+  siguen pendientes. Los cambios esperan aprobación antes del commit.

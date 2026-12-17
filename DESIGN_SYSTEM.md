@@ -299,7 +299,10 @@ La revisión de alcance contra el PDF se encuentra en [docs/VALIDACION_PRUEBA.md
 Se comprobó la plantilla con el compilador Angular, la generación de
 Tailwind v3, los tokens y las rutas de recursos. La base provisional se
 verificó en el navegador a 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080 px.
-Los componentes button, card, select y table y la UI final siguen pendientes.
+`ui-button` ya implementa las tres variantes y tamaños, así como los
+estados disabled y loading con spinner; usa los tokens acordados y el
+mínimo de 44 px. La muestra temporal de la demo no modifica los mockups
+finales. Card, Select, Table y la UI final siguen pendientes.
 
 
 ### Convención de código HTML/CSS aprobada

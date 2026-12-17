@@ -1,0 +1,27 @@
+<button
+  type="button"
+  class="boton inline-flex items-center justify-center"
+  [attr.data-variante]="variant()"
+  [attr.data-tamano]="size()"
+  [disabled]="bloqueado()"
+  [attr.aria-busy]="loading() ? 'true' : null"
+  (click)="alPulsar()"
+>
+  @if (loading()) {
+    <span class="indicador_carga" aria-hidden="true"></span>
+  }
+
+  <span>{{ label() }}</span>
+</button>
+
+<!--
+  CONEXIONES DE ESTA PLANTILLA
+
+  button.component.ts -> templateUrl carga este HTML; aporta label, variant,
+  size, loading, bloqueado y alPulsar(). El click permitido emite clicked.
+  button.component.css -> .boton, data-variante, data-tamano y .indicador_carga.
+  ../../../../../tailwind.config.js -> escanea esta plantilla para generar
+  inline-flex, items-center y justify-center en el CSS global de la demo.
+  ../../public-api.ts -> exporta ButtonComponent, que la aplicación puede
+  importar desde 'ui-lib'. No se asigna un ID fijo al botón porque se repite.
+-->

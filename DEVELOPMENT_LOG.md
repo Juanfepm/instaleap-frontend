@@ -134,3 +134,23 @@ Los prompts iniciales autorizados y el resumen de las decisiones se encuentran e
   del usuario sustituyó las referencias generales por rutas y ejemplos internos.
 - El servicio de datos y la librería siguen sin cambios. Se documentó
   la nueva convención para las próximas plantillas. No se hizo commit.
+
+## 17 de diciembre de 2026 - Componente ui-button
+
+- Se implementó el primer componente de ui-lib con inputs/outputs de signals,
+  standalone, OnPush, botón nativo, variantes/tamaños y estados de bloqueo.
+  Se eligieron primary y md por defecto; label es una entrada obligatoria.
+- El componente conserva la paleta, radios y medidas del sistema de diseño,
+  con estilos encapsulados y tokens de respaldo para otras aplicaciones.
+  Se mantuvieron las anotaciones de conexión de HTML/CSS y la API pública.
+- La demo contiene ocho ejemplos temporales y un contador de clicked;
+  todavía no conecta el servicio. Se añadió npm run test:button sin nuevas
+  dependencias: tres pruebas de lógica y contrato del paquete compilado,
+  incluidas entradas simuladas de disabled y loading.
+- La librería compiló, ngc aceptó la demo, pasaron los tres tests de botón y
+  cuatro del servicio de datos, y se verificaron las utilidades de Tailwind.
+  El servidor 4200 mostraba la versión previa y el arranque de prueba en
+  4201 terminó durante el build. Queda pendiente validar la nueva vista
+  en un navegador, tanto móvil como escritorio.
+- Se conserva el trabajo local para el visto bueno. El siguiente componente
+  será ui-card; no se modificó el historial de prompts en esta fase.

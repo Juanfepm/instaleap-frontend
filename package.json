@@ -7,6 +7,7 @@
     "build": "ng build ui-lib && ng build demo-app",
     "build:lib": "ng build ui-lib",
     "watch:lib": "ng build ui-lib --watch",
+    "test:button": "node --test scripts/comprobar-boton.mjs",
     "test:api": "node scripts/comprobar-api.mjs",
     "test:api:real": "node scripts/comprobar-api.mjs --real"
   },

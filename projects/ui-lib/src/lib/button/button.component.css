@@ -1,0 +1,103 @@
+.boton {
+  border: var(--borde-acento, 2px) solid transparent;
+  border-radius: var(--radio-md, 12px);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  gap: var(--espacio-sm, 8px);
+  line-height: 1.25;
+  min-height: var(--alto-control, 44px);
+  min-width: var(--alto-control, 44px);
+}
+
+/* Variantes visuales */
+.boton[data-variante='primary'] {
+  background-color: var(--color-primario, #2563eb);
+  color: var(--color-fondo, #ffffff);
+}
+
+.boton[data-variante='secondary'] {
+  background-color: transparent;
+  border-color: var(--color-secundario, #2563eb);
+  color: var(--color-texto, #1f2937);
+}
+
+.boton[data-variante='danger'] {
+  background-color: var(--color-peligro, #b91c1c);
+  color: var(--color-fondo, #ffffff);
+}
+
+/* Tamaños */
+.boton[data-tamano='sm'] {
+  font-size: 0.875rem;
+  padding: var(--espacio-sm, 8px) var(--espacio-md, 12px);
+}
+
+.boton[data-tamano='md'] {
+  padding: var(--espacio-md, 12px) var(--espacio-lg, 16px);
+}
+
+.boton[data-tamano='lg'] {
+  padding: var(--espacio-md, 12px) var(--espacio-xl, 24px);
+}
+
+/* Estados e indicador de carga */
+.boton:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.boton:focus-visible {
+  outline: 2px solid var(--color-secundario, #2563eb);
+  outline-offset: 3px;
+}
+
+.boton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.boton[aria-busy='true'] {
+  cursor: wait;
+  opacity: 0.85;
+}
+
+.indicador_carga {
+  animation: girar 0.75s linear infinite;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  border-right-color: transparent;
+  flex-shrink: 0;
+  height: 1em;
+  width: 1em;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicador_carga {
+    animation: none;
+  }
+}
+
+/*
+  CONEXIONES DE ESTOS ESTILOS
+
+  button.component.ts -> styleUrl carga este CSS.
+  button.component.html -> .boton aplica las medidas al button; data-variante
+  y data-tamano reciben variant() y size() y seleccionan colores y padding.
+  :disabled y aria-busy señalan el bloqueo y la carga; .indicador_carga
+  aplica el círculo y la animación al span que aparece con loading().
+
+  La demo aporta opcionalmente los tokens --color-primario, --color-fondo,
+  --color-secundario, --color-texto, --color-peligro, --borde-acento,
+  --radio-md, --alto-control y --espacio-sm/md/lg/xl desde
+  ../../../../demo-app/src/styles.css. Ejemplo: --color-primario ->
+  background-color de .boton[data-variante='primary'] -> button de la plantilla.
+  Los segundos valores de var() son respaldos para otras aplicaciones.
+  La librería no importa el CSS ni los recursos de la demo.
+*/

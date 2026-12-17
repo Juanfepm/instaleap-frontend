@@ -66,9 +66,33 @@
 
       <!-- Solo este contenedor se desplazará cuando existan registros. -->
       <div id="contenedor-tabla" class="flex">
-        <p id="mensaje-construccion">
-          The reusable controls and results table are under construction.
-        </p>
+        <!-- Ejemplos temporales para probar ui-button antes de integrar datos. -->
+        <section id="prueba-botones" aria-labelledby="titulo-prueba-botones">
+          <h3 id="titulo-prueba-botones">Button component — preview</h3>
+
+          <div class="grupo_botones flex flex-wrap">
+            <ui-button label="Primary" (clicked)="registrarClic()"></ui-button>
+            <ui-button label="Secondary" variant="secondary" (clicked)="registrarClic()"></ui-button>
+            <ui-button label="Danger" variant="danger" (clicked)="registrarClic()"></ui-button>
+          </div>
+
+          <div class="grupo_botones flex flex-wrap">
+            <ui-button label="Small" size="sm" (clicked)="registrarClic()"></ui-button>
+            <ui-button label="Medium" size="md" (clicked)="registrarClic()"></ui-button>
+            <ui-button label="Large" size="lg" (clicked)="registrarClic()"></ui-button>
+          </div>
+
+          <div class="grupo_botones flex flex-wrap">
+            <ui-button label="Disabled" [disabled]="true" (clicked)="registrarClic()"></ui-button>
+            <ui-button label="Loading" [loading]="true" (clicked)="registrarClic()"></ui-button>
+          </div>
+
+          <p id="contador-clics" aria-live="polite">Clicks recorded: {{ clics() }}</p>
+
+          <p id="mensaje-construccion">
+            The results table and filters are still under construction.
+          </p>
+        </section>
       </div>
     </section>
   </main>
@@ -90,12 +114,14 @@
   Archivos de los que recibe estilos:
   app.component.css -> IDs: aplicacion, encabezado, titulo-principal,
   imagen-titulo, subtitulo, contenido, filtros, resultados, titulo-resultados,
-  contenedor-tabla, mensaje-construccion, pie y enlace-api.
+  contenedor-tabla, prueba-botones, titulo-prueba-botones, contador-clics,
+  mensaje-construccion, pie y enlace-api.
   app.component.css -> clases: filtro, etiqueta_filtro, campo_provisional
-  y selector_provisional (compartida por los selects recurso y estado).
+  y selector_provisional (compartida por los selects recurso y estado),
+  grupo_botones (agrupa los ejemplos de la librería).
   ../styles.css -> fuente Inter, colores, medidas y estilo global.
   ../styles.css + ../../../../tailwind.config.js -> utilidades flex, flex-col,
-  items-center, grid, grid-cols-1 y sm:grid-cols-2 de Tailwind.
+  items-center, flex-wrap, grid, grid-cols-1 y sm:grid-cols-2 de Tailwind.
   ../../../../.postcssrc.json -> procesamiento de Tailwind durante la compilación.
 
   Ejemplo del recorrido de un selector:
@@ -104,5 +130,9 @@
 
   Recurso: ../assets/images/resource-title.png -> img imagen-titulo.
   Angular sirve esa imagen mediante assets en ../../../../angular.json.
+  ../../../ui-lib/src/public-api.ts -> ButtonComponent -> import de 'ui-lib'
+  en app.component.ts -> ui-button en esta plantilla. Cada componente usa
+  su propio button.component.html y button.component.css. Su evento clicked
+  llega a registrarClic() en app.component.ts y actualiza el contador clics().
   No se reciben datos de recursos.service.ts en esta plantilla todavía.
 -->
