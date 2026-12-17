@@ -176,3 +176,28 @@ Los prompts iniciales autorizados y el resumen de las decisiones se encuentran e
   La nueva vista se debe comprobar en el navegador con ng serve actualizado.
 - Se conserva el código de ui-card local hasta que el usuario lo apruebe.
   No se añadió un prompt al historial al tratarse de la aprobación del paso anterior.
+
+## 17 de diciembre de 2026 - Componente ui-select
+
+- Tras el visto bueno del usuario se creó el commit fc769dd para ui-card.
+  El push automático falló por acceso a las credenciales, pero main y
+  origin/main quedaron sincronizados posteriormente.
+- Se implementó SelectComponent standalone y OnPush con inputs de signal,
+  model de string o null, y selectionChange con el objeto completo. Se eligió
+  un select nativo por su soporte de teclado y dispositivos móviles.
+- El placeholder ocupa el índice cero; se distingue de las opciones reales
+  incluso si su valor es la cadena vacía, como All statuses. El selector no
+  emite cambios durante loading/disabled ni al elegir el mismo valor.
+  Se conserva la flecha centrada, el spinner, los tokens y el mínimo de 44 px.
+- Resource y Status son ahora ui-select con opciones estáticas y signals
+  locales; el primero cambia el título, reinicia y deshabilita Status cuando
+  corresponde. No se modificó ni conectó RecursosService. Los ejemplos de
+  placeholder y loading y el indicador de selectionChange son temporales.
+- Compilación de ui-lib, ngc --noEmit de demo-app y 14 pruebas de lógica
+  (4 select, 3 card, 3 button, 4 API) correctas. Se comprobó el CSS generado,
+  los tokens, IDs únicos y eliminación del selector provisional. La instancia
+  de localhost aún mostraba el código de ui-card; se solicitó reiniciar para
+  revisar la nueva interfaz y la vinculación de eventos en el navegador.
+- Sin nuevas dependencias. Select queda local hasta aprobación; el siguiente
+  componente es ui-table. El mensaje del usuario continúa el plan aprobado,
+  por lo que no se añadió como entrada independiente al historial de prompts.

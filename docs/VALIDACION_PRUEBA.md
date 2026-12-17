@@ -19,8 +19,8 @@ a la entrega final ni certifica que funcionen componentes todavía sin código.
 | TypeScript en modo estricto | Verificado | `tsconfig.json`: strict y strictTemplates habilitados. |
 | Tailwind CSS v3 | Verificado | Dependencia v3; configuración con plantillas de ambos proyectos. |
 | Workspace con una librería y una aplicación demo | Verificado | `projects/ui-lib` y `projects/demo-app`; se compilan por separado y mediante `npm run build`. |
-| Componentes standalone, OnPush, Signal APIs | Parcial | AppComponent, ButtonComponent y CardComponent son standalone/OnPush; Button y Card usan input() y output(). Select (model()) y Table aún faltan. |
-| Prefijo consistente, exportación pública, uso de la librería como paquete | Parcial | `ui-button` y `ui-card` están exportados en `public-api.ts` y la demo importa ambos desde `ui-lib`, cuyo alias apunta a dist. Faltan Select y Table. |
+| Componentes standalone, OnPush, Signal APIs | Parcial | AppComponent, Button, Card y Select son standalone/OnPush; Select incorpora model(). Table aún falta. |
+| Prefijo consistente, exportación pública, uso de la librería como paquete | Parcial | Button, Card y Select se exportan en `public-api.ts` y se importan desde `ui-lib`, cuyo alias apunta a dist. Falta Table. |
 | Tipado estricto, no any y contratos públicos documentados | Parcial | Modelos de la API y métodos/signals del servicio definidos y documentados; falta completar los contratos de ui-lib. |
 
 ## 2. Componentes obligatorios
@@ -33,7 +33,7 @@ contratos exigidos conservan el inglés.
 | --- | --- | --- |
 | Button | `label: string`, `variant: 'primary' \| 'secondary' \| 'danger'`, `size: 'sm' \| 'md' \| 'lg'`, `disabled`, `loading`; output `clicked: void`, no emitir si está disabled/loading y mostrar spinner inline. | Verificado en compilación y lógica; falta revisión visual |
 | Card | `title`, `subtitle: string \| null`, `elevation: 'flat' \| 'raised' \| 'outlined'`; output `headerClicked: void` y proyección mediante ng-content. | Implementado |
-| Select | `options` con objetos label/value, `label`, `placeholder`, `loading`, `disabled`; model `value: string \| null`, output `selectionChange` con el objeto de opción seleccionado. | Planificado |
+| Select | `options` con objetos label/value, `label`, `placeholder`, `loading`, `disabled`; model `value: string \| null`, output `selectionChange` con el objeto de opción seleccionado. | Implementado |
 | Table | `columns: TableColumn[]` (key/header), `rows: T[]` genéricas, `loading` con skeleton, `emptyMessage`, `errorMessage: string \| null`; output `actionTriggered` con `{ action: 'view' \| 'delete', row: T }`. | Planificado |
 
 More es solamente la representación móvil de la acción view. La tabla
@@ -46,8 +46,8 @@ contener llamadas HTTP ni lógica específica de la serie.
 | Requisito | Estado | Comparación con la propuesta |
 | --- | --- | --- |
 | Characters por defecto al iniciar | Verificado en capa de datos | El servicio inicia con character; app.config.ts dispara la consulta. Falta integrar y comprobar la pantalla Angular. |
-| Seleccionar Characters, Locations o Episodes | Parcial | El servicio consulta el recurso nuevo y reinicia filtro/página; falta conectar el selector Resource. |
-| Filtrar por Alive, Dead o Unknown | Parcial | Consultas HTTP con status verificadas; el servicio impide aplicarlo a Locations/Episodes. Falta conectar el selector y su estado deshabilitado. |
+| Seleccionar Characters, Locations o Episodes | Parcial | El selector Resource usa ui-select y cambia el título con signals locales. El servicio consulta el recurso nuevo y reinicia filtro/página; falta conectar ambos. |
+| Filtrar por Alive, Dead o Unknown | Parcial | Status usa ui-select; se reinicia y deshabilita al salir de Characters en la demo. Consultas HTTP con status verificadas; falta conectar el selector al servicio. |
 | Consumir la API pública con peticiones según recurso y filtro | Verificado | El servicio usa HttpClient; se comprobaron los tres endpoints, tres estados y paginación con respuestas reales mediante FetchBackend. Falta validación en navegador. |
 | Estado manejado en un servicio con signals | Verificado en capa de datos | RecursosService gestiona datos, recurso, filtro, carga, error y paginación con signals. La interfaz aún no los consume. |
 | Mostrar los datos en una tabla genérica | Planificado | Tres columnas en móvil: foto/nombre, Details y Actions; en escritorio se separan los campos. El PDF exige tabla, pero no una distribución fija de todas las columnas. |
@@ -128,7 +128,7 @@ documentar la entrega completa.
 | Fuentes y gráficos locales | Verificado en código | Se comprobaron las rutas de los cinco TTF, fondo y título. |
 | Estructura semántica Mobile First | Verificado en código | app.component.html con IDs únicos, labels y contenedor de resultados independiente. |
 | Aplicación standalone / OnPush | Verificado | Se conserva AppComponent con plantilla y CSS separados; el compilador Angular acepta la plantilla y TypeScript. |
-| Selectores, Card, Button y Table de ui-lib | Parcial | Button y Card están implementados; Card contiene los ejemplos provisionales y los selectores y la tabla se reemplazarán al completar Select y Table. |
+| Selectores, Card, Button y Table de ui-lib | Parcial | Button, Card y Select están implementados; los filtros usan Select y Card contiene ejemplos temporales. Falta Table. |
 | Datos en el frontend | Pendiente | La interfaz aún no consume el servicio; se introducirán muestras estáticas para probar los componentes antes de la integración. |
 | Visualización en navegador | Verificado en la base | El servidor local respondió y la base Angular se revisó a 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080 px. La UI final y la integración siguen pendientes. |
 
@@ -200,3 +200,22 @@ en esta fase. No se han añadido dependencias.
   el DOM: se requiere revisar la nueva versión en el navegador.
 - Select, Table, conexión con el servicio, diálogos y acciones reales de la
   demo siguen pendientes. No se añadieron dependencias.
+
+## 11. Tercer componente reutilizable: ui-select
+
+- SelectComponent standalone/OnPush se exporta por public-api.ts. Recibe
+  los cinco inputs de la prueba, model value: string | null y emite
+  selectionChange con SelectOption { label, value }. Angular genera
+  valueChange para el enlace bidireccional.
+- Se usa select nativo con label envolvente, placeholder, opciones de valores
+  únicos y spinner inline. La selección se resuelve por índice para distinguir
+  el placeholder del valor vacío permitido. loading y disabled bloquean cambios.
+- Resource y Status sustituyen los controles provisionales. El model actualiza
+  los signals locales, el título cambia según el recurso y Status se reinicia
+  y deshabilita en Locations/Episodes. No hay integración con las consultas HTTP.
+- npm run build:lib, ngc --noEmit y 14 pruebas de lógica (4 select, 3 card,
+  3 button y 4 API) pasaron. Tailwind generó las utilidades, todos los tokens
+  están disponibles y los IDs son únicos. Falta comprobar el nuevo estado en
+  el navegador: el servidor existente todavía mostraba la versión de ui-card.
+- No se añadieron dependencias ni se modificaron los contratos existentes.
+  Table, datos dinámicos, confirmación y visualización de detalles siguen pendientes.

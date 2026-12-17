@@ -1,0 +1,119 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.campo_select {
+  gap: var(--espacio-sm, 8px);
+  min-width: 0;
+}
+
+.etiqueta_selector {
+  background-color: var(--color-fondo, #ffffff);
+  border-radius: var(--radio-sm, 8px);
+  color: var(--color-texto, #1f2937);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  padding: 0 var(--espacio-xs, 4px);
+  width: fit-content;
+}
+
+.contenedor_selector {
+  display: block;
+  position: relative;
+}
+
+.selector {
+  appearance: none;
+  background-color: var(--color-fondo, #ffffff);
+  border: var(--borde-acento, 2px) solid var(--color-primario, #2563eb);
+  border-radius: var(--radio-md, 12px);
+  color: var(--color-texto, #1f2937);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  min-height: var(--alto-control, 44px);
+  padding: var(--espacio-sm, 8px) 44px var(--espacio-sm, 8px) var(--espacio-lg, 16px);
+  width: 100%;
+}
+
+.selector:focus-visible {
+  outline: 2px solid var(--color-secundario, #2563eb);
+  outline-offset: 3px;
+}
+
+.selector:disabled {
+  border-color: var(--color-borde, #94a3b8);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.selector[aria-busy='true'] {
+  cursor: wait;
+  opacity: 0.85;
+}
+
+/* El icono se centra en el mismo contenedor para ambas variantes. */
+.icono_selector {
+  color: var(--color-texto, #1f2937);
+  height: 24px;
+  pointer-events: none;
+  position: absolute;
+  right: var(--espacio-md, 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+}
+
+.flecha_selector {
+  border-bottom: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  height: 8px;
+  transform: translateY(-2px) rotate(45deg);
+  width: 8px;
+}
+
+.indicador_carga {
+  animation: girar 0.75s linear infinite;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  border-right-color: transparent;
+  height: 18px;
+  width: 18px;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .etiqueta_selector {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicador_carga {
+    animation: none;
+  }
+}
+
+/*
+  CONEXIONES DE ESTOS ESTILOS
+
+  select.component.ts -> styleUrl carga este CSS.
+  select.component.html -> :host, .campo_select y .etiqueta_selector dan
+  la distribución y aspecto de label; .contenedor_selector posiciona
+  .selector y .icono_selector; .flecha_selector y .indicador_carga representan
+  la flecha y la carga. :disabled y aria-busy distinguen sus estados.
+  ../../../../demo-app/src/styles.css -> tokens opcionales heredados:
+  --color-fondo/texto/primario/secundario/borde, --radio-sm/md,
+  --borde-acento, --alto-control, --espacio-xs/sm/md/lg. Por ejemplo,
+  --color-primario -> borde de .selector -> select nativo de la plantilla.
+  var() proporciona respaldos; no se importa ningún recurso de la demo.
+*/

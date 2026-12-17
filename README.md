@@ -27,7 +27,7 @@ La aplicación se abre normalmente en `http://localhost:4200`. Para compilar amb
 - `DEVELOPMENT_LOG.md`: bitácora de desarrollo y uso de IA.
 - `DESIGN_SYSTEM.md`: paleta, tipografía, medidas, adaptación, mockups de estados y recursos gráficos de la demo.
 
-La capa de datos ya está implementada y probada de forma aislada. `ui-button` y `ui-card` son los primeros componentes reutilizables; Select, Table y la conexión de la interfaz con el servicio se desarrollarán en las siguientes fases.
+La capa de datos ya está implementada y probada de forma aislada. `ui-button`, `ui-card` y `ui-select` están implementados; Table y la conexión de la interfaz con el servicio se desarrollarán en las siguientes fases.
 
 ## Componentes de ui-lib
 
@@ -105,6 +105,46 @@ ejemplos temporales flat y raised, y permite probar los encabezados y un
 botón proyectado sin acceder a la API. Ejecutar `npm run build:lib` y
 `npm run test:card` para comprobar el contrato, los valores iniciales,
 el evento y el punto de proyección del componente compilado.
+
+### `ui-select`
+
+Selector nativo reutilizable, standalone y OnPush, sin dependencias de formularios.
+
+| Entrada | Tipo | Valor inicial |
+| --- | --- | --- |
+| `options` | `SelectOption[]` (objetos `{ label: string, value: string }`) | `[]` |
+| `label` | `string` | Obligatorio |
+| `placeholder` | `string` | `Select an option` |
+| `loading` | `boolean` | `false` |
+| `disabled` | `boolean` | `false` |
+| `value` | `model<string \| null>` | `null` |
+
+**Salidas:** `selectionChange` emite el objeto `SelectOption` al cambiar la
+selección; `valueChange` es generado por Angular a partir de `model()`.
+No se emiten cambios de selección si el control está bloqueado o si se
+intenta elegir el placeholder. Cada opción debe tener un valor único; el
+valor vacío `''` es válido y distinto de `null`, que representa ausencia
+de selección. `loading` muestra un spinner e impide seleccionar.
+
+```html
+<ui-select
+  label="Resource"
+  [options]="opcionesRecurso"
+  [(value)]="recursoSeleccionado"
+  (selectionChange)="cambiarRecurso($event)"
+></ui-select>
+```
+
+`[(value)]` conecta el model con un signal escribible del componente padre.
+El cambio actualiza ese signal; también se puede cambiar desde el padre.
+`selectionChange` entrega la opción completa para ejecutar otra acción.
+La demo usa las opciones estáticas, cambia el título según el recurso y
+reinicia/deshabilita Status al salir de Characters. No consulta datos al
+cambiar de selección; la integración del servicio será una fase posterior.
+
+Ejecutar `npm run build:lib` y `npm run test:select` para comprobar contrato,
+model, eventos, bloqueo y cambios en la lista de opciones. Las pruebas usan
+signals simulados, sin DOM ni nuevas dependencias.
 
 ## Planeación visual
 
@@ -203,13 +243,13 @@ la plantilla. El servicio conserva su consulta inicial independiente.
 - `projects/demo-app/src/styles.css`: variables de diseño, fuentes y base global.
 - `tailwind.config.js`: utilidades de Tailwind vinculadas a los tokens.
 - `projects/demo-app/src/app/app.component.html`: encabezado, filtros
-  provisionales, panel de resultados y pie.
+  reutilizables, panel de resultados y pie.
 - `projects/demo-app/src/app/app.component.css`: fondo y detalles de la demo.
 
 Abrir `http://localhost:4200` después de ejecutar `npm start`.
-Los selectores están deshabilitados hasta implementar ui-select. El panel
-ya utiliza ui-card y, por ahora, proyecta ejemplos de tarjetas y botones
-en lugar de ui-table. No hay cambios en el servicio de la API.
+Los selectores ya utilizan ui-select con estado estático local. El panel
+usa ui-card y, por ahora, proyecta ejemplos de los tres componentes en
+lugar de ui-table. No hay cambios en el servicio de la API.
 
 
 ### Convenciones de implementación

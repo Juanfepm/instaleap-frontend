@@ -35,7 +35,6 @@
 }
 
 #subtitulo,
-.etiqueta_filtro,
 #pie {
   background-color: var(--color-fondo);
   border-radius: var(--radio-sm);
@@ -66,7 +65,7 @@
   min-height: 0;
 }
 
-/* Filtros provisionales */
+/* Distribución de los filtros reutilizables */
 #filtros {
   flex-shrink: 0;
   gap: var(--espacio-md);
@@ -79,45 +78,12 @@
   min-width: 0;
 }
 
-.etiqueta_filtro {
-  font-weight: 600;
-  padding: 0 var(--espacio-xs);
-  width: fit-content;
-}
-
-.campo_provisional {
-  position: relative;
-}
-
-.selector_provisional {
-  appearance: none;
+#motivo-filtro-estado {
   background-color: var(--color-fondo);
-  border: var(--borde-acento) solid var(--color-primario);
-  border-radius: var(--radio-md);
-  color: var(--color-texto);
-  font-weight: 500;
-  min-height: var(--alto-control);
-  padding: var(--espacio-sm) 40px var(--espacio-sm) var(--espacio-lg);
-  width: 100%;
-}
-
-/* La flecha es decorativa y no interfiere con el selector nativo. */
-.campo_provisional::after {
-  border-bottom: 2px solid var(--color-texto);
-  border-right: 2px solid var(--color-texto);
-  content: '';
-  height: 8px;
-  pointer-events: none;
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-70%) rotate(45deg);
-  width: 8px;
-}
-
-.selector_provisional:disabled {
-  cursor: not-allowed;
-  opacity: 1;
+  border-radius: var(--radio-sm);
+  color: var(--color-texto-secundario);
+  font-size: 0.875rem;
+  padding: 0 var(--espacio-xs);
 }
 
 /* Panel de resultados */
@@ -155,7 +121,12 @@
   gap: var(--espacio-lg);
 }
 
-#variantes-tarjeta {
+#variantes-tarjeta,
+#ejemplos-selectores {
+  gap: var(--espacio-lg);
+}
+
+#prueba-selectores {
   gap: var(--espacio-lg);
 }
 
@@ -170,7 +141,8 @@
 }
 
 #contador-clics,
-#encabezado-pulsado {
+#encabezado-pulsado,
+#ultima-seleccion {
   color: var(--color-hielo);
   font-weight: 600;
 }
@@ -219,8 +191,7 @@
     max-width: 320px;
   }
 
-  #subtitulo,
-  .etiqueta_filtro {
+  #subtitulo {
     font-size: 1rem;
     line-height: 1.5rem;
   }
@@ -269,22 +240,23 @@
   #aplicacion -> div id aplicacion: fondo, altura y espaciado.
   #encabezado, #titulo-principal, #imagen-titulo, #subtitulo -> encabezado.
   #contenido -> main: distribución de filtros y resultados.
-  #filtros, .filtro, .etiqueta_filtro, .campo_provisional -> cajas y etiquetas.
-  .selector_provisional -> ambos select id recurso y estado: fondo, borde,
-  radio, altura y padding; .campo_provisional::after -> flecha.
+  #filtros, .filtro y #motivo-filtro-estado -> distribución de ui-select
+  y mensaje del filtro no disponible. La apariencia interna del selector
+  se define en ../../../ui-lib/src/lib/select/select.component.css.
   #resultados y #resultados > ui-card -> tamaño y posición del panel;
   el fondo, título, borde y padding internos pasan a
   ../../../ui-lib/src/lib/card/card.component.css. #contenedor-tabla
   mantiene el scroll del contenido proyectado dentro de ui-card.
-  #pruebas-componentes, #prueba-tarjetas, #variantes-tarjeta, #encabezado-pulsado,
+  #pruebas-componentes, #prueba-selectores, #ejemplos-selectores,
+  #ultima-seleccion, #prueba-tarjetas, #variantes-tarjeta, #encabezado-pulsado,
   #prueba-botones, #titulo-prueba-botones, .grupo_botones, #contador-clics y
   #mensaje-construccion -> distribución de los ejemplos temporales.
   Los botones internos se estilizan en
   ../../../ui-lib/src/lib/button/button.component.css.
   #pie y #enlace-api -> footer y enlace.
 
-  Ejemplo: ../styles.css (--color-primario) -> border de .selector_provisional
-  en este CSS -> select class selector_provisional en app.component.html.
+  Ejemplo: ../styles.css (--color-texto-secundario) -> color de
+  #motivo-filtro-estado -> p con ese ID en app.component.html.
   Las media queries modifican esos mismos elementos de la plantilla;
   no existe un HTML separado para móvil ni para PC.
 */

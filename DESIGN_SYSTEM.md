@@ -287,8 +287,8 @@ La revisión de alcance contra el PDF se encuentra en [docs/VALIDACION_PRUEBA.md
   `bg-panel`, `border-primario`, `text-texto`, `rounded-tarjeta` y
   `max-w-contenido` sin repetir valores.
 - `app.component.html` contiene header, main, filtros, resultados y footer.
-  Los selectores nativos deshabilitados y el mensaje de construcción son
-  provisionales. Se reemplazarán por los componentes públicos de ui-lib.
+  Los selectores nativos iniciales se reemplazaron por ui-select; el mensaje
+  de construcción permanece mientras faltan la tabla y la integración.
 - `app.component.css` contiene las reglas particulares del layout, el fondo,
   los filtros, el panel, el pie y sus media queries. Los grupos visuales
   repetidos se definen en clases propias; las utilidades cortas de Tailwind
@@ -307,8 +307,12 @@ opcional, encabezado interactivo y contenido proyectado. La tarjeta
 outlined reemplaza el contenedor visual del panel de resultados sin alterar
 el desplazamiento previsto: el encabezado permanece fijo y el consumidor
 controla el scroll de `#contenedor-tabla`. Los rellenos son 12/20/24 px
-en móvil/HD/Full HD y el radio es 16 px. Select, Table y la UI final siguen
-pendientes.
+en móvil/HD/Full HD y el radio es 16 px. `ui-select` conserva el fondo,
+borde, mínimo táctil de 44 px, radio de 12 px, etiqueta visible y flecha
+centrada en 24 px. Durante la carga sustituye la flecha por un spinner;
+los estados deshabilitados conservan contraste diferenciado. Los filtros
+usan datos estáticos y siguen fuera de la zona de scroll. Table y la
+integración de datos aún están pendientes.
 
 
 ### Convención de código HTML/CSS aprobada

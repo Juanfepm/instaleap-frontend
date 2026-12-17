@@ -16,58 +16,63 @@
   </header>
 
   <main id="contenido" class="flex flex-col">
-    <!-- Controles provisionales: serán reemplazados por ui-select. -->
+    <!-- Selectores funcionales con opciones estáticas, sin consultar la API. -->
     <section id="filtros" aria-label="Resource filters" class="grid grid-cols-1 sm:grid-cols-2">
-      <div id="filtro-recurso" class="filtro">
-        <label for="recurso" class="etiqueta_filtro">
-          Resource
-        </label>
-
-        <div class="campo_provisional">
-          <select
-            id="recurso"
-            class="selector_provisional"
-            aria-describedby="mensaje-construccion"
-            disabled
-          >
-            <option value="character">Characters</option>
-            <option value="location">Locations</option>
-            <option value="episode">Episodes</option>
-          </select>
-        </div>
-      </div>
+      <ui-select
+        id="filtro-recurso"
+        label="Resource"
+        placeholder="Select resource"
+        [options]="opcionesRecurso"
+        [(value)]="recursoSeleccionado"
+        (selectionChange)="cambiarRecurso($event)"
+      ></ui-select>
 
       <div id="filtro-estado" class="filtro">
-        <label for="estado" class="etiqueta_filtro">
-          Status
-        </label>
+        <ui-select
+          label="Status"
+          placeholder="Select status"
+          [options]="opcionesEstado"
+          [(value)]="estadoSeleccionado"
+          [disabled]="!permiteFiltroEstado()"
+          (selectionChange)="registrarSeleccion($event)"
+        ></ui-select>
 
-        <div class="campo_provisional">
-          <select
-            id="estado"
-            class="selector_provisional"
-            aria-describedby="mensaje-construccion"
-            disabled
-          >
-            <option value="">All statuses</option>
-            <option value="alive">Alive</option>
-            <option value="dead">Dead</option>
-            <option value="unknown">Unknown</option>
-          </select>
-        </div>
+        @if (!permiteFiltroEstado()) {
+          <p id="motivo-filtro-estado" role="status">Status is only available for Characters.</p>
+        }
       </div>
     </section>
 
-    <section id="resultados" aria-label="Characters" class="flex flex-col">
+    <section id="resultados" [attr.aria-label]="tituloRecurso()" class="flex flex-col">
       <ui-card
-        title="Characters"
+        [title]="tituloRecurso()"
         elevation="outlined"
-        (headerClicked)="registrarEncabezado('Characters')"
+        (headerClicked)="registrarEncabezado(tituloRecurso())"
       >
         <!-- Solo este contenedor se desplazará cuando existan registros. -->
         <div id="contenedor-tabla" class="flex">
           <!-- Contenido temporal que Angular proyecta dentro de ui-card. -->
           <div id="pruebas-componentes" class="flex flex-col">
+            <section id="prueba-selectores" aria-label="Select component preview" class="flex flex-col">
+              <div id="ejemplos-selectores" class="grid grid-cols-1 sm:grid-cols-2">
+                <ui-select
+                  label="Placeholder example"
+                  placeholder="Choose a resource"
+                  [options]="opcionesRecurso"
+                  (selectionChange)="registrarSeleccion($event)"
+                ></ui-select>
+                <ui-select label="Loading example" placeholder="Loading options..." [loading]="true"></ui-select>
+              </div>
+
+              <p id="ultima-seleccion" aria-live="polite">
+                @if (ultimaSeleccion(); as opcion) {
+                  Selected option: {{ opcion.label }} ({{ opcion.value === '' ? 'empty value' : opcion.value }})
+                } @else {
+                  Selected option: None yet
+                }
+              </p>
+            </section>
+
             <section id="prueba-tarjetas" aria-label="Card component preview">
               <div id="variantes-tarjeta" class="grid grid-cols-1 sm:grid-cols-2">
                 <ui-card
@@ -118,7 +123,7 @@
             </section>
 
             <p id="mensaje-construccion">
-              The results table and filters are still under construction.
+              The results table and API integration are still under construction.
             </p>
           </div>
         </div>
@@ -143,20 +148,20 @@
   Archivos de los que recibe estilos:
   app.component.css -> IDs: aplicacion, encabezado, titulo-principal,
   imagen-titulo, subtitulo, contenido, filtros, resultados,
-  contenedor-tabla, pruebas-componentes, prueba-tarjetas, variantes-tarjeta,
+  contenedor-tabla, motivo-filtro-estado, pruebas-componentes, prueba-selectores,
+  ejemplos-selectores, ultima-seleccion, prueba-tarjetas, variantes-tarjeta,
   encabezado-pulsado, prueba-botones, titulo-prueba-botones, contador-clics,
   mensaje-construccion, pie y enlace-api.
-  app.component.css -> clases: filtro, etiqueta_filtro, campo_provisional
-  y selector_provisional (compartida por los selects recurso y estado),
-  grupo_botones (agrupa los ejemplos de la librería).
+  app.component.css -> clases: filtro y grupo_botones (agrupa los ejemplos).
   ../styles.css -> fuente Inter, colores, medidas y estilo global.
   ../styles.css + ../../../../tailwind.config.js -> utilidades flex, flex-col,
   items-center, flex-wrap, grid, grid-cols-1 y sm:grid-cols-2 de Tailwind.
   ../../../../.postcssrc.json -> procesamiento de Tailwind durante la compilación.
 
   Ejemplo del recorrido de un selector:
-  ../styles.css (--radio-md y --color-primario) -> app.component.css
-  (.selector_provisional: border-radius y border) -> select recurso/estado.
+  ../styles.css (--color-primario y --radio-md) ->
+  ../../../ui-lib/src/lib/select/select.component.css -> .selector de
+  select.component.html -> cada instancia ui-select de esta plantilla.
 
   Recurso: ../assets/images/resource-title.png -> img imagen-titulo.
   Angular sirve esa imagen mediante assets en ../../../../angular.json.
@@ -169,5 +174,9 @@
   ng-content aloja los hijos de ui-card de esta plantilla (incluido
   contenedor-tabla). headerClicked -> registrarEncabezado() en app.component.ts.
   card.component.css define el aspecto interno de todas las tarjetas.
+  ../../../ui-lib/src/public-api.ts -> SelectComponent -> ui-select.
+  app.component.ts -> opcionesRecurso/opcionesEstado y signals locales.
+  [(value)] vincula esos signals con el model() de select.component.ts;
+  selectionChange -> cambiarRecurso() o registrarSeleccion() en la demo.
   No se reciben datos de recursos.service.ts en esta plantilla todavía.
 -->

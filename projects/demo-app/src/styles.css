@@ -126,11 +126,11 @@
   ../../../angular.json -> projects.demo-app.architect.build.options.styles
   registra este CSS como global para la aplicación iniciada en main.ts.
   app/app.component.css -> utiliza las variables con var() para el fondo,
-  los selectores, los radios y los espaciados del layout.
-  ../../ui-lib/src/lib/button/button.component.css y
-  ../../ui-lib/src/lib/card/card.component.css -> reciben los tokens por
-  herencia CSS; el primero define botones y el segundo la superficie,
-  borde y padding de las tarjetas, incluido el panel de resultados.
+  los radios y los espaciados del layout.
+  ../../ui-lib/src/lib/button/button.component.css,
+  ../../ui-lib/src/lib/card/card.component.css y
+  ../../ui-lib/src/lib/select/select.component.css -> reciben los tokens
+  por herencia CSS para botones, tarjetas y selectores, respectivamente.
   app/app.component.html -> recibe fuente, colores base, foco y utilidades.
   ../../../tailwind.config.js -> referencia las variables para generar
   utilidades como bg-panel, border-primario y rounded-control.
@@ -138,9 +138,9 @@
   se generan en el CSS de la demo. No son un CSS exportado por ui-lib.
 
   Ejemplos de destino:
-  --color-portal -> --color-primario -> app/app.component.css, border
-  de .selector_provisional -> app/app.component.html, select recurso/estado.
-  --radio-md -> app/app.component.css, border-radius de .selector_provisional.
+  --color-portal -> --color-primario -> ../../ui-lib/src/lib/select/select.component.css,
+  border de .selector -> select nativo de cada ui-select.
+  --radio-md -> border-radius de .selector en ese mismo CSS.
   --fuente-texto -> body (este archivo) -> todos los descendientes de la demo.
   --color-panel -> theme.extend.colors.panel en ../../../tailwind.config.js
   -> utilidad bg-panel cuando se use en alguna plantilla.

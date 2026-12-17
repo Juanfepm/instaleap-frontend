@@ -1,0 +1,50 @@
+<label class="campo_select flex flex-col">
+  <span class="etiqueta_selector">{{ label() }}</span>
+
+  <span class="contenedor_selector">
+    <select
+      #selector
+      class="selector"
+      [disabled]="bloqueado()"
+      [attr.aria-busy]="loading() ? 'true' : null"
+      (change)="seleccionar(selector.selectedIndex)"
+    >
+      <option value="" disabled [selected]="!tieneSeleccion()">
+        {{ placeholder() }}
+      </option>
+
+      @for (opcion of options(); track opcion.value) {
+        <option [value]="opcion.value" [selected]="value() === opcion.value">
+          {{ opcion.label }}
+        </option>
+      }
+    </select>
+
+    <span class="icono_selector grid place-items-center" aria-hidden="true">
+      @if (loading()) {
+        <span class="indicador_carga"></span>
+      } @else {
+        <span class="flecha_selector"></span>
+      }
+    </span>
+  </span>
+</label>
+
+@if (loading()) {
+  <span class="sr-only" role="status">Loading options</span>
+}
+
+<!--
+  CONEXIONES DE ESTA PLANTILLA
+
+  select.component.ts -> templateUrl carga este HTML; aporta label(),
+  placeholder(), options(), value(), loading(), tieneSeleccion(), bloqueado()
+  y seleccionar(). El cambio permitido actualiza value y emite selectionChange.
+  select.component.css -> .campo_select, .etiqueta_selector, .contenedor_selector,
+  .selector, .icono_selector, .flecha_selector y .indicador_carga.
+  ../../../../../tailwind.config.js -> escanea flex, flex-col, grid,
+  place-items-center y sr-only para generarlas en los estilos de la demo.
+  ../../public-api.ts -> exporta SelectComponent y SelectOption por 'ui-lib'.
+  #selector es una referencia de plantilla Angular, no un ID HTML. label
+  envuelve el control para asociarlo sin IDs repetidos entre instancias.
+-->
