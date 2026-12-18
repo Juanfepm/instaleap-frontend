@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 
+/** Opción pública que recibe y emite ui-select. */
 export interface SelectOption {
+  /** Texto presentado en el selector. */
   label: string;
+  /** Identificador estable enviado al consumidor al elegirla. */
   value: string;
 }
 

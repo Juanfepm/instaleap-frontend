@@ -115,12 +115,12 @@ test('diferencia vacío, error HTTP, error de conexión y reintento', (t) => {
   assert.equal(servicio.paginacion().count, 0);
   servicio.cargarRecursos();
   assert.equal(servicio.sinResultados(), false);
-  fallar(500, {});
+  fallar(400, {});
   assert.equal(servicio.cargando(), false);
   assert.ok(servicio.error());
   assert.equal(servicio.sinResultados(), false);
   servicio.cargarRecursos();
-  fallar(0, {});
+  fallar(403, {});
   assert.ok(servicio.error());
   servicio.cargarRecursos();
   fallar(404, { error: 'Unexpected endpoint' });
@@ -129,6 +129,27 @@ test('diferencia vacío, error HTTP, error de conexión y reintento', (t) => {
   responder([]);
   assert.equal(servicio.error(), null);
   assert.equal(servicio.sinResultados(), true);
+});
+
+test('reintenta un fallo transitorio y cancela el reintento al cambiar de recurso', async (t) => {
+  const { inyector, servicio, solicitudes, ultima, responder, fallar } = prepararPrueba();
+  t.after(() => inyector.destroy());
+  servicio.cargarRecursos();
+  fallar(503, {});
+  assert.equal(servicio.cargando(), true);
+  await esperar(1600);
+  assert.equal(solicitudes.length, 2);
+  responder([personaje]);
+  assert.equal(servicio.cargando(), false);
+  assert.equal(servicio.error(), null);
+  servicio.cargarRecursos();
+  fallar(0, {});
+  servicio.cambiarRecurso('location');
+  responder([ubicacion]);
+  const cantidad = solicitudes.length;
+  await esperar(1600);
+  assert.equal(solicitudes.length, cantidad);
+  assert.equal(servicio.registros()[0], ubicacion);
 });
 
 test('cancela peticiones anteriores y las libera al destruir el servicio', () => {

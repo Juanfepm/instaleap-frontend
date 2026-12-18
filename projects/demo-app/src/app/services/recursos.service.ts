@@ -1,8 +1,9 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription } from 'rxjs';
+import { map, of, retry, Subscription, throwError, timer } from 'rxjs';
 import type {
+  Episodio,
   FiltroEstado,
   InfoPaginacion,
   RegistroApi,
@@ -12,12 +13,29 @@ import type {
 
 const URL_API = 'https://rickandmortyapi.com/api';
 
+/** Reintenta solo fallos transitorios, con un número limitado de intentos. */
+function esperarReintento(error: unknown, intento: number) {
+  if (error instanceof HttpErrorResponse &&
+      (error.status === 0 || error.status === 408 || error.status === 429 || error.status >= 500)) {
+    return timer(intento * 1500);
+  }
+  return throwError(() => error);
+}
+
 /** Consulta la API y centraliza el estado de los recursos de la demo. */
 @Injectable({ providedIn: 'root' })
 export class RecursosService {
   private readonly http = inject(HttpClient);
   private readonly destruccion = inject(DestroyRef);
   private solicitud: Subscription | null = null;
+  private solicitudEpisodios: Subscription | null = null;
+  private readonly nombresEpisodios = new Map<number, Episodio>();
+  /** Episodios del personaje abierto, en el orden de sus referencias. */
+  readonly episodiosDetalle = signal<Episodio[]>([]);
+  /** Estado independiente de la consulta de nombres del modal. */
+  readonly cargandoEpisodios = signal(false);
+  /** Error de la consulta de nombres, sin afectar al listado principal. */
+  readonly errorEpisodios = signal<string | null>(null);
 
   private readonly recursoInterno = signal<TipoRecurso>('character');
   private readonly filtroInterno = signal<FiltroEstado | null>(null);
@@ -89,17 +107,17 @@ export class RecursosService {
     }
 
     this.paginaInterna.set(pagina);
-    this.cargarRecursos();
+    this.cargarRecursos(true);
   }
 
   /** Solicita el recurso, filtro y página actuales; también permite reintentar. */
-  cargarRecursos(): void {
+  cargarRecursos(conservarPaginacion = false): void {
     // Cancelar la petición anterior evita que una respuesta antigua cambie la lista.
     this.solicitud?.unsubscribe();
     this.cargandoInterno.set(true);
     this.errorInterno.set(null);
     this.registrosInternos.set([]);
-    this.paginacionInterna.set(null);
+    if (!conservarPaginacion) this.paginacionInterna.set(null);
 
     let parametros = new HttpParams().set('page', this.pagina());
     const filtro = this.filtroEstado();
@@ -112,6 +130,7 @@ export class RecursosService {
       `${URL_API}/${this.recurso()}`,
       { params: parametros, timeout: 15000 },
     ).pipe(
+      retry({ count: 2, delay: esperarReintento }),
       takeUntilDestroyed(this.destruccion),
     ).subscribe({
       next: (respuesta) => {
@@ -124,6 +143,44 @@ export class RecursosService {
         this.cargandoInterno.set(false);
       },
     });
+  }
+
+  /** Obtiene nombres de episodios de un personaje en una consulta agrupada. */
+  cargarEpisodios(referencias: string[]): void {
+    this.cancelarEpisodios();
+    const ids = referencias.map(url => Number(url.match(/\/episode\/(\d+)$/)?.[1]))
+      .filter(id => Number.isInteger(id) && id > 0);
+    const faltantes = [...new Set(ids)].filter(id => !this.nombresEpisodios.has(id));
+    this.cargandoEpisodios.set(true);
+    const consulta = faltantes.length
+      ? this.http.get<Episodio | Episodio[]>(`${URL_API}/episode/${faltantes.join(',')}`, { timeout: 15000 })
+          .pipe(retry({ count: 1, delay: esperarReintento }), map(datos => Array.isArray(datos) ? datos : [datos]))
+      : of([] as Episodio[]);
+    this.solicitudEpisodios = consulta.pipe(takeUntilDestroyed(this.destruccion)).subscribe({
+      next: datos => {
+        datos.forEach(dato => this.nombresEpisodios.set(dato.id, dato));
+        this.episodiosDetalle.set(ids.flatMap(id => {
+          const dato = this.nombresEpisodios.get(id);
+          return dato ? [dato] : [];
+        }));
+        this.cargandoEpisodios.set(false);
+        if (this.episodiosDetalle().length !== referencias.length) {
+          this.errorEpisodios.set('Some episode names could not be loaded.');
+        }
+      },
+      error: () => {
+        this.cargandoEpisodios.set(false);
+        this.errorEpisodios.set('Unable to load episode names. Try again.');
+      },
+    });
+  }
+
+  /** Cancela la consulta de detalle al cerrar o cambiar de registro. */
+  cancelarEpisodios(): void {
+    this.solicitudEpisodios?.unsubscribe();
+    this.episodiosDetalle.set([]);
+    this.cargandoEpisodios.set(false);
+    this.errorEpisodios.set(null);
   }
 
   private procesarError(error: unknown): void {

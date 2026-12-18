@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChild, type TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild, type TemplateRef } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ButtonComponent, CardComponent, SelectComponent, TableComponent, type SelectOption, type TableAction, type TableColumn } from 'ui-lib';
 import { IMAGEN_PERSONAJE, prepararFila, type FilaVista } from './filas-tabla';
 import { RecursosService } from './services/recursos.service';
@@ -7,7 +8,7 @@ import { RecursosService } from './services/recursos.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ButtonComponent, CardComponent, SelectComponent, TableComponent],
+  imports: [ButtonComponent, CardComponent, SelectComponent, TableComponent, NgTemplateOutlet],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,11 +34,17 @@ export class AppComponent {
 
   readonly ultimaAccion = signal<TableAction<FilaVista> | null>(null);
   readonly dialogo = signal<TableAction<FilaVista> | null>(null);
+  readonly mostrarEpisodios = signal(false);
   readonly eliminados = signal<ReadonlySet<string>>(new Set());
   private focoAnterior: HTMLElement | null = null;
-  private readonly imagenesFallidas = signal<ReadonlySet<string>>(new Set());
+  private readonly imagenesFallidas = signal<ReadonlyMap<string, { intentos: number; fallida: boolean; revision: number }>>(new Map());
+  private readonly reintentosImagen = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly contenedorTabla = viewChild<ElementRef<HTMLDivElement>>('contenedorTabla');
   private readonly panelDialogo = viewChild<ElementRef<HTMLElement>>('panelDialogo');
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.limpiarReintentosImagen());
+  }
 
   readonly tituloRecurso = computed(() =>
     this.opcionesRecurso.find(opcion => opcion.value === this.recursos.recurso())?.label ?? 'Resources',
@@ -85,6 +92,12 @@ export class AppComponent {
   readonly filasTabla = computed(() => this.recursos.registros().map(prepararFila)
     .filter(fila => !this.eliminados().has(`${fila.tipoRecurso}:${fila.id}`)));
 
+  /** Referencias originales disponibles sin saturar la ficha principal. */
+  readonly personajeDetalle = computed(() => {
+    const registro = this.dialogo()?.row.registro;
+    return registro && 'image' in registro ? registro : null;
+  });
+
   /** Campos originales del registro, con relaciones conservadas como listas. */
   readonly camposDetalle = computed(() => {
     const fila = this.dialogo()?.row;
@@ -100,10 +113,10 @@ export class AppComponent {
         { etiqueta: 'Species', valor: registro.species },
         { etiqueta: 'Type', valor: registro.type || '—' },
         { etiqueta: 'Gender', valor: registro.gender },
-        { etiqueta: 'Origin', valor: `${registro.origin.name} — ${registro.origin.url || 'unknown'}` },
-        { etiqueta: 'Location', valor: `${registro.location.name} — ${registro.location.url || 'unknown'}` },
+        { etiqueta: 'Origin', valor: registro.origin.name },
+        { etiqueta: 'Location', valor: registro.location.name },
         { etiqueta: 'Image', valor: registro.image },
-        { etiqueta: 'Episodes', valor: registro.episode },
+        { etiqueta: 'Episodes', valor: String(registro.episode.length) },
       );
     } else if ('residents' in registro) {
       campos.push(
@@ -149,8 +162,13 @@ export class AppComponent {
 
   /** Solicita una página relativa a la actual. */
   cambiarPagina(desplazamiento: number): void {
+    this.irPagina(this.recursos.pagina() + desplazamiento);
+  }
+
+  /** Navega a una página absoluta; el servicio valida los límites. */
+  irPagina(pagina: number): void {
     const paginaAnterior = this.recursos.pagina();
-    this.recursos.cambiarPagina(paginaAnterior + desplazamiento);
+    this.recursos.cambiarPagina(pagina);
 
     if (this.recursos.pagina() !== paginaAnterior) {
       this.reiniciarVistaTabla();
@@ -161,7 +179,7 @@ export class AppComponent {
 
   /** Repite la consulta conservando el recurso, filtro y página. */
   reintentar(): void {
-    this.recursos.cargarRecursos();
+    this.recursos.cargarRecursos(true);
     this.reiniciarVistaTabla();
   }
 
@@ -175,6 +193,8 @@ export class AppComponent {
   registrarAccion(evento: TableAction<FilaVista>): void {
     this.focoAnterior = this.documento.activeElement as HTMLElement | null;
     this.dialogo.set(evento);
+    this.mostrarEpisodios.set(false);
+    this.recursos.cancelarEpisodios();
     // La plantilla @if se crea en el siguiente ciclo de Angular.
     setTimeout(() => this.panelDialogo()?.nativeElement.focus(), 0);
   }
@@ -182,11 +202,26 @@ export class AppComponent {
   /** Cierra sin cambiar los datos y devuelve el foco al botón que abrió el diálogo. */
   cerrarDialogo(): void {
     this.dialogo.set(null);
+    this.mostrarEpisodios.set(false);
+    this.recursos.cancelarEpisodios();
     const destino = this.focoAnterior;
     setTimeout(() => {
       if (destino?.isConnected) destino.focus();
       else this.contenedorTabla()?.nativeElement.focus();
     }, 0);
+  }
+
+  /** Expande el total de episodios y obtiene sus nombres al solicitarlo. */
+  alternarEpisodios(): void {
+    this.mostrarEpisodios.update(visible => !visible);
+    if (this.mostrarEpisodios()) this.reintentarEpisodios();
+    else this.recursos.cancelarEpisodios();
+  }
+
+  /** Reintenta cargar los nombres del personaje abierto. */
+  reintentarEpisodios(): void {
+    const personaje = this.personajeDetalle();
+    if (personaje) this.recursos.cargarEpisodios(personaje.episode);
   }
 
   /** La API es de solo lectura: la eliminación se limita a esta sesión de la demo. */
@@ -207,7 +242,7 @@ export class AppComponent {
       this.cerrarDialogo();
     }
     if (evento.key !== 'Tab') return;
-    const controles = [...(this.panelDialogo()?.nativeElement.querySelectorAll<HTMLElement>('button, a[href]') ?? [])]
+    const controles = [...(this.panelDialogo()?.nativeElement.querySelectorAll<HTMLElement>('button, a[href], summary, [tabindex="0"]') ?? [])]
       .filter(control => !control.hasAttribute('disabled'));
     if (!controles.length) return;
     const primero = controles[0];
@@ -223,20 +258,41 @@ export class AppComponent {
 
   /** Fallback local para las fotos de personajes que no se pueden cargar. */
   imagenFila(fila: FilaVista): string {
-    return this.imagenesFallidas().has(fila.imagen) ? IMAGEN_PERSONAJE : fila.imagen;
+    const estado = this.imagenesFallidas().get(fila.imagen);
+    if (estado?.fallida) return IMAGEN_PERSONAJE;
+    return estado?.revision ? `${fila.imagen}${fila.imagen.includes('?') ? '&' : '?'}retry=${estado.revision}` : fila.imagen;
   }
 
   /** Recuerda la URL fallida sin modificar el registro original ni tocar el DOM. */
   registrarImagenFallida(fila: FilaVista): void {
-    if (fila.tipoRecurso === 'character' && fila.imagen !== IMAGEN_PERSONAJE &&
-        !this.imagenesFallidas().has(fila.imagen)) {
-      this.imagenesFallidas.update(imagenes => new Set([...imagenes, fila.imagen]));
-    }
+    if (fila.tipoRecurso !== 'character' || fila.imagen === IMAGEN_PERSONAJE) return;
+    const url = fila.imagen;
+    const anterior = this.imagenesFallidas().get(url) ?? { intentos: 0, fallida: false, revision: 0 };
+    if (anterior.fallida) return;
+    this.imagenesFallidas.update(imagenes => new Map(imagenes).set(url, { ...anterior, fallida: true }));
+    if (anterior.intentos >= 2) return;
+    const temporizador = setTimeout(() => {
+      this.reintentosImagen.delete(url);
+      // Solo se recarga la foto fallida, sin consultar otra vez toda la colección.
+      this.imagenesFallidas.update(imagenes => new Map(imagenes).set(url, {
+        intentos: anterior.intentos + 1, fallida: false, revision: Date.now(),
+      }));
+    }, 1500);
+    this.reintentosImagen.set(url, temporizador);
+  }
+
+  private limpiarReintentosImagen(): void {
+    this.reintentosImagen.forEach(temporizador => clearTimeout(temporizador));
+    this.reintentosImagen.clear();
+    this.imagenesFallidas.set(new Map());
   }
 
   private reiniciarVistaTabla(): void {
     this.ultimaAccion.set(null);
     this.dialogo.set(null);
+    this.mostrarEpisodios.set(false);
+    this.recursos.cancelarEpisodios();
+    this.limpiarReintentosImagen();
     // Solo se cambia la posición del scroll del contenedor; Angular renderiza los datos.
     this.contenedorTabla()?.nativeElement.scrollTo({ top: 0, left: 0 });
   }

@@ -123,20 +123,62 @@
   overflow: auto;
 }
 
-/* Paginación y recuperación centradas al final del listado desplazable. */
-#paginacion,
-#accion-error,
+/* Paginación en el encabezado y al final de los registros. */
+.paginacion,
 #accion-vacio {
   flex-shrink: 0;
-  gap: var(--espacio-sm);
-  padding: var(--espacio-sm);
+  gap: var(--espacio-xs);
+  padding: var(--espacio-xs);
 }
 
-#pagina-actual {
+#paginacion-superior .paginacion {
+  padding: 0;
+}
+
+#paginacion-superior:empty {
+  display: none;
+}
+
+.pagina_actual {
   color: var(--color-texto-secundario);
   font-size: 0.8125rem;
+  min-width: 52px;
   text-align: center;
   white-space: nowrap;
+}
+
+.boton_pagina,
+.boton_episodios {
+  background: var(--color-fondo);
+  border: var(--borde-fino) solid var(--color-secundario);
+  border-radius: var(--radio-sm);
+  color: var(--color-texto);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-height: var(--alto-control);
+  min-width: var(--alto-control);
+  padding: 0 var(--espacio-sm);
+}
+
+.boton_pagina:hover:not(:disabled),
+.boton_episodios:hover {
+  background: var(--color-secundario);
+  color: var(--color-fondo);
+}
+
+.boton_pagina:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+#contenedor-tabla.error_contenedor {
+  display: flex;
+  flex-direction: column;
+}
+
+.error_contenedor #tabla-recursos {
+  flex: 1;
 }
 
 #contenedor-tabla:focus-visible {
@@ -255,7 +297,7 @@
 #panel-dialogo ui-card {
   --relleno-tarjeta: var(--espacio-lg);
   --separacion-tarjeta: var(--espacio-md);
-  padding-right: 48px;
+  --envolver-cabecera-tarjeta: nowrap;
 }
 
 #panel-dialogo:has(#titulo-eliminar) {
@@ -274,11 +316,7 @@
   flex-shrink: 0;
   font-size: 1.5rem;
   height: var(--alto-control);
-  position: absolute;
-  right: var(--espacio-sm);
-  top: var(--espacio-sm);
   width: var(--alto-control);
-  z-index: 1;
 }
 
 .contenido_dialogo {
@@ -325,6 +363,43 @@
   list-style: disc;
 }
 
+.total_episodios {
+  gap: var(--espacio-sm);
+}
+
+.detalle_episodios,
+.referencias_api {
+  background: var(--color-fondo);
+  border: var(--borde-fino) solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  margin-top: var(--espacio-sm);
+  padding: var(--espacio-sm);
+}
+
+.detalle_episodios .lista_relaciones {
+  max-height: 200px;
+}
+
+.detalle_episodios li {
+  margin-bottom: var(--espacio-xs);
+}
+
+.codigo_episodio {
+  color: var(--color-hielo);
+  font-weight: 600;
+}
+
+.referencias_api summary {
+  color: var(--color-hielo);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.referencias_api[open] .campos_detalle {
+  margin-top: var(--espacio-sm);
+}
+
 .acciones_dialogo {
   flex-shrink: 0;
   flex-wrap: wrap;
@@ -356,13 +431,25 @@
     --tamano-titulo-tarjeta: 1.125rem;
   }
 
-  #paginacion ui-button {
-    --espacio-md: var(--espacio-xs);
-    --espacio-sm: var(--espacio-xs);
+  .paginacion {
+    gap: var(--espacio-xs);
   }
 
-  #pagina-actual {
+  .pagina_actual {
     font-size: 0.75rem;
+    min-width: 40px;
+  }
+
+  .texto_pagina {
+    display: none;
+  }
+
+  #paginacion-superior {
+    margin-inline: auto;
+  }
+
+  .boton_pagina {
+    padding-inline: var(--espacio-xs);
   }
 }
 
@@ -528,6 +615,16 @@
   }
 }
 
+/* El selector ya identifica el recurso en pantallas especialmente pequeñas.
+   Evitamos duplicar el título cuando el paginador necesita todo el ancho. */
+@media (max-width: 380px) and (max-height: 650px) {
+  #resultados > ui-card:has(#paginacion-superior nav) {
+    --mostrar-titulo-tarjeta: none;
+    --relleno-tarjeta: var(--espacio-xs);
+    --separacion-tarjeta: var(--espacio-xs);
+  }
+}
+
 /* Se conserva la imagen y los controles táctiles en el móvil más compacto. */
 @media (max-width: 359px) and (max-height: 650px) {
   #imagen-titulo {
@@ -619,12 +716,14 @@
   el fondo, título, borde y padding internos pasan a
   ../../../ui-lib/src/lib/card/card.component.css. #contenedor-tabla
   mantiene el scroll del contenido proyectado dentro de ui-card.
-  #paginacion, #pagina-actual, #accion-error y #accion-vacio -> navegación
-  y recuperación al final del contenedor de scroll;
+  #paginacion-superior, .paginacion, .pagina_actual y .boton_pagina ->
+  navegación compartida arriba y al final del contenedor de scroll;
+  .error_contenedor y #accion-vacio -> recuperación en los estados de tabla;
   ui-button recibe su estilo de ../../../ui-lib/src/lib/button/button.component.css.
   #ultima-accion -> confirmación de eliminación local.
   #fondo-dialogo, #panel-dialogo, .contenido_dialogo, .campos_detalle
   y .acciones_dialogo -> ficha View y confirmación Delete de app.component.html.
+  .boton_episodios, .detalle_episodios y .referencias_api -> relaciones desplegables.
   .celda_nombre, .miniatura, .dummy, .detalles_celda, .detalles_episodio
   y .estado_dato ->
   plantillas celdaNombre/celdaDetalles/celdaEstado de app.component.html,

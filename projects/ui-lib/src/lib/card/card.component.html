@@ -13,6 +13,7 @@
         }
       </button>
     </h2>
+    <ng-content select="[card-header-action]"></ng-content>
   </header>
 
   <div class="contenido_tarjeta flex flex-col">
@@ -32,5 +33,6 @@
   ng-content -> recibe el HTML escrito entre <ui-card> y </ui-card> por
   el componente consumidor. En la demo, el contenido y sus eventos siguen
   perteneciendo a ../../../../demo-app/src/app/app.component.html y .ts.
+  card-header-action -> proyección opcional junto al título de cualquier tarjeta.
   No hay IDs fijos porque se pueden renderizar varias tarjetas a la vez.
 -->

@@ -5,6 +5,7 @@ import { Injector, runInInjectionContext } from '@angular/core';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { setTimeout as esperar } from 'node:timers/promises';
 import { Subject } from 'rxjs';
 import ts from 'typescript';
 
@@ -44,7 +45,7 @@ const personaje = {
   id: 1, name: 'Rick Sanchez', status: 'Alive', species: 'Human', type: '',
   gender: 'Male', origin: { name: 'Earth (C-137)', url: 'origin' },
   location: { name: 'Citadel of Ricks', url: 'location' }, image: 'https://rickandmortyapi.com/api/character/avatar/1.jpeg',
-  episode: ['episode/1','episode/2'], url: 'character/1', created: '2017-11-04',
+  episode: ['https://rickandmortyapi.com/api/episode/1','https://rickandmortyapi.com/api/episode/2'], url: 'character/1', created: '2017-11-04',
 };
 const ubicacion = {
   id: 1, name: 'Earth (C-137)', type: 'Planet', dimension: 'Dimension C-137',
@@ -139,7 +140,7 @@ test('distingue el error del resultado vacío, reintenta y restablece filtro', (
   assert.equal(servicio.error(), null);
   vista.restablecerFiltro();
   assert.equal(ultima().peticion.params.has('status'), false);
-  fallar(500, {});
+  fallar(400, {});
   assert.notEqual(servicio.error(), null);
   vista.reintentar();
   assert.equal(servicio.cargando(), true);
@@ -156,7 +157,8 @@ test('View conserva todos los datos y Delete requiere confirmación local', (t) 
   const evento = { action: 'view', row: fila };
   vista.registrarAccion(evento);
   assert.equal(vista.dialogo()?.row.registro, personaje);
-  assert.equal(vista.camposDetalle().find(campo => campo.etiqueta === 'Episodes')?.valor.length, 2);
+  assert.equal(vista.camposDetalle().find(campo => campo.etiqueta === 'Episodes')?.valor, '2');
+  assert.equal(vista.camposDetalle().find(campo => campo.etiqueta === 'Origin')?.valor, personaje.origin.name);
   assert.equal(vista.imagenFila(fila), personaje.image);
   vista.registrarImagenFallida(fila);
   assert.equal(vista.imagenFila(fila), IMAGEN_PERSONAJE);
@@ -173,4 +175,45 @@ test('View conserva todos los datos y Delete requiere confirmación local', (t) 
   assert.equal(vista.filasTabla().length, 0);
   assert.equal(servicio.registros().length, 1);
   assert.equal(vista.ultimaAccion()?.row.nombre, personaje.name);
+});
+
+test('expande episodios con una consulta agrupada, conserva eliminados y navega a los extremos', (t) => {
+  const { vista, servicio, ultima, responder } = prepararPrueba(t);
+  servicio.cargarRecursos();
+  responder([personaje]);
+  vista.registrarAccion({ action: 'view', row: vista.filasTabla()[0] });
+  vista.alternarEpisodios();
+  assert.equal(ultima().peticion.url, 'https://rickandmortyapi.com/api/episode/1,2');
+  ultima().respuesta.next(new HttpResponse({ body: [episodio, { ...episodio, id: 2, name: 'Lawnmower Dog' }] }));
+  ultima().respuesta.complete();
+  assert.deepEqual(servicio.episodiosDetalle().map(dato => dato.name), ['Pilot', 'Lawnmower Dog']);
+  vista.cerrarDialogo();
+  vista.registrarAccion({ action: 'delete', row: vista.filasTabla()[0] });
+  vista.confirmarEliminacion();
+  vista.irPagina(2);
+  assert.equal(servicio.pagina(), 2);
+  responder([personaje]);
+  assert.equal(vista.filasTabla().length, 0);
+  vista.irPagina(1);
+  responder([personaje]);
+  assert.equal(vista.filasTabla().length, 0);
+  vista.irPagina(3);
+  assert.equal(servicio.pagina(), 1);
+});
+
+test('reintenta una imagen fallida sin volver a consultar la colección', async (t) => {
+  const { vista, servicio, ultima, responder } = prepararPrueba(t);
+  servicio.cargarRecursos();
+  responder([personaje]);
+  const fila = vista.filasTabla()[0];
+  const consulta = ultima();
+  vista.registrarImagenFallida(fila);
+  assert.equal(vista.imagenFila(fila), IMAGEN_PERSONAJE);
+  await esperar(1600);
+  assert.ok(vista.imagenFila(fila).startsWith(personaje.image + '?retry='));
+  assert.equal(ultima(), consulta);
+  assert.equal(vista.filasTabla()[0].registro, personaje);
+  vista.cambiarRecurso({ label: 'Locations', value: 'location' });
+  responder([ubicacion]);
+  assert.equal(vista.imagenFila(fila), personaje.image);
 });

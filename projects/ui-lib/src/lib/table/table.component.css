@@ -1,5 +1,6 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   width: 100%;
 }
@@ -125,6 +126,10 @@
 
 .estado_error {
   color: var(--color-peligro, #b91c1c);
+  flex: 1;
+  gap: var(--espacio-sm, 8px);
+  margin: var(--espacio-sm, 8px);
+  padding: var(--espacio-lg, 16px);
 }
 
 .icono_error {

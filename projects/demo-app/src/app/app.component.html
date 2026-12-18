@@ -51,8 +51,13 @@
         [title]="tituloRecurso()"
         elevation="outlined"
       >
+        <div card-header-action id="paginacion-superior">
+          @if (!recursos.error() && !recursos.sinResultados()) {
+            <ng-container [ngTemplateOutlet]="navegacionPaginas" [ngTemplateOutletContext]="{ $implicit: 'top' }"></ng-container>
+          }
+        </div>
         <!-- Solo este contenedor se desplaza; los filtros quedan fuera. -->
-        <div id="contenedor-tabla" #contenedorTabla tabindex="0" aria-label="Scrollable results">
+        <div id="contenedor-tabla" #contenedorTabla tabindex="0" aria-label="Scrollable results" [class.error_contenedor]="recursos.error()">
           <ui-table
             id="tabla-recursos"
             [columns]="columnasTabla()"
@@ -61,7 +66,11 @@
             [errorMessage]="recursos.error()"
             emptyMessage="No results found."
             (actionTriggered)="registrarAccion($event)"
-          ></ui-table>
+          >
+            <div table-error-action class="flex justify-center">
+              <ui-button label="Retry" size="sm" (clicked)="reintentar()"></ui-button>
+            </div>
+          </ui-table>
 
           <p id="ultima-accion" aria-live="polite">
             @if (ultimaAccion(); as evento) {
@@ -69,40 +78,15 @@
             }
           </p>
 
-          <!-- La navegación aparece al final de los registros, dentro del scroll. -->
-          @if (recursos.error()) {
-            <div id="accion-error" class="flex justify-center">
-              <ui-button label="Retry" size="sm" (clicked)="reintentar()"></ui-button>
-            </div>
-          } @else if (recursos.sinResultados()) {
+          <!-- La misma navegación se repite al final de la lista. -->
+          @if (recursos.sinResultados()) {
             @if (recursos.filtroEstado() !== null) {
               <div id="accion-vacio" class="flex justify-center">
                 <ui-button label="Reset filter" size="sm" variant="secondary" (clicked)="restablecerFiltro()"></ui-button>
               </div>
             }
-          } @else {
-            <nav id="paginacion" aria-label="Results pagination" class="flex items-center justify-center">
-              <ui-button
-                label="Prev"
-                variant="secondary"
-                size="sm"
-                [disabled]="recursos.cargando() || !recursos.paginacion()?.prev"
-                (clicked)="cambiarPagina(-1)"
-              ></ui-button>
-              <p id="pagina-actual" aria-live="polite">
-                Page {{ recursos.pagina() }}
-                @if (recursos.paginacion(); as informacion) {
-                  / {{ informacion.pages }}
-                }
-              </p>
-              <ui-button
-                label="Next"
-                variant="secondary"
-                size="sm"
-                [disabled]="recursos.cargando() || !recursos.paginacion()?.next"
-                (clicked)="cambiarPagina(1)"
-              ></ui-button>
-            </nav>
+          } @else if (!recursos.error()) {
+            <ng-container [ngTemplateOutlet]="navegacionPaginas" [ngTemplateOutletContext]="{ $implicit: 'bottom' }"></ng-container>
           }
         </div>
       </ui-card>
@@ -129,8 +113,8 @@
         (keydown)="teclaDialogo($event)"
       >
         @if (evento.action === 'view') {
-          <button type="button" class="cerrar_dialogo" aria-label="Close details" (click)="cerrarDialogo()">×</button>
-          <ui-card [title]="evento.row.nombre" elevation="outlined">
+          <ui-card [title]="evento.row.nombre" elevation="flat">
+            <button card-header-action type="button" class="cerrar_dialogo" aria-label="Close details" (click)="cerrarDialogo()">×</button>
             <div class="contenido_dialogo">
               <img class="imagen_detalle" [src]="imagenFila(evento.row)" (error)="registrarImagenFallida(evento.row)" alt="">
               <dl class="campos_detalle">
@@ -138,7 +122,37 @@
                   <div class="campo_detalle">
                     <dt>{{ campo.etiqueta }}</dt>
                     <dd>
-                      @if (esLista(campo.valor)) {
+                      @if (campo.etiqueta === 'Episodes' && personajeDetalle()) {
+                        <div class="total_episodios flex items-center">
+                          <span>{{ campo.valor }}</span>
+                          <button
+                            type="button"
+                            class="boton_episodios"
+                            [attr.aria-label]="mostrarEpisodios() ? 'Hide episode names' : 'Show episode names'"
+                            [attr.aria-expanded]="mostrarEpisodios()"
+                            [attr.aria-controls]="mostrarEpisodios() ? 'episodios-detalle' : null"
+                            (click)="alternarEpisodios()"
+                          >{{ mostrarEpisodios() ? '−' : '⋯' }}</button>
+                        </div>
+                        @if (mostrarEpisodios()) {
+                          <div id="episodios-detalle" class="detalle_episodios">
+                            @if (recursos.cargandoEpisodios()) {
+                              <p role="status">Loading episodes...</p>
+                            } @else if (recursos.errorEpisodios()) {
+                              <p role="alert">{{ recursos.errorEpisodios() }}</p>
+                              <ui-button label="Retry" size="sm" variant="secondary" (clicked)="reintentarEpisodios()"></ui-button>
+                            } @else if (!recursos.episodiosDetalle().length) {
+                              <p>None</p>
+                            } @else {
+                              <ul class="lista_relaciones" tabindex="0" aria-label="Episode names">
+                                @for (episodio of recursos.episodiosDetalle(); track episodio.id) {
+                                  <li><span class="codigo_episodio">{{ episodio.episode }}</span> {{ episodio.name }}</li>
+                                }
+                              </ul>
+                            }
+                          </div>
+                        }
+                      } @else if (esLista(campo.valor)) {
                         @if (campo.valor.length) {
                           <ul class="lista_relaciones">
                             @for (valor of campo.valor; track $index) {
@@ -155,6 +169,31 @@
                   </div>
                 }
               </dl>
+              @if (personajeDetalle(); as personaje) {
+                <details class="referencias_api">
+                  <summary>API references</summary>
+                  <dl class="campos_detalle">
+                    <div class="campo_detalle">
+                      <dt>Origin URL</dt>
+                      <dd>{{ personaje.origin.url || '—' }}</dd>
+                    </div>
+                    <div class="campo_detalle">
+                      <dt>Location URL</dt>
+                      <dd>{{ personaje.location.url || '—' }}</dd>
+                    </div>
+                    <div class="campo_detalle">
+                      <dt>Episode URLs</dt>
+                      <dd>
+                        <ul class="lista_relaciones">
+                          @for (url of personaje.episode; track $index) {
+                            <li>{{ url }}</li>
+                          }
+                        </ul>
+                      </dd>
+                    </div>
+                  </dl>
+                </details>
+              }
             </div>
             <div class="acciones_dialogo flex justify-center">
               <ui-button label="Close" variant="secondary" (clicked)="cerrarDialogo()"></ui-button>
@@ -172,6 +211,17 @@
     </div>
   }
 </div>
+
+<!-- Controles compartidos arriba y al final para mantener una sola lógica. -->
+<ng-template #navegacionPaginas let-ubicacion>
+  <nav class="paginacion flex items-center justify-center" [attr.aria-label]="'Results pagination ' + ubicacion">
+    <button type="button" class="boton_pagina" aria-label="First page" [disabled]="recursos.cargando() || recursos.pagina() <= 1 || !recursos.paginacion()?.pages" (click)="irPagina(1)">«</button>
+    <button type="button" class="boton_pagina" aria-label="Previous page" [disabled]="recursos.cargando() || recursos.pagina() <= 1 || !recursos.paginacion()?.pages" (click)="cambiarPagina(-1)">‹ <span class="texto_pagina">Prev</span></button>
+    <p class="pagina_actual" aria-live="polite">{{ recursos.pagina() }} / {{ recursos.paginacion()?.pages || '—' }}</p>
+    <button type="button" class="boton_pagina" aria-label="Next page" [disabled]="recursos.cargando() || recursos.pagina() >= (recursos.paginacion()?.pages ?? 0)" (click)="cambiarPagina(1)"><span class="texto_pagina">Next</span> ›</button>
+    <button type="button" class="boton_pagina" aria-label="Last page" [disabled]="recursos.cargando() || recursos.pagina() >= (recursos.paginacion()?.pages ?? 0)" (click)="irPagina(recursos.paginacion()?.pages ?? 0)">»</button>
+  </nav>
+</ng-template>
 
 <!-- Plantillas que la demo proporciona a columnas específicas de la tabla. -->
 <ng-template #celdaNombre let-fila>
@@ -217,8 +267,9 @@
   Archivos de los que recibe estilos:
   app.component.css -> IDs: aplicacion, encabezado, titulo-principal,
   imagen-titulo, subtitulo, contenido, filtros, resultados,
-  contenedor-tabla, motivo-filtro-estado, paginacion, pagina-actual,
-  accion-error, accion-vacio, ultima-accion, pie y enlace-api.
+  contenedor-tabla, motivo-filtro-estado, paginacion-superior,
+  accion-vacio, ultima-accion, pie y enlace-api.
+  app.component.css -> .paginacion, .pagina_actual y .boton_pagina.
   app.component.css -> .filtro, .nota_estado_completa, .nota_estado_corta,
   .celda_nombre, .miniatura, .dummy,
   .detalles_celda, .detalles_episodio y .estado_dato (plantillas de celdas proporcionadas por la demo).
@@ -236,7 +287,8 @@
   Angular sirve esa imagen mediante assets en ../../../../angular.json.
   ../../../ui-lib/src/public-api.ts -> CardComponent -> ui-card.
   card.component.html recibe title, subtitle y elevation como inputs, y
-  ng-content aloja contenedor-tabla, incluidas las acciones de la lista
+  ng-content aloja contenedor-tabla; card-header-action proyecta los controles
+  superiores junto al título, incluidas las acciones de la lista
   proyectadas después de ui-table.
   card.component.css define el aspecto interno de todas las tarjetas.
   ../../../ui-lib/src/public-api.ts -> SelectComponent -> ui-select.
@@ -251,8 +303,10 @@
   -> ultimaAccion(). Las fotos de personajes provienen de la API; los
   dummies locales de ../assets/images son el respaldo y las otras miniaturas.
   RecursosService.cargando()/error()/sinResultados() -> feedback de la tabla.
-  ButtonComponent -> ui-button de Retry, Reset filter, Prev y Next ->
+  ButtonComponent -> ui-button de Retry y Reset filter; los botones de página ->
   métodos de app.component.ts que delegan al servicio.
   #fondo-dialogo, #panel-dialogo y .campos_detalle -> app.component.css.
   dialogo()/camposDetalle() y eventos de cierre/confirmación -> app.component.ts.
+  .total_episodios y .referencias_api -> detalle de relaciones; los nombres se
+  obtienen mediante RecursosService.cargarEpisodios().
 -->

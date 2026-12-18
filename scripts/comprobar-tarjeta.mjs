@@ -35,5 +35,5 @@ test('el encabezado emite headerClicked sin enviar datos', (t) => {
 
 test('el componente compilado admite proyección de contenido sin restricciones', () => {
   const contrato = reflectComponentType(CardComponent);
-  assert.deepEqual(contrato.ngContentSelectors, ['*']);
+  assert.deepEqual(contrato.ngContentSelectors, ['[card-header-action]', '*']);
 });

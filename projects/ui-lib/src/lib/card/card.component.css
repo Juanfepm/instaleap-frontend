@@ -32,11 +32,19 @@
 
 /* Encabezado interactivo */
 .cabecera_tarjeta {
+  align-items: center;
+  display: flex;
   flex-shrink: 0;
+  flex-wrap: var(--envolver-cabecera-tarjeta, wrap);
+  gap: var(--espacio-xs, 4px);
+  justify-content: space-between;
 }
 
 .cabecera_tarjeta h2 {
+  display: var(--mostrar-titulo-tarjeta, block);
+  flex: 1 1 auto;
   margin: 0;
+  min-width: 0;
 }
 
 .encabezado_tarjeta {
@@ -120,7 +128,8 @@
   --color-secundario, --borde-acento, --radio-sm/lg, --alto-control,
   --espacio-xs/md/lg/xl. Ejemplo: --radio-lg -> border-radius de .tarjeta
   -> article de card.component.html. var() contiene valores de respaldo.
-  --relleno-tarjeta, --separacion-tarjeta y --tamano-titulo-tarjeta
+  --relleno-tarjeta, --separacion-tarjeta, --tamano-titulo-tarjeta,
+  --mostrar-titulo-tarjeta y --envolver-cabecera-tarjeta
   son ajustes opcionales que el consumidor puede definir en ui-card.
   La librería no importa estilos ni imágenes de la demo.
 */

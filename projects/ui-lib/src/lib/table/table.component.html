@@ -86,7 +86,9 @@
   @case ('error') {
     <div class="estado_tabla estado_error" role="alert">
       <span class="icono_error" aria-hidden="true">!</span>
+      <strong>Unable to load results</strong>
       <p>{{ errorMessage() || 'Unable to load results.' }}</p>
+      <ng-content select="[table-error-action]"></ng-content>
     </div>
   }
 }
@@ -105,4 +107,5 @@
   justify-center e items-center durante la compilación de la demo.
   ../../public-api.ts -> exporta TableComponent y sus tipos genéricos.
   El consumidor decide columnas, filas y acciones; no hay IDs fijos ni HTTP.
+  table-error-action -> proyección opcional de una acción dentro del aviso de error.
 -->
