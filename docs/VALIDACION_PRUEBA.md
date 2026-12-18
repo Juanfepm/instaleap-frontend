@@ -1,9 +1,9 @@
 # Validación de alcance de la prueba técnica
 
-**Planeación visual, capa de datos y base de la demo — 17 de diciembre de 2026**
+**Estado de la implementación - 18 de diciembre de 2026**
 
-Se compara el workspace y la propuesta con el PDF de Instaleap. No equivale
-a la entrega final ni certifica que funcionen componentes todavía sin código.
+Se compara el workspace implementado con los requisitos de la prueba de
+Instaleap. El video y el envío final requieren la participación del candidato.
 
 - **Verificado:** existe y se comprobó en el workspace.
 - **Planificado:** aparece en el diseño/prototipo o la arquitectura, pero aún no
@@ -15,21 +15,21 @@ a la entrega final ni certifica que funcionen componentes todavía sin código.
 
 | Requisito | Estado | Evidencia / trabajo pendiente |
 | --- | --- | --- |
-| Angular 17 o superior | Verificado | Angular 21.2; ui-lib compila y ngc comprueba demo-app. Build de producción actual de la demo pendiente de validar localmente. |
+| Angular 17 o superior | Verificado | Angular 21.2. Una compilación completa anterior pasó; la última revisión compila ui-lib, pero el build de producción de demo-app requiere confirmación final porque termina sin diagnóstico en este entorno. |
 | TypeScript en modo estricto | Verificado | `tsconfig.json`: strict y strictTemplates habilitados. |
 | Tailwind CSS v3 | Verificado | Dependencia v3; configuración con plantillas de ambos proyectos. |
 | Workspace con una librería y una aplicación demo | Verificado | `projects/ui-lib` y `projects/demo-app`; cada uno tiene configuración de compilación y se incluye en `npm run build`. |
 | Componentes standalone, OnPush, Signal APIs | Verificado en código | AppComponent y los cuatro componentes son standalone/OnPush; utilizan input/output y Select incorpora model(). |
 | Prefijo consistente, exportación pública, uso de la librería como paquete | Verificado en código | Los cuatro componentes y tipos públicos se exportan en `public-api.ts` y se importan desde `ui-lib`, cuyo alias apunta a dist. |
-| Tipado estricto, no any y contratos públicos documentados | Parcial | Modelos de la API y métodos/signals del servicio definidos y documentados; falta completar los contratos de ui-lib. |
+| Tipado estricto, no any y contratos públicos documentados | Verificado en código | Modelos de la API, métodos/signals del servicio y contratos de ui-lib tipados y documentados. |
 
 ## 2. Componentes obligatorios
 
-Los cuatro componentes se diseñarán independientemente de Rick and Morty;
-la demo decidirá qué datos, imágenes y columnas mostrar. Los nombres de los
+Los cuatro componentes se diseñaron independientemente de Rick and Morty;
+la demo decide qué datos, imágenes y columnas mostrar. Los nombres de los
 contratos exigidos conservan el inglés.
 
-| Componente | Contrato por implementar | Estado |
+| Componente | Contrato requerido | Estado |
 | --- | --- | --- |
 | Button | `label: string`, `variant: 'primary' \| 'secondary' \| 'danger'`, `size: 'sm' \| 'md' \| 'lg'`, `disabled`, `loading`; output `clicked: void`, no emitir si está disabled/loading y mostrar spinner inline. | Verificado en compilación, lógica y navegador |
 | Card | `title`, `subtitle: string \| null`, `elevation: 'flat' \| 'raised' \| 'outlined'`; output `headerClicked: void` y proyección mediante ng-content. | Implementado |
@@ -37,8 +37,8 @@ contratos exigidos conservan el inglés.
 | Table | `columns: TableColumn[]` (key/header), `rows: T[]` genéricas, `loading` con skeleton, `emptyMessage`, `errorMessage: string \| null`; output `actionTriggered` con `{ action: 'view' \| 'delete', row: T }`. | Implementado y probado en lógica y navegador con datos reales |
 
 More es solamente la representación móvil de la acción view. La tabla
-emitirá ambos tipos de acción sin aplicar reglas de negocio. El componente
-padre decidirá si abre una ficha o la confirmación. La librería no debe
+emite ambos tipos de acción sin aplicar reglas de negocio. El componente
+padre decide si abre una ficha o la confirmación. La librería no debe
 contener llamadas HTTP ni lógica específica de la serie.
 
 ## 3. Demo e integración de datos
@@ -51,8 +51,8 @@ contener llamadas HTTP ni lógica específica de la serie.
 | Consumir la API pública con peticiones según recurso y filtro | Verificado | HttpClient: se comprobaron los tres endpoints, tres filtros y paginación tanto en el servicio como en la vista Angular. |
 | Estado manejado en un servicio con signals | Verificado | RecursosService gestiona datos, recurso, filtro, carga, error y paginación. La interfaz lee sus signals y delega las acciones sin duplicar estado. |
 | Mostrar los datos en una tabla genérica | Verificado en navegador | ui-table recibe filas derivadas de los registros reales de los tres recursos; conserva el registro JSON original y adapta las columnas. |
-| Paginación de los recursos | Verificado en navegador | Prev y Next se centran al final del listado desplazable, conservan el filtro, consultan otra página y devuelven el scroll al inicio. |
-| Ver un registro usando una Card | Verificado funcionalmente | View abre ui-card dentro del diálogo con todos los campos, incluidas listas, URLs y metadatos. |
+| Paginación de los recursos | Verificado en navegador | Primera, anterior, siguiente y última página, arriba y al final del listado, sincronizadas y deshabilitadas en los límites. Conservan el filtro y reinician el scroll. |
+| Ver un registro usando una Card | Verificado funcionalmente | View abre ui-card dentro de un diálogo con un solo borde; Origin y Location muestran nombres, Episodes muestra el total y permite consultar nombres, y las URLs originales siguen accesibles en API references. |
 | Emitir acción de eliminación con el registro | Verificado funcionalmente | La tabla emite delete con la fila completa; el diálogo permite Cancel o Delete. Al confirmar se retira solo de la lista local. |
 | Feedback de carga, vacío, error y confirmación | Verificado funcionalmente | Carga y error reales; vacío y Reset filter con respuestas controladas; confirmación probada en navegador y en prueba dirigida. |
 
@@ -62,7 +62,7 @@ contener llamadas HTTP ni lógica específica de la serie.
 | --- | --- | --- |
 | Maquetación semántica vacía | Verificado | [maquetacion.html](mockups/maquetacion.html), IDs estructurales y contenedor de registros. |
 | Prototipo interactivo aislado | Verificado | [prototipo-visual.html](mockups/prototipo-visual.html); filtros, detalle, estados y confirmación con datos de muestra. |
-| Diseño Mobile First | Verificado en referencia estática | [Diez vistas móviles](mockups/revision-movil.png) de 390 × 844 px; [diez mockups HD](mockups/hd/) a 1280 × 720 px. La versión integrada se verificó en navegador a las cuatro resoluciones indicadas. |
+| Diseño Mobile First | Verificado en referencia estática | [Once vistas móviles](mockups/revision-movil.png) de 390 × 844 px y [once mockups HD](mockups/hd/) a 1280 × 720 px. La versión integrada se verificó en navegador en ambos formatos. |
 | Más información en móvil | Verificado en referencias | Characters: foto/nombre, Status, Species; Locations: dummy/nombre, Type, Dimension; Episodes: dummy/nombre, Episode, Air date, Characters count. |
 | Indicador de más datos | Verificado en referencias | More con tres puntos en móvil, ojo View en escritorio; pulsar abre detalle. Botones de 44 px. |
 | Filtros y encabezado fijos | Verificado en navegador | Solo el contenedor de tabla presenta scroll de registros; encabezado sticky y filtros fijos comprobados en móvil. Scroll por teclado comprobado; queda probar zoom. |
@@ -71,36 +71,34 @@ contener llamadas HTTP ni lógica específica de la serie.
 
 ### Comprobaciones ejecutadas
 
-- `npm run build`: ui-lib y demo-app compilaron correctamente.
+- Una ejecución anterior de `npm run build` compiló ui-lib y demo-app.
+  En la revisión final, ui-lib compila y las seis pruebas de integración pasan;
+  demo-app termina después de `Building...` sin mensaje diagnóstico en este
+  entorno, por lo que hay que repetir el build completo antes de enviar.
 - `node docs/mockups/comprobar-maqueta.cjs`: después de instalar las
   dependencias, comprueba HTML, IDs, rutas de imágenes y fuentes, CSS,
   breakpoints y lógica de filtros, cambio de recurso, carga, vacío, error,
   detalle y confirmación/eliminación local mediante DOM simulado.
-- Revisión visual de las composiciones móviles y HD; no son capturas de una
-  página Angular. No se logró obtener una captura fiable del prototipo
-  en navegador real desde el entorno de asistencia.
+- Revisión visual de las composiciones móviles y HD; son capturas del
+  prototipo HTML renderizado, no de la aplicación Angular ni de datos en vivo.
 
 ## 5. Documentación y entrega
 
 | Requisito | Estado | Siguiente paso |
 | --- | --- | --- |
-| README con instrucciones de instalación y ejecución | Verificado | Instrucciones básicas y enlaces de planeación; actualizar al finalizar. |
-| README con explicación de arquitectura y uso de componentes | Verificado | README describe arquitectura, contratos de los cuatro componentes y recorrido de datos; actualizar al finalizar los diálogos. |
-| JSDoc de APIs públicas | Pendiente | Parámetros y comportamiento de componentes, tipos y métodos públicos. |
-| Uso de IA y decisiones | Verificado hasta esta fase | `PROMPT_HISTORY.txt` (prompts aprobados 001-012) y `DEVELOPMENT_LOG.md`; seguir registrando únicamente prompts autorizados. |
-| Repositorio remoto con código y entregables | Parcial | Integración y diálogos tienen commits locales separados; el push queda pendiente. |
+| README con instrucciones de instalación y ejecución | Verificado | Incluye `npm install`, compilación de la librería y `npm start`/Angular CLI, además de enlaces a la planeación. |
+| README con explicación de arquitectura y uso de componentes | Verificado | Describe arquitectura, contratos de los cuatro componentes, ejemplos de uso y recorrido de datos. |
+| JSDoc de APIs públicas | Verificado en código | Inputs, outputs, opciones, métodos de componentes y servicio tienen comentarios junto a sus declaraciones. |
+| Uso de IA y decisiones | Verificado hasta esta fase | `PROMPT_HISTORY.txt` (prompts aprobados 001-013) y `DEVELOPMENT_LOG.md`; seguir registrando únicamente prompts autorizados. |
+| Repositorio remoto con código y entregables | Parcial | El primer commit final es b08f6bf y aún no se ha publicado; los archivos de documentación y mockups se reservaron para un segundo commit después del primer push. |
 | Video de explicación/demostración | Pendiente | Grabar solo cuando funcione la demo y el candidato pueda explicar la arquitectura. |
-| Pruebas de la librería y validación de integración | Parcial | Integración real, detalle y confirmación verificados. Pendientes revisión de zoom y compilación final de producción en la terminal local. |
+| Pruebas de la librería y validación de integración | Parcial | Integración, detalle y confirmación verificados; queda confirmar el build final de producción y revisar zoom manualmente. |
 
 ## Conclusión
 
-La propuesta satisface el alcance **visual** solicitado: interfaz de tabla,
-dos selectores, tres recursos, cuatro estados y detalle. No se añade
-un carrusel, reproductor ni pantalla de inicio ajenos a la prueba. La
-arquitectura inicial cumple las versiones y estructura. Lo siguiente
-es desarrollar la librería genérica, exportar sus contratos y conectar
-la demo con el servicio de datos ya implementado; después validar y
-documentar la entrega completa.
+Los cuatro componentes, la consulta de los tres recursos, el filtro, la
+paginación y los diálogos están implementados. La entrega todavía necesita
+el video del candidato, la revisión manual final y el envío solicitado.
 
 
 ## 6. Validación de la capa de datos
@@ -269,12 +267,9 @@ en esta fase. No se han añadido dependencias.
   Los eventos aún no abren un modal ni confirman eliminación; eso se
   completará en la fase siguiente.
 
-- Cierre técnico: 22 pruebas superadas; ngc --noEmit, generación Tailwind,
-  tokens y unicidad de IDs correctos. ui-lib compiló, pero ng build demo-app
-  terminó con código -1073741819 sin diagnóstico Angular en este entorno,
-  incluso limitando workers. Se requiere repetir npm run build desde la
-  terminal local sin ng serve en ejecución. La versión de desarrollo
-  funciona y se verificó tras recargar.
+- En aquella ejecución, `ng build demo-app` terminó con código -1073741819
+  sin diagnóstico Angular. Una ejecución posterior completa del 18/12/2026
+  terminó correctamente; véase la sección 16.
 
 ## 14. Ajuste responsive y paginación al final
 
@@ -298,7 +293,7 @@ en esta fase. No se han añadido dependencias.
 No se observó desborde horizontal de la página. Las filas con contenido
 largo pueden crecer para no recortar información. Pasaron las 22 pruebas
 acumuladas y la comprobación de plantillas con ngc --noEmit. La compilación
-de producción completa sigue pendiente de comprobar en la terminal local.
+de producción completa se verificó posteriormente; véase la sección 16.
 
 ## 15. Ficha y confirmación
 
@@ -311,3 +306,39 @@ de producción completa sigue pendiente de comprobar en la terminal local.
   registro original. Al cerrar vuelve el foco al control anterior o a la lista.
 - Pasaron las cuatro pruebas dirigidas de integración y ngc --noEmit. No se
   reejecutaron todas las pruebas de componentes porque no cambiaron.
+
+## 16. Compilación de producción y entrega
+
+- El 18/12/2026 `npm run build` terminó con código 0. La salida contiene
+  `dist/ui-lib` y `dist/demo-app/browser/index.html`, junto con JS, CSS,
+  fuentes e imágenes de la demo. Esto resuelve el fallo de la ejecución
+  anterior en este entorno.
+- `main` y `origin/main` se comprobaron sincronizados en ebd9a66 antes
+  de actualizar esta documentación. Esta actualización queda local hasta
+  que el candidato dé el visto bueno para un nuevo commit.
+- Pendientes de entrega: grabar el video solicitado, verificar el enlace
+  público del repositorio y enviar todos los entregables según el correo.
+  Guion y lista de comprobación en [GUIA_ENTREGA.md](GUIA_ENTREGA.md).
+
+## 17. Mejoras finales de navegación, ficha y recuperación
+
+- Revisada la prueba técnica original: se exige mostrar todos los campos en
+  la ficha, pero no un formato concreto de las referencias. Los nombres de
+  Origin y Location quedan visibles y sus URLs se conservan desplegables.
+- Se comprobó en navegador el primer y último límite de Characters (1/42 y
+  42/42), la sincronización de ambas navegaciones y los 51 nombres de
+  episodios de Rick Sanchez consultados a la API real.
+- La ficha usa una tarjeta sin borde duplicado. Cerrar permanece dentro de
+  su encabezado; las listas extensas permiten scroll. El error se centra y
+  tiene Retry; se reintentan fallos transitorios hasta dos veces. Las fotos
+  fallidas se reintentan individualmente, no se refresca la colección.
+- Pruebas específicas: cinco comprobaciones de API, componentes Card/Table
+  e integración; las seis pruebas de integración actualizadas pasan,
+  incluida recuperación de imagen sin consulta adicional y borrado local.
+  `npm run build:lib` y `ngc --noEmit` pasaron con los cambios finales.
+- La compilación completa de producción de esta revisión no pudo confirmarse:
+  el proceso de demo-app terminó en este entorno sin diagnóstico. Volver a
+  ejecutar `npm run build` en la terminal local antes de enviar. La instancia
+  de desarrollo permitió comprobar la navegación y la ficha con datos reales.
+- La maqueta, prototipo interactivo y capturas de móvil/HD fueron actualizados
+  al diseño final; las capturas muestran datos ilustrativos del prototipo.

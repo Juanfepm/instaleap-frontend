@@ -26,6 +26,7 @@ La aplicación se abre normalmente en `http://localhost:4200`. Para compilar amb
 - `PROMPT_HISTORY.txt`: prompts aprobados y razones de las decisiones.
 - `DEVELOPMENT_LOG.md`: bitácora de desarrollo y uso de IA.
 - `DESIGN_SYSTEM.md`: paleta, tipografía, medidas, adaptación, mockups de estados y recursos gráficos de la demo.
+- `docs/GUIA_ENTREGA.md`: recorrido sugerido para el video y comprobaciones antes de enviar la prueba.
 
 La capa de datos y los cuatro componentes obligatorios (`ui-button`, `ui-card`, `ui-select` y `ui-table`) están integrados en la demo. Se consultan los tres recursos, se filtran personajes y se recorren las páginas reales. View abre una ficha completa; Delete pide confirmación y retira la fila solo de la lista local.
 
@@ -62,7 +63,7 @@ bundle en las rutas de escaneo (o generar las utilidades equivalentes).
 Los colores y las medidas tienen valores de respaldo en el CSS del botón.
 
 La muestra temporal de variantes, tamaños y estados se retiró al incorporar
-la tabla; `ui-button` se usa en Reset preview y se reutilizará en las acciones reales.
+la tabla; `ui-button` se usa en las acciones de recuperación, cierre y confirmación.
 
 Para comprobar el contrato y la lógica del botón compilado, ejecutar
 `npm run build:lib` seguido de `npm run test:button`. La prueba usa Node
@@ -100,8 +101,9 @@ al componente consumidor; por eso `cerrar()` se define fuera de la librería.
 La tarjeta no conoce los datos ni impone un desplazamiento propio.
 La demo aporta los tokens CSS y decide qué sección puede desplazarse.
 
-La tarjeta outlined es el panel de resultados real. Ahora proyecta la tabla
-y las pruebas de estados; los ejemplos de flat y raised se retiraron tras
+La tarjeta outlined es el panel de resultados real y la tarjeta flat se usa
+dentro del diálogo de detalle. El slot opcional `card-header-action` permite
+proyectar controles junto al título; los ejemplos de raised se retiraron tras
 validar el componente. Ejecutar `npm run build:lib` y
 `npm run test:card` para comprobar el contrato, los valores iniciales,
 el evento y el punto de proyección del componente compilado.
@@ -138,9 +140,9 @@ de selección. `loading` muestra un spinner e impide seleccionar.
 `[(value)]` conecta el model con un signal escribible del componente padre.
 El cambio actualiza ese signal; también se puede cambiar desde el padre.
 `selectionChange` entrega la opción completa para ejecutar otra acción.
-La demo usa las opciones estáticas, cambia el título según el recurso y
-reinicia/deshabilita Status al salir de Characters. No consulta datos al
-cambiar de selección; la integración del servicio será una fase posterior.
+La demo usa opciones fijas para Resource y Status, cambia el título según el
+recurso, reinicia el filtro al cambiar de recurso y delega las peticiones al
+servicio de datos. Status se deshabilita fuera de Characters.
 
 Ejecutar `npm run build:lib` y `npm run test:select` para comprobar contrato,
 model, eventos, bloqueo y cambios en la lista de opciones. Las pruebas usan
@@ -195,15 +197,21 @@ listas de relaciones y metadatos. Delete abre una confirmación; Cancel y
 Escape conservan el registro. La eliminación confirmada afecta únicamente
 la lista local de esta sesión: la API pública no admite borrar registros.
 
+En personajes se muestran los nombres de Origin y Location y el total de
+episodios. Al expandir el total se consultan sus nombres en una solicitud
+agrupada. Los enlaces originales pueden verse en API references para conservar
+todos los campos exigidos por el PDF. La tabla admite un slot opcional
+`table-error-action` para proyectar la acción de recuperación junto al error.
+
 Ejecutar `npm run build:lib` y `npm run test:table` para comprobar el contrato,
 lectura de celdas, precedencia de estados y eventos sin mutación de filas.
 
 ## Planeación visual
 
 - [Sistema de diseño](DESIGN_SYSTEM.md): referencia de colores, medidas, tipografía y responsive.
-- [Maquetación estructural](docs/mockups/maquetacion.html): abrir en el navegador para ver las cajas semánticas e IDs sin datos.
+- [Maquetación estructural](docs/mockups/maquetacion.html): abrir en el navegador para ver las cajas semánticas e IDs sin datos; añadir `#fondo-dialogo` a la URL para ver el esquema de la ficha.
 - [Prototipo visual](docs/mockups/prototipo-visual.html): abrir en el navegador para probar las vistas y estados con datos de muestra, sin iniciar Angular.
-- [Mockups móviles](docs/mockups/revision-movil.png) y [resumen HD](docs/mockups/resumen-hd.png): diez vistas de referencia por formato; [mockups HD individuales](docs/mockups/hd/).
+- [Mockups móviles](docs/mockups/revision-movil.png) y [resumen HD](docs/mockups/resumen-hd.png): once vistas actualizadas por formato; [móvil individual](docs/mockups/movil/) y [HD individual](docs/mockups/hd/).
 - [Wireframe móvil y HD](docs/mockups/wireframe-movil-hd.png).
 - [Fuentes locales y licencias](projects/demo-app/src/assets/fonts/README.md).
 - [Validación de alcance de la prueba](docs/VALIDACION_PRUEBA.md): requisitos verificados, planificados y pendientes.
@@ -235,10 +243,12 @@ No hace falta instalar una base de datos ni crear un backend PHP, Python o Node.
 La API entrega hasta 20 registros por página, además de total, número de
 páginas y enlaces siguiente/anterior. El servicio conserva esa información,
 incluidos todos los campos de cada registro para la ficha de detalle.
-No descarga todos los recursos a la vez. Prev y Next se sitúan centrados
-después del último registro, dentro del scroll de la tabla. Al cambiar de
-página, el listado vuelve al inicio y conserva el filtro. Retry permite
-repetir una consulta.
+No descarga todos los recursos a la vez. Los controles de primera, anterior,
+siguiente y última página aparecen arriba y después del último registro,
+dentro del scroll. Al cambiar de página, el listado vuelve al inicio y
+conserva el filtro. Los límites y la carga deshabilitan los controles.
+Ante fallos transitorios se realizan hasta dos reintentos automáticos y
+Retry permite repetir manualmente la consulta.
 
 ### API del servicio
 
@@ -248,7 +258,7 @@ repetir una consulta.
 | `filtroEstado()` | alive, dead, unknown o null (todos) |
 | `pagina()` | Página activa |
 | `registros()` | Registros completos de la consulta |
-| `paginacion()` | count, pages, next, prev; null mientras se consulta |
+| `paginacion()` | count, pages, next, prev; se conserva al navegar en la misma colección |
 | `cargando()` | Petición en curso |
 | `error()` | Mensaje de error o null |
 | `permiteFiltroEstado()` | Solo true para personajes |
@@ -314,16 +324,21 @@ servicio sin hacer peticiones HTTP desde los componentes.
    y error se vinculan directamente a los signals del servicio.
 5. Al cambiar Resource/Status, ui-select emite selectionChange y la demo
    llama al servicio, que reinicia la página y consulta los nuevos datos.
-6. Prev/Next, Retry y Reset filter utilizan ui-button y llaman al servicio
-   sin duplicar estado ni modificar los registros.
+6. Primera/Anterior/Siguiente/Última página aparecen arriba y al final.
+   Retry y Reset filter reutilizan ui-button; todas estas acciones delegan al
+   servicio sin duplicar estado ni modificar los registros de la API.
 
 Las imágenes de personajes proceden de la API, con dummy local de respaldo
-ante un fallo. Locations y Episodes utilizan sus dummies grises como se
+ante un fallo. Las fotos fallidas se reintentan individualmente hasta dos veces
+con 1,5 segundos de separación; al navegar se permite intentarlas de nuevo.
+Las consultas transitorias se reintentan hasta dos veces (1,5 y 3 segundos);
+si fallan, aparece el error con Retry. Las eliminaciones locales permanecen.
+Locations y Episodes utilizan sus dummies grises como se
 acordó. Los diálogos se cierran con Escape, botón o fondo; conservan el foco
 durante su uso y lo devuelven al botón de origen o al listado.
 
 Abrir `http://localhost:4200` después de ejecutar `npm start`.
-Con el paquete compilado, `npm run test:integration` ejecuta cuatro pruebas
+Con el paquete compilado, `npm run test:integration` ejecuta seis pruebas
 de las clases reales de la demo y el servicio con respuestas controladas.
 No sustituye probar las pantallas en el navegador con acceso a Internet.
 

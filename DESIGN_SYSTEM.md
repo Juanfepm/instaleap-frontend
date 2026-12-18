@@ -188,7 +188,7 @@ Medidas visuales sugeridas para botón: sm padding 8/12 px, md 12/16 px, lg 12/2
 
 ### Modal de detalle
 
-Al seleccionar More (móvil) o View (escritorio), esta ventana usa una `ui-card` para mostrar todos los campos. Fondo oscuro, borde verde, título, botón X y botón Close. Información en etiquetas y valores; en móvil una columna, en escritorio cuadrícula de dos cuando sea apropiado. El listado de relaciones permanece dentro de la tarjeta con scroll. Ancho máximo de 640 px, altura máxima aproximada de 85dvh, con desplazamiento interior. El foco regresa a la acción que abrió el diálogo.
+Al seleccionar More (móvil) o View (escritorio), esta ventana usa una `ui-card` para mostrar todos los campos. Fondo oscuro, un único borde verde, título y botón X dentro del encabezado; botón Close al pie. Información en etiquetas y valores; en móvil una columna, en escritorio cuadrícula de dos cuando sea apropiado. Origin y Location muestran sus nombres; Episodes muestra el total y un botón de tres puntos para desplegar los nombres y códigos de los episodios con scroll propio. Las URLs originales permanecen disponibles en API references, cerrado inicialmente, para cumplir la ficha completa del PDF. Ancho máximo de 640 px, altura máxima aproximada de 85dvh, con desplazamiento interior. El foco regresa a la acción que abrió el diálogo.
 
 ## 7. Estados de la interfaz
 
@@ -203,14 +203,15 @@ Al seleccionar More (móvil) o View (escritorio), esta ventana usa una `ui-card`
 
 Loading, empty y error son estados obligatorios de la tabla. La confirmación de eliminación también es obligatoria según la sección 4 del PDF (Feedback al usuario). Retry y Reset filter son mejoras de experiencia propuestas y se implementarán manteniendo los contratos del PDF. La API pública es de lectura: la acción Delete debe emitir `actionTriggered` con `{action:'delete', row}`; retirar el registro de la lista local tras confirmación es opcional. No se simulará un borrado en el servidor ni se prometerá persistencia. El mockup no determina por sí solo la semántica de los datos.
 
-**Navegación de resultados:** Prev y Next reutilizan ui-button (variante
-secondary, tamaño sm); el indicador de página queda entre ellos. Los
-controles se centran después del último registro, dentro de `#contenedor-tabla`;
-durante carga o en los límites de la colección se deshabilitan. Retry y
-Reset filter aparecen en su lugar cuando corresponde. Al cambiar de página,
-el listado vuelve al inicio y recibe el foco. En móviles de poca
-altura se compacta el encabezado y el espaciado de la tarjeta sin reducir
-los 44 px de las acciones.
+**Navegación de resultados:** primera, anterior, indicador, siguiente y
+última página comparten la misma plantilla en el encabezado de la tarjeta
+y centrada después del último registro, dentro de `#contenedor-tabla`.
+Durante carga o en los límites de la colección se deshabilitan. Retry se
+proyecta en el aviso de error centrado; Reset filter aparece en vacío cuando
+corresponde. Al cambiar de página, el listado vuelve al inicio y recibe el
+foco. En móvil se conservan los iconos y sus nombres accesibles; en pantallas
+de hasta 380 × 650 px se omite el título redundante (el selector ya indica
+el recurso) para recuperar espacio, sin reducir los 44 px de las acciones.
 
 La prioridad visual del estado es carga → error → vacío → datos, sin mostrar dos resultados contradictorios. Las imágenes son referencias, no código; tamaños de controles, texto y bordes se ajustarán a los tokens.
 
@@ -270,25 +271,25 @@ La maqueta estructural [maquetacion.html](docs/mockups/maquetacion.html) contien
 
 La adaptación parte de 390 px y se amplía a HD (1280 × 720 px). En Full HD (1920 × 1080 px) se conserva el contenedor máximo, la jerarquía y el número de columnas; no se crea otra variante gráfica. La maqueta no modifica los estilos ni variables globales de Angular.
 
-Los mockups de planeación conservan las medidas originales (320/400 px de título y 88/96 px de foto en HD/Full HD). La demo implementada usa las medidas compactas de las secciones 3–5 para mostrar más registros completos. Las fichas de detalle desplazan su contenido por dentro y mantienen las acciones de cierre accesibles.
+Los mockups actualizados reflejan las medidas compactas de la demo implementada para mostrar más registros completos. Las fichas de detalle desplazan su contenido por dentro y mantienen las acciones de cierre accesibles. La maquetación conserva el esquema sin datos y permite abrir la estructura de la ficha con `maquetacion.html#fondo-dialogo`.
 
 Las etiquetas y la atribución pueden llevar una pequeña superficie azul noche de respaldo para conservar contraste cuando coincidan con la decoración verde del fondo.
 
 ### Mockups maquetados
 
 - [Wireframe móvil y HD](docs/mockups/wireframe-movil-hd.png): esquema de las cajas semánticas, IDs y único contenedor de desplazamiento.
-- [Revisión móvil de diez vistas](docs/mockups/revision-movil.png), composición gráfica de referencia a 390 × 844 px por pantalla.
-- [Resumen HD](docs/mockups/resumen-hd.png): montaje general de las diez vistas. Los PNG completos de 1280 × 720 px están en `docs/mockups/hd/`.
+- [Revisión móvil de once vistas](docs/mockups/revision-movil.png), composición de capturas del prototipo a 390 × 844 px por pantalla (individuales en `docs/mockups/movil/`). Incluye estados y episodios desplegados.
+- [Resumen HD](docs/mockups/resumen-hd.png): montaje general de las once vistas. Los PNG completos de 1280 × 720 px están en `docs/mockups/hd/`. Son datos de muestra, no una segunda fuente de datos de la app.
 - Los montajes gráficos de cierre incluyen avatares de muestra de la [API pública](https://rickandmortyapi.com/api/character) y los dummies grises correspondientes. El prototipo visual vincula las fotos de la API y usa un respaldo si fallan. La aplicación final solicitará las imágenes a partir de las URLs de la respuesta. Inter se usa tanto en el prototipo como en los montajes; los datos están abreviados para la maqueta, no para la aplicación final.
 
-**Comprobación:** se analizó la estructura del HTML y CSS, los recursos, IDs, labels y breakpoints; se ejecutó la lógica de JavaScript en un DOM simulado para comprobar los filtros, el cambio de recurso, las fichas, la confirmación, la eliminación local, la restauración y los estados. Se revisaron los montajes visuales y se ajustó la posición del fondo y el contraste de etiquetas. La apertura del archivo local en Opera se constató por el título de la ventana, pero el entorno no permitió inspeccionar o capturar la página en un navegador. Por ello los PNG son mockups gráficos independientes, no capturas del HTML renderizado; la comprobación responsive real permanece pendiente.
+**Comprobación:** se analizó la estructura del HTML y CSS, los recursos, IDs, labels y breakpoints; se ejecutó la lógica de JavaScript en un DOM simulado para comprobar filtros, cambio de recurso, fichas, confirmación, eliminación local, restauración, navegación doble y estados. Los PNG actualizados son capturas del prototipo HTML renderizado a 390 × 844 y 1280 × 720 px en el navegador, con datos de muestra; no corresponden a capturas de la API en vivo. Se corrigieron las capturas en las que la miniatura todavía no había terminado de cargar.
 
 Se acordó escribir en español los identificadores propios del proyecto, funciones y comentarios, y las descripciones de commits. Los nombres requeridos por el PDF, las propiedades de la API y las APIs nativas de las librerías mantienen sus nombres originales. Los textos de interfaz permanecen en inglés, según el diseño.
 
 La revisión de alcance contra el PDF se encuentra en [docs/VALIDACION_PRUEBA.md](docs/VALIDACION_PRUEBA.md).
 
 
-## 12. Traslado a Angular: base visual
+## 12. Traslado a Angular: base visual (historial de implementación)
 
 - `projects/demo-app/src/styles.css` declara las cinco fuentes locales,
   la paleta, sus alias semánticos, medidas, radios y foco visible.
@@ -325,8 +326,10 @@ implementa la cabecera sticky, columnas agrupadas por debajo de 768 px,
 acciones de 44 px con More/View y Delete, skeleton, vacío y error. Los
 dummies locales y las etiquetas de estado se renderizan en las plantillas
 de la demo; las dimensiones de miniaturas siguen la tabla de medidas.
-La integración de datos, los modales y las acciones definitivas aún están
-pendientes.
+En esta fase temprana estaban pendientes la integración de datos, los
+modales y las acciones definitivas. Las fases posteriores están recogidas
+en el estado de validación del proyecto y en las secciones anteriores de
+este documento.
 
 
 ### Convención de código HTML/CSS aprobada

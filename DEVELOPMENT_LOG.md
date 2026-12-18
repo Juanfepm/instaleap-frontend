@@ -283,3 +283,30 @@ Los prompts iniciales autorizados y el resumen de las decisiones se encuentran e
   integración y la compilación de plantillas con ngc --noEmit.
 - La ficha utiliza ui-card proyectada dentro de un diálogo semántico. Se
   agrupa en un commit separado para retomar el trabajo al día siguiente.
+
+## 18 de diciembre de 2026 - Comprobación de cierre
+
+- Se comprobó que `main` y `origin/main` están sincronizados en ebd9a66.
+- `npm run build` finalizó con código 0: ui-lib y demo-app de producción.
+  La salida web está en `dist/demo-app/browser/`.
+- Se actualizó la validación y se preparó una guía de video y entrega.
+  El video y el envío corresponden al candidato; esta documentación queda
+  local para revisión antes de un nuevo commit.
+
+## 18 de diciembre de 2026 - Mejoras finales (PROMPT 013)
+
+- Se unificó el borde de View, se trasladó la X al encabezado y se dejó
+  Origin/Location como nombres; referencias completas disponibles al desplegar.
+- Se añadieron primera/última página y controles sincronizados en la parte
+  superior y al final. Episodes muestra la cantidad y solicita los nombres
+  al desplegar, en una consulta agrupada con caché.
+- Se mejoró el estado de error y se implementaron reintentos limitados para
+  la API y las imágenes fallidas, preservando la eliminación local.
+- Se validó la ficha, la navegación a los extremos y episodios reales en
+  navegador. Las pruebas dirigidas de API, Card/Table e integración, la
+  compilación de librería y ngc --noEmit pasaron. Pendiente confirmar build
+  completo de producción de esta revisión; no se ejecutaron pruebas ajenas.
+- Se actualizaron la maquetación, el prototipo y los mockups móviles/HD,
+  incluidos estados de carga/error y episodios desplegados. El usuario pidió
+  no registrar un nuevo prompt para esta actualización documental.
+- Todo queda local, sujeto a revisión y aprobación del candidato.

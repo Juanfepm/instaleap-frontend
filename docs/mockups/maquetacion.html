@@ -95,6 +95,51 @@
       flex-shrink: 0;
       padding: 6px;
     }
+    #cabecera-resultados {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: space-between;
+    }
+    .navegacion_paginas {
+      align-items: center;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 4px;
+      justify-content: center;
+      padding: 4px;
+    }
+    .navegacion_paginas .caja_boton { font-size: 14px; }
+    .indicador_pagina { border: 1px dashed #65768b; padding: 6px 4px; }
+    #fondo-dialogo {
+      align-items: center;
+      background: #233040b8;
+      display: none;
+      inset: 0;
+      justify-content: center;
+      padding: 16px;
+      position: fixed;
+      z-index: 5;
+    }
+    #fondo-dialogo:target { display: flex; }
+    #panel-dialogo {
+      background: #d3d9e2;
+      border: 2px solid #65768b;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 85dvh;
+      max-width: 640px;
+      padding: 16px;
+      width: 100%;
+    }
+    #cabecera-dialogo { align-items: center; display: flex; justify-content: space-between; }
+    #contenido-dialogo { display: grid; gap: 8px; min-height: 0; overflow: auto; }
+    #campos-detalle { display: grid; gap: 8px; }
+    #campos-detalle > div, #episodios-detalle, #referencias-api { background: #eef1f6; border: 1px dashed #65768b; padding: 8px; }
+    #episodios-detalle { max-height: 100px; overflow: auto; }
+    #acciones-dialogo { display: flex; justify-content: center; }
     #contenedor-tabla {
       background: #fff;
       border: 1px dashed #60748c;
@@ -184,6 +229,7 @@
       #aplicacion { padding: 12px 24px 16px; }
       #filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .caja_nombre { flex-direction: row; text-align: left; }
+      #campos-detalle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (min-width: 1024px) {
       #aplicacion { padding: 8px 32px 16px; }
@@ -198,7 +244,14 @@
       .caja_imagen { height: 96px; width: 96px; }
       td { height: 112px; }
     }
-    @media (max-height: 600px) {
+    @media (max-width: 639px) and (max-height: 780px) {
+      #filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 380px) and (max-height: 650px) {
+      #titulo-recurso { display: none; }
+      #cabecera-resultados { justify-content: center; }
+    }
+    @media (max-height: 650px) {
       #encabezado { min-height: 64px; }
       #titulo-principal { min-height: 26px; }
       #aplicacion, #contenido { gap: 6px; }
@@ -231,7 +284,14 @@
 
       <section id="resultados" aria-label="Tarjeta de resultados">
         <span class="etiqueta">&lt;section id="resultados"&gt; · &lt;ui-card&gt;</span>
-        <div id="titulo-recurso">&lt;h2 id="titulo-recurso"&gt;</div>
+        <header id="cabecera-resultados">
+          <div id="titulo-recurso">&lt;h2 id="titulo-recurso"&gt;</div>
+          <nav id="paginacion-superior" class="navegacion_paginas" aria-label="Paginación superior">
+            <span class="caja_boton">«</span><span class="caja_boton">‹</span>
+            <span class="indicador_pagina">&lt;p&gt;</span>
+            <span class="caja_boton">›</span><span class="caja_boton">»</span>
+          </nav>
+        </header>
         <div id="contenedor-tabla" tabindex="0" aria-label="Único contenedor con desplazamiento">
           <table id="tabla-registros" aria-label="Estructura de ui-table">
             <thead id="cabecera-tabla">
@@ -281,11 +341,37 @@
               </tr>
             </tbody>
           </table>
+          <nav id="paginacion-inferior" class="navegacion_paginas" aria-label="Paginación inferior">
+            <span class="caja_boton">«</span><span class="caja_boton">‹</span>
+            <span class="indicador_pagina">&lt;p&gt;</span>
+            <span class="caja_boton">›</span><span class="caja_boton">»</span>
+          </nav>
         </div>
       </section>
     </main>
 
     <footer id="pie" class="etiqueta">&lt;footer id="pie"&gt;</footer>
+  </div>
+  <!-- Ver la estructura de la ficha añadiendo #fondo-dialogo a la URL. -->
+  <div id="fondo-dialogo">
+    <section id="panel-dialogo" aria-label="Estructura del modal">
+      <header id="cabecera-dialogo">
+        <span>&lt;h2&gt; Título de la tarjeta</span>
+        <a class="caja_boton" href="#aplicacion" aria-label="Cerrar esquema">×</a>
+      </header>
+      <div id="contenido-dialogo">
+        <span class="caja_imagen">&lt;img&gt;</span>
+        <div id="campos-detalle">
+          <div>&lt;dl&gt; Campos</div>
+          <div>&lt;dt&gt; Origin / &lt;dd&gt; Nombre</div>
+          <div>&lt;dt&gt; Location / &lt;dd&gt; Nombre</div>
+          <div>&lt;dt&gt; Episodes / &lt;dd&gt; Total + &lt;button&gt; ⋯</div>
+        </div>
+        <div id="episodios-detalle">&lt;ul&gt; Lista desplegable con scroll</div>
+        <div id="referencias-api">&lt;details&gt; Referencias originales</div>
+      </div>
+      <div id="acciones-dialogo"><span class="caja_boton">Close</span></div>
+    </section>
   </div>
 </body>
 </html>

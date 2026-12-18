@@ -386,3 +386,37 @@ DECISIONES
 - Ajustar las miniaturas y los filtros según la altura disponible.
 
 ========================================================================
+
+========================================================================
+PROMPT 013
+Fecha: 18/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+Bueno, revisando bien el aplicativo con las cosas ya terminadas hay varios puntos a corregir y mejorar
+
+1. El modal de información tiene un borde verde extra que no debería ir ahí, puedes quitar ese borde derecho o mover el botón de salir dentro de la caja de la información y quitar el exceso del modal de la derecha
+2. En el modal reduce la información de origen, solo deja que se vea el nombre, no el url de la api (a menos que lo pida el pdf, si no es así, quitalo)
+3. En location dentro del modal, tambien deja unicamente el nombre, quita el link
+4. En el modal, los episodios que aparezca la cantidad de episodios que el personaje ha aparecido, algo como episodes: 56 y con algún icono de más info que cuando se le clickee se abra como se está ahorita pero con el nombre de todos los capitulos, que se permita el scroll dentro así como está
+5. En los botones de next y prev siento que falta añadir funciones y volverlos a ubicar, el botón aparecerá tanto arriba y al final de la lista
+6. Bajo la imagen anexada usala como ejemplo, mi idea es que el botón haya algo como (<< prev page 1/42 next >>) siendo el >> un indicador que va a llevar a la ultima pagina y << a la pagina 1, obvio con validación de ubicación de la pagina
+7. Corregir ese borde verde derecho en todos los modales, manten la estetica y hazlo con estetica agradable
+8. Noto que cuando se viaja entre pestañas a veces una imagen que cargó, ya no carga cuando se vuelve a esa pagina, intenta hacer un refresh que trae los datos cada 1-2 segundos de la pagina actual para que así no queden con un dummy apesar de que haya una imagen, eso si, tener en consideración los registros eliminados para que no vuelvan a aparecer en ese refresh
+9. Cuando se viaja entre paginas muy rapido aparece una alerta de "Check your connection and try again." primero ajustala en su posición, centrala y con alerta y botón, mejora su estetica, posición y margenes, segundo, evita ese error o al menos que en caso tal de error, se haga un retry a los pocos segundos
+10. Siempre prioriza que se cumpla con lo que piden en el pdf, en caso tal de que se especifique que es una funcion que puede entorpecer la prueba, evita cualquier punto que haga discordia con lo dictado en el pdf
+
+PROPÓSITO
+
+Mejorar la ficha y navegar más cómodo; recuperar imágenes y consultas fallidas.
+
+DECISIONES
+
+- Un único borde y botón de cerrar dentro de la tarjeta. Origin y Location muestran nombres; los enlaces originales quedan desplegables para cumplir el PDF.
+- Mostrar cantidad de episodios y solicitar sus nombres solo al expandirlos.
+- Compartir los controles de primera, anterior, siguiente y última página arriba y al final.
+- Reintentar solo imágenes fallidas y consultas transitorias, con límite. Se descartó refrescar todo cada 1–2 segundos para no saturar la API ni perder la lista local.
+
+========================================================================

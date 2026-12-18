@@ -48,7 +48,7 @@ const erroresWireframe=[];
 parse5.parse(wireframe,{onParseError:error=>erroresWireframe.push(error)});
 assert.deepEqual(erroresWireframe,[]);
 assert(!wireframe.includes('<script>'),'Wireframe sin scripts');
-for (const id of ['aplicacion','encabezado','contenido','filtros','resultados','contenedor-tabla','tabla-registros','pie']) {
+for (const id of ['aplicacion','encabezado','contenido','filtros','resultados','contenedor-tabla','tabla-registros','pie','paginacion-superior','paginacion-inferior','panel-dialogo','episodios-detalle']) {
   assert.equal((wireframe.match(new RegExp('id="'+id+'"','g'))||[]).length>=1,true);
 }
 const codigo=html.match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -77,6 +77,11 @@ const contexto = vm.createContext({document:documento, location:{search:''}, URL
 vm.runInContext(codigo,contexto);
 const ejecutar=x=>vm.runInContext(x,contexto);
 assert.equal(ejecutar('registrosVisibles().length'),4);
+assert(elemento('#paginacion-superior').innerHTML.includes('1 / 42'));
+assert.equal(elemento('#paginacion-superior').innerHTML,elemento('#paginacion-inferior').innerHTML);
+ejecutar('paginaActual = totalPaginas(); renderizar()');
+assert(elemento('#paginacion-superior').innerHTML.includes('42 / 42'));
+ejecutar('paginaActual = 1; renderizar()');
 ejecutar("selectorEstado.value = 'Dead'; cambiarVista('datos')");
 assert.equal(ejecutar('registrosVisibles().length'),1);
 assert(elemento('#cuerpo-tabla').innerHTML.includes('Adjudicator Rick'));
@@ -88,6 +93,8 @@ assert(elemento('#cabecera-tabla').innerHTML.includes('Details'));
 ejecutar("cambiarVista('detalle')");
 assert(elemento('#dialogo-detalle').open);
 assert(elemento('#ficha-detalle').innerHTML.includes('Episodes'));
+assert(elemento('#ficha-detalle').innerHTML.includes('Show episode names'));
+assert(elemento('#ficha-detalle').innerHTML.includes('API references'));
 elemento('#dialogo-detalle').close();
 ejecutar("cambiarVista('confirmacion')");
 assert(elemento('#dialogo-confirmacion').open);

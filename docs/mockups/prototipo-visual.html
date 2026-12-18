@@ -786,6 +786,83 @@
       .titulo_seccion { font-size: 20px; margin-bottom: 8px; }
       .tarjeta { padding: 8px; }
     }
+
+    /* Ajustes finales de la demo: encabezado compacto, navegación doble y ficha. */
+    #aplicacion { gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+    #contenido { gap: 8px; }
+    #encabezado h1 { width: 224px; }
+    .subtitulo { font-size: 12px; letter-spacing: normal; text-transform: none; }
+    .campo label { margin-bottom: 4px; }
+    .icono_selector { display: none; }
+    select { min-height: 44px; padding-left: 12px; }
+    .tarjeta { box-shadow: none; gap: 4px; padding: 8px; }
+    .cabecera_resultados { align-items: center; display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; }
+    .titulo_seccion { font-size: 22px; margin: 0; }
+    .paginacion { align-items: center; display: flex; gap: 4px; justify-content: center; padding: 4px; }
+    .paginacion[hidden] { display: none; }
+    .boton_pagina, .boton_episodios { background: #15192D; border: 1px solid #10ABC1; border-radius: 8px; color: #F7F9F0; font-size: 14px; font-weight: 600; min-height: 44px; min-width: 44px; padding: 0 8px; }
+    .pagina_actual { color: #B6C2D2; font-size: 13px; min-width: 40px; text-align: center; }
+    #contenedor-tabla { border: 1px solid #50617A; border-radius: 8px; }
+    th { background: #15192D; border-bottom: 2px solid #A6D54A; padding: 4px 6px; }
+    td { height: 100px; padding: 4px 6px; }
+    #contenedor-tabla:has([role='alert']) { display: flex; flex-direction: column; }
+    #mensaje-estado[role='alert'] { display: grid; flex: 1; place-items: center; }
+    .mensaje_estado { gap: 8px; min-height: 0; padding: 16px; }
+    .mensaje_estado[hidden] { display: none; }
+    .mensaje_estado h3 { font-size: 16px; }
+    .mensaje_estado .advertencia { border: 2px solid #E88B7B; border-radius: 50%; color: #E88B7B; display: grid; font-size: 20px; font-weight: 700; height: 36px; place-items: center; width: 36px; }
+    .mensaje_estado .boton { margin: 0; min-width: 0; }
+    .dialogo_encabezado { align-items: center; margin-bottom: 12px; }
+    .cerrar { border: 1px solid #10ABC1; }
+    .ficha .miniatura { margin: 0; }
+    .dato { background: transparent; border: 0; padding: 0; }
+    .dato details, .referencias_api { background: #15192D; border: 1px solid #50617A; border-radius: 8px; padding: 8px; }
+    .referencias_api ul, .dato details ul { max-height: 200px; overflow: auto; }
+    .referencias_api { overflow-wrap: anywhere; }
+    .total_episodios { align-items: center; display: flex; gap: 8px; }
+    #episodios-detalle { background: #15192D; border: 1px solid #50617A; border-radius: 8px; margin-top: 8px; padding: 8px; }
+    #episodios-detalle ul { max-height: 200px; overflow: auto; padding-left: 16px; }
+    .texto_accion { font-size: 10px; font-weight: 600; line-height: 1; }
+    .boton_icono { align-content: center; gap: 1px; }
+    .texto_ver { display: none; }
+    #dialogo-detalle .acciones_dialogo { justify-content: center; }
+    #dialogo-confirmacion { text-align: left; }
+    @media (min-width: 768px) {
+      #encabezado h1 { width: 216px; }
+      .tarjeta { padding: 12px; }
+      .titulo_seccion { font-size: 24px; }
+      td { height: 88px; }
+      .miniatura[data-recurso='personajes'] { height: 76px; width: 76px; }
+      .texto_ver { display: block; }
+      .contenido_mas { display: none; }
+      .solo_escritorio { display: inline-block; }
+      .solo_movil, .resumen_movil { display: none; }
+      .columna_extra { display: table-cell; }
+    }
+    @media (max-width: 639px) {
+      .texto_pagina { display: none; }
+      #paginacion-superior { margin-inline: auto; }
+    }
+    @media (max-width: 639px) and (max-height: 780px) {
+      #encabezado h1 { width: 180px; }
+      #filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      select { font-size: 14px; padding-left: 8px; }
+      .miniatura[data-recurso='personajes'] { height: 64px; width: 64px; }
+    }
+    @media (max-width: 639px) and (max-height: 650px) {
+      #encabezado h1 { width: 136px; }
+      #aplicacion, #contenido { gap: 4px; }
+      #filtros { gap: 4px; }
+    }
+    @media (max-width: 380px) and (max-height: 650px) {
+      .cabecera_resultados:has(.paginacion:not([hidden])) h2 { display: none; }
+      .tarjeta { padding: 4px; }
+    }
+    @media (max-width: 359px) and (max-height: 650px) {
+      #encabezado h1 { width: 116px; }
+      .miniatura, .miniatura[data-recurso='personajes'] { height: 52px; width: 52px; }
+      td { height: 96px; }
+    }
   </style>
 </head>
 <body>
@@ -826,13 +903,17 @@
       </section>
 
       <section id="resultados" class="tarjeta" aria-labelledby="titulo-recurso">
-        <h2 class="titulo_seccion" id="titulo-recurso"></h2>
+        <header class="cabecera_resultados">
+          <h2 class="titulo_seccion" id="titulo-recurso"></h2>
+          <nav id="paginacion-superior" class="paginacion" aria-label="Results pagination top"></nav>
+        </header>
         <div id="contenedor-tabla" tabindex="0" role="region" aria-label="Resource table">
           <table id="tabla-registros" aria-labelledby="titulo-recurso">
             <thead id="cabecera-tabla"></thead>
             <tbody id="cuerpo-tabla"></tbody>
           </table>
           <div id="mensaje-estado" hidden></div>
+          <nav id="paginacion-inferior" class="paginacion" aria-label="Results pagination bottom"></nav>
         </div>
       </section>
     </main>
@@ -867,10 +948,6 @@
   </dialog>
 
   <dialog id="dialogo-confirmacion" aria-labelledby="titulo-confirmacion" aria-describedby="texto-confirmacion">
-    <div class="dialogo_encabezado">
-      <button class="boton_icono cerrar" type="button" data-cerrar aria-label="Cancel deletion"></button>
-    </div>
-    <div id="icono-confirmacion" aria-hidden="true"></div>
     <h2 id="titulo-confirmacion"></h2>
     <p class="confirmacion_texto" id="texto-confirmacion"></p>
     <div class="acciones_dialogo">
@@ -953,6 +1030,7 @@
     const parametros = new URLSearchParams(location.search);
     const eliminados = new Set();
     let vistaActual = 'datos';
+    let paginaActual = 1;
     let registroSeleccionado = null;
     let focoAnterior = null;
 
@@ -1013,8 +1091,8 @@
       return '<tr>' + recursoActual().columnas.map(columna => mostrarCelda(registro, columna)).join('') +
         '<td class="columna_acciones"><div class="acciones">' +
         '<button class="boton_icono" type="button" data-accion="ver" data-id="' + registro.id + '" aria-label="View details for ' + nombre + '" title="View details">' +
-        dibujarIcono('ver', 'solo_escritorio') + '<span class="contenido_mas">' + dibujarIcono('mas') + '<span>More</span></span></button>' +
-        '<button class="boton_icono boton_eliminar" type="button" data-accion="eliminar" data-id="' + registro.id + '" aria-label="Delete ' + nombre + '" title="Delete">' + dibujarIcono('eliminar') + '</button></div></td></tr>';
+        dibujarIcono('ver', 'solo_escritorio') + '<span class="texto_accion texto_ver">View</span><span class="contenido_mas">' + dibujarIcono('mas') + '<span>More</span></span></button>' +
+        '<button class="boton_icono boton_eliminar" type="button" data-accion="eliminar" data-id="' + registro.id + '" aria-label="Delete ' + nombre + '" title="Delete">' + dibujarIcono('eliminar') + '<span class="texto_accion">Delete</span></button></div></td></tr>';
     }
 
     function mostrarCarga() {
@@ -1040,11 +1118,36 @@
       mensajeEstado.hidden = false;
       mensajeEstado.setAttribute('role', esError ? 'alert' : 'status');
       mensajeEstado.innerHTML = '<div class="mensaje_estado">' +
-        (esError ? dibujarIcono('advertencia', 'advertencia') : '<span class="portal" aria-hidden="true"></span>') +
-        '<h3>' + (esError ? 'Unable to load ' + recurso : 'No results found') + '</h3>' +
+        (esError ? '<span class="advertencia" aria-hidden="true">!</span>' : '') +
+        '<h3>' + (esError ? 'Unable to load results' : 'No results found.') + '</h3>' +
         '<p>' + (esError ? 'Check your connection and try again.' : puedeRestablecer ? 'Try another status filter.' : 'No ' + recurso + ' to display.') + '</p>' +
         (esError ? '<button class="boton boton_primario" type="button" data-vista="datos">Retry</button>' : puedeRestablecer ? '<button class="boton boton_secundario" type="button" data-vista="restablecer-filtro">Reset filter</button>' : '') +
         '</div>';
+    }
+
+    // La maqueta simula los límites; no consulta otras páginas de la API.
+    function totalPaginas() {
+      return { personajes: 42, ubicaciones: 7, episodios: 3 }[selectorRecurso.value];
+    }
+
+    function renderizarPaginacion(registros) {
+      const total = totalPaginas();
+      const cargando = vistaActual === 'carga';
+      const deshabilitarAnterior = cargando || paginaActual === 1;
+      const deshabilitarSiguiente = cargando || paginaActual === total;
+      function boton(pagina, texto, etiqueta, deshabilitado) {
+        return '<button class="boton_pagina" type="button" data-pagina="' + pagina + '" aria-label="' + etiqueta + '"' + (deshabilitado ? ' disabled' : '') + '>' + texto + '</button>';
+      }
+      const html = boton(1, '«', 'First page', deshabilitarAnterior) +
+        boton(paginaActual - 1, '‹ <span class="texto_pagina">Prev</span>', 'Previous page', deshabilitarAnterior) +
+        '<p class="pagina_actual" aria-live="polite">' + paginaActual + ' / ' + total + '</p>' +
+        boton(paginaActual + 1, '<span class="texto_pagina">Next</span> ›', 'Next page', deshabilitarSiguiente) +
+        boton(total, '»', 'Last page', deshabilitarSiguiente);
+      for (const id of ['#paginacion-superior', '#paginacion-inferior']) {
+        const nav = document.querySelector(id);
+        nav.hidden = vistaActual === 'error' || vistaActual === 'vacio' || !registros.length;
+        nav.innerHTML = nav.hidden ? '' : html;
+      }
     }
 
     function renderizar() {
@@ -1054,7 +1157,7 @@
       selectorEstado.disabled = !filtroDisponible;
       document.querySelector('#ayuda-estado').hidden = filtroDisponible;
       document.querySelector('#icono-recurso').innerHTML = dibujarIcono(selectorRecurso.value);
-      document.querySelector('#titulo-recurso').innerHTML = dibujarIcono(selectorRecurso.value) + escapar(recurso.titulo);
+      document.querySelector('#titulo-recurso').innerHTML = escapar(recurso.titulo);
       cabeceraTabla.innerHTML = '<tr>' + recurso.columnas.map(columna => {
         const etiqueta = columna[1] === recurso.resumen.principal
           ? '<span class="solo_escritorio">' + escapar(columna[0]) + '</span><span class="solo_movil">Details</span>'
@@ -1075,6 +1178,7 @@
       } else {
         cuerpoTabla.innerHTML = registros.map(mostrarFila).join('');
       }
+      renderizarPaginacion(registros);
     }
 
     function campoDetalle(etiqueta, valor, ancho = false) {
@@ -1086,15 +1190,20 @@
         valores.map(valor => '<li>' + escapar(valor) + '</li>').join('') + '</ul></details></dd></div>';
     }
 
+    function detalleEpisodios(registro) {
+      return '<div class="dato dato_ancho"><dt>Episodes</dt><dd><div class="total_episodios"><span>' + registro.episodios.length + '</span><button type="button" class="boton_episodios" data-episodios aria-label="Show episode names" aria-expanded="false">⋯</button></div>' +
+        '<div id="episodios-detalle" hidden><ul>' + registro.episodios.map(valor => '<li>' + escapar(valor) + '</li>').join('') + '</ul></div></dd></div>';
+    }
+
     function abrirDetalle(registro) {
       focoAnterior = document.activeElement;
       document.querySelector('#titulo-detalle').textContent = registro.nombre;
       const esPersonaje = selectorRecurso.value === 'personajes';
       const esUbicacion = selectorRecurso.value === 'ubicaciones';
-      const campos = [campoDetalle('ID', registro.id)];
+      const campos = [campoDetalle('ID', registro.id), campoDetalle('Name', registro.nombre)];
 
       if (esPersonaje) {
-        campos.push(campoDetalle('Status', registro.estado), campoDetalle('Species', registro.especie), campoDetalle('Gender', registro.genero), campoDetalle('Type', registro.tipo), campoDetalle('Origin', registro.origen), campoDetalle('Location', registro.ubicacion), listaDetalle('Episodes', registro.episodios), campoDetalle('Image', 'https://rickandmortyapi.com/api/character/avatar/' + registro.id + '.jpeg', true));
+        campos.push(campoDetalle('Status', registro.estado), campoDetalle('Species', registro.especie), campoDetalle('Gender', registro.genero), campoDetalle('Type', registro.tipo), campoDetalle('Origin', registro.origen), campoDetalle('Location', registro.ubicacion), detalleEpisodios(registro), campoDetalle('Image', 'https://rickandmortyapi.com/api/character/avatar/' + registro.id + '.jpeg', true));
       } else if (esUbicacion) {
         campos.push(campoDetalle('Type', registro.tipo), campoDetalle('Dimension', registro.dimension), campoDetalle('Residents', registro.habitantes), listaDetalle('Residents references', registro.referencias));
       } else {
@@ -1103,26 +1212,29 @@
 
       campos.push(campoDetalle('Created', registro.creado, true));
       campos.push(campoDetalle('URL', 'https://rickandmortyapi.com/api/' + recursoActual().singular + '/' + registro.id, true));
-      document.querySelector('#ficha-detalle').innerHTML = miniatura(registro) + '<dl class="datos_detalle">' + campos.join('') + '</dl>';
+      const referencias = esPersonaje ? '<details class="referencias_api"><summary>API references</summary><p>Origin URL</p><p>Location URL</p><p>Episode URLs</p></details>' : '';
+      document.querySelector('#ficha-detalle').innerHTML = miniatura(registro) + '<dl class="datos_detalle">' + campos.join('') + '</dl>' + referencias;
       dialogoDetalle.showModal();
     }
 
     function abrirConfirmacion(registro) {
       focoAnterior = document.activeElement;
       registroSeleccionado = registro;
-      document.querySelector('#titulo-confirmacion').textContent = 'Delete ' + recursoActual().singular + '?';
-      document.querySelector('#texto-confirmacion').textContent = 'Remove ' + registro.nombre + ' from this list?';
+      document.querySelector('#titulo-confirmacion').textContent = 'Delete ' + registro.nombre + '?';
+      document.querySelector('#texto-confirmacion').textContent = 'This removes the item from this list only. The API is not changed.';
       dialogoConfirmacion.showModal();
     }
 
     function cambiarVista(vista) {
       if (vista === 'restablecer') {
         eliminados.clear();
+        paginaActual = 1;
         selectorEstado.value = '';
         vista = 'datos';
       }
 
       if (vista === 'restablecer-filtro') {
+        paginaActual = 1;
         selectorEstado.value = '';
         vista = 'datos';
       }
@@ -1141,11 +1253,15 @@
     }
 
     selectorRecurso.addEventListener('change', () => {
+      paginaActual = 1;
       selectorEstado.value = '';
       cambiarVista('datos');
     });
 
-    selectorEstado.addEventListener('change', () => cambiarVista('datos'));
+    selectorEstado.addEventListener('change', () => {
+      paginaActual = 1;
+      cambiarVista('datos');
+    });
 
     document.addEventListener('error', evento => {
       const imagen = evento.target;
@@ -1161,6 +1277,20 @@
       if (!boton) return;
 
       if (boton.dataset.vista) cambiarVista(boton.dataset.vista);
+      if (boton.dataset.pagina) {
+        const destino = Number(boton.dataset.pagina);
+        if (destino >= 1 && destino <= totalPaginas()) {
+          paginaActual = destino;
+          renderizar();
+        }
+      }
+      if (boton.hasAttribute('data-episodios')) {
+        const lista = document.querySelector('#episodios-detalle');
+        lista.hidden = !lista.hidden;
+        boton.setAttribute('aria-expanded', String(!lista.hidden));
+        boton.setAttribute('aria-label', lista.hidden ? 'Show episode names' : 'Hide episode names');
+        boton.textContent = lista.hidden ? '⋯' : '−';
+      }
       if (boton.hasAttribute('data-cerrar')) boton.closest('dialog').close();
       if (boton.dataset.accion) {
         const registro = registrosVisibles().find(elemento => elemento.id === Number(boton.dataset.id));
@@ -1185,7 +1315,6 @@
     }
 
     document.querySelector('#icono-estado').innerHTML = dibujarIcono('estado');
-    document.querySelector('#icono-confirmacion').innerHTML = dibujarIcono('advertencia', 'advertencia');
     document.querySelectorAll('.cerrar').forEach(boton => boton.innerHTML = dibujarIcono('cerrar'));
 
     if (catalogo[parametros.get('recurso')]) selectorRecurso.value = parametros.get('recurso');
