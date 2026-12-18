@@ -15,10 +15,10 @@ a la entrega final ni certifica que funcionen componentes todavía sin código.
 
 | Requisito | Estado | Evidencia / trabajo pendiente |
 | --- | --- | --- |
-| Angular 17 o superior | Verificado | Angular 21.2; ambos proyectos compilan. |
+| Angular 17 o superior | Verificado | Angular 21.2; ui-lib compila y ngc comprueba demo-app. Build de producción actual de la demo pendiente de validar localmente. |
 | TypeScript en modo estricto | Verificado | `tsconfig.json`: strict y strictTemplates habilitados. |
 | Tailwind CSS v3 | Verificado | Dependencia v3; configuración con plantillas de ambos proyectos. |
-| Workspace con una librería y una aplicación demo | Verificado | `projects/ui-lib` y `projects/demo-app`; se compilan por separado y mediante `npm run build`. |
+| Workspace con una librería y una aplicación demo | Verificado | `projects/ui-lib` y `projects/demo-app`; cada uno tiene configuración de compilación y se incluye en `npm run build`. |
 | Componentes standalone, OnPush, Signal APIs | Verificado en código | AppComponent y los cuatro componentes son standalone/OnPush; utilizan input/output y Select incorpora model(). |
 | Prefijo consistente, exportación pública, uso de la librería como paquete | Verificado en código | Los cuatro componentes y tipos públicos se exportan en `public-api.ts` y se importan desde `ui-lib`, cuyo alias apunta a dist. |
 | Tipado estricto, no any y contratos públicos documentados | Parcial | Modelos de la API y métodos/signals del servicio definidos y documentados; falta completar los contratos de ui-lib. |
@@ -31,10 +31,10 @@ contratos exigidos conservan el inglés.
 
 | Componente | Contrato por implementar | Estado |
 | --- | --- | --- |
-| Button | `label: string`, `variant: 'primary' \| 'secondary' \| 'danger'`, `size: 'sm' \| 'md' \| 'lg'`, `disabled`, `loading`; output `clicked: void`, no emitir si está disabled/loading y mostrar spinner inline. | Verificado en compilación y lógica; falta revisión visual |
+| Button | `label: string`, `variant: 'primary' \| 'secondary' \| 'danger'`, `size: 'sm' \| 'md' \| 'lg'`, `disabled`, `loading`; output `clicked: void`, no emitir si está disabled/loading y mostrar spinner inline. | Verificado en compilación, lógica y navegador |
 | Card | `title`, `subtitle: string \| null`, `elevation: 'flat' \| 'raised' \| 'outlined'`; output `headerClicked: void` y proyección mediante ng-content. | Implementado |
 | Select | `options` con objetos label/value, `label`, `placeholder`, `loading`, `disabled`; model `value: string \| null`, output `selectionChange` con el objeto de opción seleccionado. | Implementado |
-| Table | `columns: TableColumn[]` (key/header), `rows: T[]` genéricas, `loading` con skeleton, `emptyMessage`, `errorMessage: string \| null`; output `actionTriggered` con `{ action: 'view' \| 'delete', row: T }`. | Implementado y probado en lógica y navegador con muestras |
+| Table | `columns: TableColumn[]` (key/header), `rows: T[]` genéricas, `loading` con skeleton, `emptyMessage`, `errorMessage: string \| null`; output `actionTriggered` con `{ action: 'view' \| 'delete', row: T }`. | Implementado y probado en lógica y navegador con datos reales |
 
 More es solamente la representación móvil de la acción view. La tabla
 emitirá ambos tipos de acción sin aplicar reglas de negocio. El componente
@@ -45,15 +45,16 @@ contener llamadas HTTP ni lógica específica de la serie.
 
 | Requisito | Estado | Comparación con la propuesta |
 | --- | --- | --- |
-| Characters por defecto al iniciar | Verificado en capa de datos | El servicio inicia con character; app.config.ts dispara la consulta. Falta integrar y comprobar la pantalla Angular. |
-| Seleccionar Characters, Locations o Episodes | Parcial | El selector Resource usa ui-select y cambia el título y las columnas con signals locales. El servicio consulta el recurso nuevo y reinicia filtro/página; falta conectar ambos. |
-| Filtrar por Alive, Dead o Unknown | Parcial | Status usa ui-select; se reinicia y deshabilita al salir de Characters en la demo. Consultas HTTP con status verificadas; falta conectar el selector al servicio. |
-| Consumir la API pública con peticiones según recurso y filtro | Verificado | El servicio usa HttpClient; se comprobaron los tres endpoints, tres estados y paginación con respuestas reales mediante FetchBackend. Falta validación en navegador. |
-| Estado manejado en un servicio con signals | Verificado en capa de datos | RecursosService gestiona datos, recurso, filtro, carga, error y paginación con signals. La interfaz aún no los consume. |
-| Mostrar los datos en una tabla genérica | Parcial | ui-table renderiza muestras estáticas de los tres recursos; Name, Details y Actions en móvil y campos separados en escritorio. Falta conectar registros reales. |
+| Characters por defecto al iniciar | Verificado en navegador | El servicio inicia con character; app.config.ts dispara la consulta y la tabla mostró 20 personajes reales. |
+| Seleccionar Characters, Locations o Episodes | Verificado en navegador | ui-select llama al servicio, cambia recurso, título y columnas; restablece filtro y página. Se probaron los tres recursos. |
+| Filtrar por Alive, Dead o Unknown | Verificado en navegador | Status llama al servicio; se reinicia y deshabilita al salir de Characters. Alive, Dead y Unknown mostraron solo sus registros. |
+| Consumir la API pública con peticiones según recurso y filtro | Verificado | HttpClient: se comprobaron los tres endpoints, tres filtros y paginación tanto en el servicio como en la vista Angular. |
+| Estado manejado en un servicio con signals | Verificado | RecursosService gestiona datos, recurso, filtro, carga, error y paginación. La interfaz lee sus signals y delega las acciones sin duplicar estado. |
+| Mostrar los datos en una tabla genérica | Verificado en navegador | ui-table recibe filas derivadas de los registros reales de los tres recursos; conserva el registro JSON original y adapta las columnas. |
+| Paginación de los recursos | Verificado en navegador | Prev y Next se centran al final del listado desplazable, conservan el filtro, consultan otra página y devuelven el scroll al inicio. |
 | Ver un registro usando una Card | Planificado | Mockups y prototipo muestran modal de detalle; la app final deberá mostrar **todos** los campos, incluidas listas, URLs y metadatos. |
 | Emitir acción de eliminación con el registro | Parcial | La tabla emite delete con la fila completa; el evento se verificó en navegador. Falta el diálogo de confirmación. Retirar el registro del listado local es opcional, no es una eliminación remota. |
-| Feedback de carga, vacío, error y confirmación | Parcial | Los estados de carga, vacío y error se probaron tanto en el servicio como en ui-table con muestras; falta conectar ambos y desarrollar la confirmación de eliminación. |
+| Feedback de carga, vacío, error y confirmación | Parcial | Carga y error reales comprobados en navegador; vacío y Reset filter comprobados con respuestas controladas. Falta confirmación de eliminación. |
 
 ## 4. Cierre de planeación visual
 
@@ -61,11 +62,11 @@ contener llamadas HTTP ni lógica específica de la serie.
 | --- | --- | --- |
 | Maquetación semántica vacía | Verificado | [maquetacion.html](mockups/maquetacion.html), IDs estructurales y contenedor de registros. |
 | Prototipo interactivo aislado | Verificado | [prototipo-visual.html](mockups/prototipo-visual.html); filtros, detalle, estados y confirmación con datos de muestra. |
-| Diseño Mobile First | Verificado en referencia estática | [Diez vistas móviles](mockups/revision-movil.png) de 390 × 844 px; [diez mockups HD](mockups/hd/) a 1280 × 720 px. La validación responsive del navegador real queda pendiente. |
+| Diseño Mobile First | Verificado en referencia estática | [Diez vistas móviles](mockups/revision-movil.png) de 390 × 844 px; [diez mockups HD](mockups/hd/) a 1280 × 720 px. La versión integrada se verificó en navegador a las cuatro resoluciones indicadas. |
 | Más información en móvil | Verificado en referencias | Characters: foto/nombre, Status, Species; Locations: dummy/nombre, Type, Dimension; Episodes: dummy/nombre, Episode, Air date, Characters count. |
 | Indicador de más datos | Verificado en referencias | More con tres puntos en móvil, ojo View en escritorio; pulsar abre detalle. Botones de 44 px. |
-| Filtros y encabezado fijos | Verificado en navegador | Solo el contenedor de tabla presenta scroll de registros; encabezado sticky y filtros fijos comprobados en móvil. Pendiente probar zoom y teclado en la versión integrada. |
-| Sistema de diseño | Verificado | [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md), medidas, paleta, tokens propuestos, fuentes, iconografía y estados. No se han aplicado variables globales Angular. |
+| Filtros y encabezado fijos | Verificado en navegador | Solo el contenedor de tabla presenta scroll de registros; encabezado sticky y filtros fijos comprobados en móvil. Scroll por teclado comprobado; queda probar zoom. |
+| Sistema de diseño | Verificado | [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md), medidas, paleta, tokens propuestos, fuentes, iconografía y estados. Las variables globales se aplican desde styles.css. |
 | Recursos visuales | Verificado | Fondo, título, tres dummies y cinco TTF con sus licencias; los 13 archivos de assets se copiaron a dist con hashes SHA-256 idénticos. Las fotos reales de muestra de la API aparecen integradas en los PNG de referencia. |
 
 ### Comprobaciones ejecutadas
@@ -84,10 +85,10 @@ contener llamadas HTTP ni lógica específica de la serie.
 | Requisito | Estado | Siguiente paso |
 | --- | --- | --- |
 | README con instrucciones de instalación y ejecución | Verificado | Instrucciones básicas y enlaces de planeación; actualizar al finalizar. |
-| README con explicación de arquitectura y uso de componentes | Planificado | Añadir tablas de inputs/outputs y ejemplos después de implementar. |
+| README con explicación de arquitectura y uso de componentes | Verificado | README describe arquitectura, contratos de los cuatro componentes y recorrido de datos; actualizar al finalizar los diálogos. |
 | JSDoc de APIs públicas | Pendiente | Parámetros y comportamiento de componentes, tipos y métodos públicos. |
 | Uso de IA y decisiones | Verificado hasta esta fase | `PROMPT_HISTORY.txt` (prompts aprobados 001–011) y `DEVELOPMENT_LOG.md`; seguir registrando únicamente prompts autorizados. |
-| Repositorio remoto con código y entregables | Parcial | La rama main y origin/main están sincronizadas hasta ui-select (f62e3eb). ui-table espera aprobación antes del commit. |
+| Repositorio remoto con código y entregables | Parcial | Commit aprobado 154b523 de ui-table sincronizado con origin/main. Integración local para revisión. |
 | Video de explicación/demostración | Pendiente | Grabar solo cuando funcione la demo y el candidato pueda explicar la arquitectura. |
 | Pruebas de la librería y validación de integración | Parcial | Pruebas de lógica de Button, Card, Select y Table y servicio de datos. Falta verificar integración real, detalle, confirmación y accesibilidad visual. Las mejoras opcionales no sustituyen lo obligatorio. |
 
@@ -129,8 +130,8 @@ documentar la entrega completa.
 | Estructura semántica Mobile First | Verificado en código | app.component.html con IDs únicos, labels y contenedor de resultados independiente. |
 | Aplicación standalone / OnPush | Verificado | Se conserva AppComponent con plantilla y CSS separados; el compilador Angular acepta la plantilla y TypeScript. |
 | Selectores, Card, Button y Table de ui-lib | Verificado en código | Los cuatro componentes están implementados; Card proyecta Table, los filtros usan Select y Button permite reiniciar la prueba. |
-| Datos en el frontend | Pendiente | La interfaz muestra y filtra muestras estáticas para los tres recursos, pero aún no consume el servicio. |
-| Visualización en navegador | Verificado con muestras | La tabla y los filtros se revisaron a 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080 px. La integración real sigue pendiente. |
+| Datos en el frontend | Verificado | La interfaz consume los signals del servicio y muestra los tres recursos reales; quedan pendientes las ventanas de detalle y confirmación. |
+| Visualización en navegador | Verificado con datos reales | Tabla, filtros y paginación revisados a 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080 px. |
 
 La adaptación se verificó en el CSS generado para los breakpoints de
 640, 1024 y 1536 px; falta comprobar las dimensiones y el desplazamiento
@@ -244,3 +245,57 @@ en esta fase. No se han añadido dependencias.
 - Próximo paso: integrar signals del servicio con la vista, reemplazar
   las muestras por registros reales, mostrar todos sus campos en ui-card
   y confirmar explícitamente la eliminación.
+
+## 13. Integración de datos con los componentes
+
+- AppComponent inyecta RecursosService y vincula sus signals a ui-select y
+  ui-table. Se quitaron los registros ilustrativos y el selector de estados
+  de prueba; la consulta inicial permanece en app.config.ts y no se duplica.
+- filas-tabla.ts adapta las tres formas de respuesta a las columnas actuales
+  y conserva el objeto original para la futura ficha. Los personajes usan
+  fotos reales con respaldo local; Locations y Episodes conservan sus dummies.
+- En navegador se comprobó Characters (20 filas en primera página), Alive,
+  Dead, Unknown, Prev/Next (mantienen el filtro), Locations y Episodes. Una
+  consulta de Locations falló y Retry recuperó la página; se observaron
+  cinco skeletons y aria-busy mientras cargaba.
+- Se probó el diseño a 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080
+  sin desborde horizontal. El scroll del listado no mueve filtros y vuelve
+  a cero al cambiar de página. La ubicación inicial del paginador, fuera del
+  scroll, se sustituyó por la distribución descrita en la sección 14.
+- npm run test:integration incorpora cuatro pruebas de las clases reales con
+  respuestas controladas: adaptación y conservación del JSON, navegación,
+  filtro, vacío, error y recuperación, eventos y respaldo de imagen.
+- No se agregaron dependencias ni se modificaron los contratos de ui-lib.
+  Los eventos aún no abren un modal ni confirman eliminación; eso se
+  completará en la fase siguiente.
+
+- Cierre técnico: 22 pruebas superadas; ngc --noEmit, generación Tailwind,
+  tokens y unicidad de IDs correctos. ui-lib compiló, pero ng build demo-app
+  terminó con código -1073741819 sin diagnóstico Angular en este entorno,
+  incluso limitando workers. Se requiere repetir npm run build desde la
+  terminal local sin ng serve en ejecución. La versión de desarrollo
+  funciona y se verificó tras recargar.
+
+## 14. Ajuste responsive y paginación al final
+
+- Logo centrado horizontalmente y Resource Explorer debajo. Filtros fijos,
+  cabecera sticky y Prev/Next centrados dentro del scroll al final de los
+  registros. La navegación vuelve al inicio y devuelve el foco al listado.
+- Se redujo el espacio vertical y se ajustaron las miniaturas con tokens
+  locales, sin modificar contratos ni reducir los objetivos táctiles de 44 px.
+- Filas iniciales completamente visibles con datos reales:
+
+| Área visible (px) | Characters | Locations | Episodes |
+| --- | ---: | ---: | ---: |
+| 1316 × 655 | 3 | 3 | 3 |
+| 1280 × 720 | 4 | 4 | 4 |
+| 1920 × 1080 | 6 | 6 | 6 |
+| 390 × 844 | 4 | 3 | 3 |
+| 390 × 740 | 4 | 3 | 3 |
+| 360 × 640 | 3 | 3 | 3 |
+| 320 × 568 | 3 | 3 | 3 |
+
+No se observó desborde horizontal de la página. Las filas con contenido
+largo pueden crecer para no recortar información. Pasaron las 22 pruebas
+acumuladas y la comprobación de plantillas con ngc --noEmit. La compilación
+de producción completa sigue pendiente de comprobar en la terminal local.

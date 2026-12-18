@@ -5,10 +5,10 @@
   background-position: center center;
   background-repeat: no-repeat;
   background-size: cover;
-  gap: var(--espacio-lg);
+  gap: var(--espacio-sm);
   height: 100dvh;
   overflow: hidden;
-  padding: var(--espacio-md) var(--espacio-lg);
+  padding: var(--espacio-sm) var(--espacio-lg);
 }
 
 #encabezado,
@@ -19,7 +19,7 @@
 
 #encabezado {
   flex-shrink: 0;
-  gap: var(--espacio-xs);
+  gap: 0;
 }
 
 #titulo-principal {
@@ -30,7 +30,7 @@
 
 #imagen-titulo {
   height: auto;
-  max-width: 280px;
+  max-width: 224px;
   width: 100%;
 }
 
@@ -46,7 +46,9 @@
   align-items: center;
   color: var(--color-hielo);
   display: flex;
+  font-size: 0.75rem;
   font-weight: 600;
+  line-height: 1rem;
   gap: var(--espacio-md);
   padding: 0 var(--espacio-sm);
 }
@@ -61,20 +63,20 @@
 
 #contenido {
   flex: 1 1 0%;
-  gap: var(--espacio-lg);
+  gap: var(--espacio-sm);
   min-height: 0;
 }
 
 /* Distribución de los filtros reutilizables */
 #filtros {
   flex-shrink: 0;
-  gap: var(--espacio-md);
+  gap: var(--espacio-sm);
 }
 
 .filtro {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-sm);
+  gap: var(--espacio-xs);
   min-width: 0;
 }
 
@@ -82,8 +84,14 @@
   background-color: var(--color-fondo);
   border-radius: var(--radio-sm);
   color: var(--color-texto-secundario);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
+  grid-column: 1 / -1;
+  line-height: 1.125rem;
   padding: 0 var(--espacio-xs);
+}
+
+.nota_estado_corta {
+  display: none;
 }
 
 /* Panel de resultados */
@@ -94,7 +102,16 @@
 }
 
 #resultados > ui-card {
+  /* Personalización local; las demás tarjetas conservan sus medidas. */
+  --relleno-tarjeta: var(--espacio-sm);
+  --separacion-tarjeta: var(--espacio-xs);
+  --tamano-titulo-tarjeta: 1.375rem;
   flex: 1 1 0%;
+}
+
+#tabla-recursos {
+  --alto-fila-tabla: 100px;
+  --relleno-fila-y: var(--espacio-xs);
 }
 
 #contenedor-tabla {
@@ -106,25 +123,25 @@
   overflow: auto;
 }
 
-/* Control temporal de estados para probar ui-table. */
-#prueba-tabla {
-  color: var(--color-texto-secundario);
-  font-size: 0.875rem;
+/* Paginación y recuperación centradas al final del listado desplazable. */
+#paginacion,
+#accion-error,
+#accion-vacio {
+  flex-shrink: 0;
+  gap: var(--espacio-sm);
   padding: var(--espacio-sm);
 }
 
-#prueba-tabla summary {
-  cursor: pointer;
+#pagina-actual {
+  color: var(--color-texto-secundario);
+  font-size: 0.8125rem;
+  text-align: center;
+  white-space: nowrap;
 }
 
-#prueba-tabla ui-select {
-  margin-top: var(--espacio-sm);
-  max-width: 260px;
-}
-
-#prueba-tabla ui-button {
-  display: inline-block;
-  margin-top: var(--espacio-sm);
+#contenedor-tabla:focus-visible {
+  outline: 2px solid var(--color-secundario);
+  outline-offset: 2px;
 }
 
 #ultima-accion {
@@ -141,7 +158,8 @@
 .celda_nombre {
   flex-direction: column;
   font-weight: 600;
-  gap: var(--espacio-sm);
+  gap: var(--espacio-xs);
+  line-height: 1.3;
   min-width: 0;
   text-align: center;
 }
@@ -163,13 +181,22 @@
 
 .detalles_celda {
   font-size: 0.8125rem;
-  gap: var(--espacio-sm);
-  line-height: 1.35;
+  gap: var(--espacio-xs);
+  line-height: 1.25;
 }
 
 .detalles_celda dt {
   color: var(--color-texto-secundario);
   font-size: 0.75rem;
+}
+
+/* El código y el total del episodio comparten línea cuando caben. */
+.detalles_episodio > div:first-child,
+.detalles_episodio > div:last-child {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espacio-xs);
 }
 
 .estado_dato {
@@ -206,7 +233,7 @@
 #enlace-api {
   border-radius: var(--radio-sm);
   display: inline-block;
-  padding: var(--espacio-xs);
+  padding: 0 var(--espacio-xs);
 }
 
 #enlace-api:hover {
@@ -214,7 +241,22 @@
   text-decoration: underline;
 }
 
-/* Adaptación Mobile First */
+/* Adaptación Mobile First: priorizamos el espacio disponible en altura. */
+@media (max-width: 639px) {
+  #resultados > ui-card {
+    --tamano-titulo-tarjeta: 1.125rem;
+  }
+
+  #paginacion ui-button {
+    --espacio-md: var(--espacio-xs);
+    --espacio-sm: var(--espacio-xs);
+  }
+
+  #pagina-actual {
+    font-size: 0.75rem;
+  }
+}
+
 @media (max-width: 359px) {
   .miniatura {
     height: 64px;
@@ -232,22 +274,41 @@
     padding-left: var(--espacio-xl);
     padding-right: var(--espacio-xl);
   }
+
+  #motivo-filtro-estado {
+    grid-column: 2;
+  }
 }
 
 @media (min-width: 768px) {
+  #imagen-titulo {
+    max-width: 216px;
+  }
+
+  #resultados > ui-card {
+    --relleno-tarjeta: var(--espacio-md);
+    --separacion-tarjeta: var(--espacio-xs);
+    --tamano-titulo-tarjeta: 1.5rem;
+  }
+
+  #tabla-recursos {
+    --alto-fila-tabla: 88px;
+  }
+
   .celda_nombre {
     flex-direction: row;
+    gap: var(--espacio-sm);
     text-align: left;
   }
 
   .miniatura {
-    height: 88px;
-    width: 88px;
+    height: 76px;
+    width: 76px;
   }
 
   .miniatura.dummy {
-    height: 72px;
-    width: 72px;
+    height: 64px;
+    width: 64px;
   }
 }
 
@@ -258,55 +319,148 @@
     padding-right: var(--espacio-2xl);
   }
 
-  #imagen-titulo {
-    max-width: 320px;
+  #filtros {
+    gap: var(--espacio-xs) var(--espacio-xl);
   }
 
   #subtitulo {
-    font-size: 1rem;
-    line-height: 1.5rem;
-  }
-
-  #filtros {
-    gap: var(--espacio-xl);
+    font-size: 0.875rem;
+    line-height: 1.125rem;
   }
 }
 
-@media (min-width: 1536px) {
+@media (min-width: 1536px) and (min-height: 850px) {
   #imagen-titulo {
-    max-width: 400px;
+    max-width: 300px;
+  }
+
+  #tabla-recursos {
+    --alto-fila-tabla: 104px;
   }
 
   .miniatura {
-    height: 96px;
-    width: 96px;
+    height: 88px;
+    width: 88px;
   }
 
   .miniatura.dummy {
-    height: 80px;
-    width: 80px;
+    height: 76px;
+    width: 76px;
   }
 }
 
-/* Ganamos espacio para las filas en móviles de poca altura. */
-@media (max-width: 639px) and (max-height: 600px) {
-  #aplicacion,
-  #contenido,
-  #filtros {
-    gap: var(--espacio-sm);
+/* Dos filtros sin apilar en móviles de altura limitada. */
+@media (max-width: 639px) and (max-height: 780px) {
+  #imagen-titulo {
+    max-width: 180px;
   }
 
+  #filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #filtros ui-select {
+    --espacio-lg: var(--espacio-sm);
+    --espacio-sm: var(--espacio-xs);
+    --espacio-md: var(--espacio-sm);
+    --tamano-texto-selector: 0.875rem;
+    --relleno-flecha-selector: 36px;
+  }
+
+  .miniatura {
+    height: 64px;
+    width: 64px;
+  }
+
+  .miniatura.dummy {
+    height: 56px;
+    width: 56px;
+  }
+}
+
+/* Reducimos todavía más el marco, no el área táctil, en ventanas bajas. */
+@media (max-height: 650px) {
   #aplicacion {
-    padding-top: var(--espacio-sm);
-    padding-bottom: var(--espacio-sm);
+    gap: var(--espacio-xs);
+    padding-top: var(--espacio-xs);
+    padding-bottom: var(--espacio-xs);
+  }
+
+  #contenido {
+    gap: var(--espacio-xs);
   }
 
   #imagen-titulo {
-    max-width: 200px;
+    max-width: 160px;
+  }
+
+  #filtros {
+    gap: var(--espacio-xs) var(--espacio-sm);
   }
 }
 
-/* En alturas muy reducidas se permite desplazar la página para no recortar controles. */
+/* En móviles muy bajos centramos el logo y mantenemos el subtítulo discreto. */
+@media (max-width: 639px) and (max-height: 650px) {
+  #imagen-titulo {
+    max-width: 136px;
+  }
+
+  #subtitulo {
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
+  }
+}
+
+/* Se conserva la imagen y los controles táctiles en el móvil más compacto. */
+@media (max-width: 359px) and (max-height: 650px) {
+  #imagen-titulo {
+    max-width: 116px;
+  }
+
+  #filtros {
+    position: relative;
+  }
+
+  #motivo-filtro-estado {
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+    padding: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+
+  .nota_estado_completa {
+    display: none;
+  }
+
+  .nota_estado_corta {
+    display: inline;
+  }
+
+  #tabla-recursos {
+    --espacio-sm: var(--espacio-xs);
+    --alto-fila-tabla: 96px;
+  }
+
+  .miniatura,
+  .miniatura.dummy {
+    height: 52px;
+    width: 52px;
+  }
+
+  .detalles_celda {
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .detalles_celda dt {
+    font-size: 0.6875rem;
+  }
+}
+
+/* Excepción: en alturas extremas se permite scroll general para acceder
+   a los controles y conservar una tabla utilizable. */
 @media (max-height: 480px) {
   #aplicacion {
     height: auto;
@@ -314,13 +468,9 @@
     overflow: visible;
   }
 
-  #imagen-titulo {
-    max-width: 220px;
-  }
-
   #contenedor-tabla {
-    min-height: 120px;
-    max-height: 45dvh;
+    min-height: 180px;
+    max-height: 60dvh;
   }
 }
 
@@ -339,15 +489,25 @@
   #aplicacion -> div id aplicacion: fondo, altura y espaciado.
   #encabezado, #titulo-principal, #imagen-titulo, #subtitulo -> encabezado.
   #contenido -> main: distribución de filtros y resultados.
-  #filtros, .filtro y #motivo-filtro-estado -> distribución de ui-select
-  y mensaje del filtro no disponible. La apariencia interna del selector
+  #filtros, .filtro, #motivo-filtro-estado y .nota_estado_* -> distribución de ui-select
+  y mensaje del filtro no disponible. --tamano-texto-selector y
+  --relleno-flecha-selector reducen el selector en móviles bajos.
+  La apariencia interna del selector
   se define en ../../../ui-lib/src/lib/select/select.component.css.
   #resultados y #resultados > ui-card -> tamaño y posición del panel;
+  --relleno-tarjeta, --separacion-tarjeta y --tamano-titulo-tarjeta
+  compactan solo la tarjeta de resultados. #tabla-recursos aporta
+  --alto-fila-tabla y --relleno-fila-y al CSS de la tabla reutilizable;
+  estos tokens locales no cambian sus tamaños predeterminados.
   el fondo, título, borde y padding internos pasan a
   ../../../ui-lib/src/lib/card/card.component.css. #contenedor-tabla
   mantiene el scroll del contenido proyectado dentro de ui-card.
-  #prueba-tabla y #ultima-accion -> controles de prueba temporales.
-  .celda_nombre, .miniatura, .dummy, .detalles_celda y .estado_dato ->
+  #paginacion, #pagina-actual, #accion-error y #accion-vacio -> navegación
+  y recuperación al final del contenedor de scroll;
+  ui-button recibe su estilo de ../../../ui-lib/src/lib/button/button.component.css.
+  #ultima-accion -> respuesta temporal de las acciones de tabla.
+  .celda_nombre, .miniatura, .dummy, .detalles_celda, .detalles_episodio
+  y .estado_dato ->
   plantillas celdaNombre/celdaDetalles/celdaEstado de app.component.html,
   proyectadas en ui-table. --color-alive/dead/unknown -> puntos de estado.
   ../../../ui-lib/src/lib/table/table.component.css -> cabecera, filas,

@@ -27,7 +27,7 @@ La aplicación se abre normalmente en `http://localhost:4200`. Para compilar amb
 - `DEVELOPMENT_LOG.md`: bitácora de desarrollo y uso de IA.
 - `DESIGN_SYSTEM.md`: paleta, tipografía, medidas, adaptación, mockups de estados y recursos gráficos de la demo.
 
-La capa de datos ya está implementada y probada de forma aislada. Los cuatro componentes obligatorios (`ui-button`, `ui-card`, `ui-select` y `ui-table`) están implementados. Falta conectar la tabla y los filtros al servicio y completar las acciones de detalle y confirmación.
+La capa de datos y los cuatro componentes obligatorios (`ui-button`, `ui-card`, `ui-select` y `ui-table`) están integrados en la demo. Se consultan los tres recursos, se filtran personajes y se recorren las páginas reales. Falta completar las ventanas de detalle y confirmación.
 
 ## Componentes de ui-lib
 
@@ -187,11 +187,11 @@ dos propiedades opcionales: `visibility` (`mobile` o `desktop`) y `template`
 y detalles desde la demo sin acoplar la librería a un dominio. Una columna
 que no declara plantilla muestra su valor como texto. Cada key debe ser única.
 
-La demo utiliza `muestras-tabla.ts` con datos ilustrativos locales y dummies;
-los filtros cambian las columnas y filtran los registros de muestra. En
-Table state preview se pueden simular carga, vacío y error y volver a Results.
-More/View y Delete solo notifican el evento durante esta fase. La confirmación,
-fichas de detalle y datos de la API se conectarán en la siguiente etapa.
+La demo utiliza `filas-tabla.ts` para transformar los registros reales de
+RecursosService en filas adaptadas a cada recurso. Cada fila conserva el
+registro original, incluidas las propiedades que no se muestran en la tabla.
+More/View y Delete notifican el evento; las ventanas de detalle y confirmación
+se implementarán en la siguiente fase.
 
 Ejecutar `npm run build:lib` y `npm run test:table` para comprobar el contrato,
 lectura de celdas, precedencia de estados y eventos sin mutación de filas.
@@ -206,7 +206,7 @@ lectura de celdas, precedencia de estados y eventos sin mutación de filas.
 - [Fuentes locales y licencias](projects/demo-app/src/assets/fonts/README.md).
 - [Validación de alcance de la prueba](docs/VALIDACION_PRUEBA.md): requisitos verificados, planificados y pendientes.
 
-La vista móvil agrupa los datos relevantes sin ocultar la foto ni las acciones. More abre la ficha de detalle y los filtros permanecen visibles mientras se desplazan los registros. El prototipo está separado de Angular: la API, la librería y los contratos funcionales todavía se deben implementar.
+La vista móvil agrupa los datos relevantes sin ocultar la foto ni las acciones. More representa la acción View, que se conectará a la ficha de detalle. Los filtros permanecen visibles mientras se desplazan los registros. El prototipo está separado de Angular y sirve como referencia para la implementación.
 
 
 ## Capa de datos de la demo
@@ -233,8 +233,10 @@ No hace falta instalar una base de datos ni crear un backend PHP, Python o Node.
 La API entrega hasta 20 registros por página, además de total, número de
 páginas y enlaces siguiente/anterior. El servicio conserva esa información,
 incluidos todos los campos de cada registro para la futura ficha de detalle.
-No descarga todos los recursos a la vez. La demo aún no tiene controles de
-paginación ni componentes conectados; se decidirán al implementar la UI.
+No descarga todos los recursos a la vez. Prev y Next se sitúan centrados
+después del último registro, dentro del scroll de la tabla. Al cambiar de
+página, el listado vuelve al inicio y conserva el filtro. Retry permite
+repetir una consulta.
 
 ### API del servicio
 
@@ -250,9 +252,9 @@ paginación ni componentes conectados; se decidirán al implementar la UI.
 | `permiteFiltroEstado()` | Solo true para personajes |
 | `sinResultados()` | Respuesta vacía, sin error ni carga |
 
-Los componentes llamarán a `cambiarRecurso(recurso)`,
+AppComponent llama a `cambiarRecurso(recurso)`,
 `cambiarFiltroEstado(filtro)`, `cambiarPagina(pagina)` o
-`cargarRecursos()` (consulta inicial/reintento) y leerán los signals.
+`cargarRecursos()` (reintento) y lee los signals.
 Al cambiar de recurso se limpia el filtro y se vuelve a página 1. Al cambiar
 el filtro se vuelve a página 1. El servicio cancela peticiones anteriores
 para no mostrar datos desactualizados. El 404 de la API que indica que
@@ -286,22 +288,42 @@ no sustituye verificar la aplicación Angular renderizada en el navegador.
 
 ## Base visual de Angular
 
-La demo ya presenta la estructura Mobile First con los recursos definitivos.
-Todavía está en construcción y no consume los signals del servicio desde
-la plantilla. El servicio conserva su consulta inicial independiente.
+La demo conserva el diseño Mobile First aprobado y consume los signals del
+servicio sin hacer peticiones HTTP desde los componentes.
 
 - `projects/demo-app/src/styles.css`: variables de diseño, fuentes y base global.
 - `tailwind.config.js`: utilidades de Tailwind vinculadas a los tokens.
-- `projects/demo-app/src/app/app.component.html`: encabezado, filtros
-  reutilizables, panel de resultados y pie.
+- `projects/demo-app/src/app/app.component.html`: encabezado, filtros,
+  panel de resultados, paginación, feedback y pie.
+- `projects/demo-app/src/app/app.component.ts`: obtiene RecursosService con
+  inject(), decide qué columnas mostrar y recibe los eventos de los controles.
+- `projects/demo-app/src/app/filas-tabla.ts`: adaptador de datos de la API a
+  FilaVista. Conserva el objeto original (`registro`) y prepara las miniaturas,
+  campos visibles y contadores para las celdas.
 - `projects/demo-app/src/app/app.component.css`: fondo y detalles de la demo.
 
-Abrir `http://localhost:4200` después de ejecutar `npm start`.
-Los selectores utilizan ui-select con estado estático local. El panel
-usa ui-card y proyecta ui-table con registros ilustrativos. No hay cambios
-en el servicio de la API. El control de prueba incluye ui-button para
-reiniciar los estados temporales.
+### Recorrido de los datos
 
+1. `app.config.ts` inicia la consulta de personajes.
+2. RecursosService recibe el JSON con HttpClient y actualiza sus signals.
+3. `filasTabla = computed(() => this.recursos.registros().map(prepararFila))`
+   transforma el resultado en filas; cada una conserva el objeto original.
+4. `[rows]="filasTabla()"` entrega esas filas a ui-table, mientras loading
+   y error se vinculan directamente a los signals del servicio.
+5. Al cambiar Resource/Status, ui-select emite selectionChange y la demo
+   llama al servicio, que reinicia la página y consulta los nuevos datos.
+6. Prev/Next, Retry y Reset filter utilizan ui-button y llaman al servicio
+   sin duplicar estado ni modificar los registros.
+
+Las imágenes de personajes proceden de la API, con dummy local de respaldo
+ante un fallo. Locations y Episodes utilizan sus dummies grises como se
+acordó. La aplicación todavía muestra una notificación de prueba al pulsar
+View/Delete; falta conectar esas acciones a sus diálogos.
+
+Abrir `http://localhost:4200` después de ejecutar `npm start`.
+Con el paquete compilado, `npm run test:integration` ejecuta cuatro pruebas
+de las clases reales de la demo y el servicio con respuestas controladas.
+No sustituye probar las pantallas en el navegador con acceso a Internet.
 
 ### Convenciones de implementación
 

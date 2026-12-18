@@ -11,10 +11,10 @@
   border-radius: var(--radio-lg, 16px);
   color: var(--color-texto, #1f2937);
   flex: 1 1 auto;
-  gap: var(--espacio-lg, 16px);
+  gap: var(--separacion-tarjeta, var(--espacio-lg, 16px));
   min-height: 0;
   min-width: 0;
-  padding: var(--espacio-md, 12px);
+  padding: var(--relleno-tarjeta, var(--espacio-md, 12px));
 }
 
 /* Elevaciones */
@@ -66,7 +66,7 @@
 }
 
 .titulo_tarjeta {
-  font-size: 1.5rem;
+  font-size: var(--tamano-titulo-tarjeta, 1.5rem);
   font-weight: 700;
   line-height: 1.25;
 }
@@ -89,17 +89,17 @@
 /* Adaptación Mobile First */
 @media (min-width: 1024px) {
   .tarjeta {
-    padding: 20px;
+    padding: var(--relleno-tarjeta, 20px);
   }
 
   .titulo_tarjeta {
-    font-size: 28px;
+    font-size: var(--tamano-titulo-tarjeta, 28px);
   }
 }
 
 @media (min-width: 1536px) {
   .tarjeta {
-    padding: var(--espacio-xl, 24px);
+    padding: var(--relleno-tarjeta, var(--espacio-xl, 24px));
   }
 }
 
@@ -120,5 +120,7 @@
   --color-secundario, --borde-acento, --radio-sm/lg, --alto-control,
   --espacio-xs/md/lg/xl. Ejemplo: --radio-lg -> border-radius de .tarjeta
   -> article de card.component.html. var() contiene valores de respaldo.
+  --relleno-tarjeta, --separacion-tarjeta y --tamano-titulo-tarjeta
+  son ajustes opcionales que el consumidor puede definir en ui-card.
   La librería no importa estilos ni imágenes de la demo.
 */

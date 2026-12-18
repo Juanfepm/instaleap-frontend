@@ -16,15 +16,15 @@
   </header>
 
   <main id="contenido" class="flex flex-col">
-    <!-- Selectores funcionales con opciones estáticas, sin consultar la API. -->
+    <!-- Los selectores leen el estado del servicio y le notifican cada cambio. -->
     <section id="filtros" aria-label="Resource filters" class="grid grid-cols-1 sm:grid-cols-2">
       <ui-select
         id="filtro-recurso"
         label="Resource"
         placeholder="Select resource"
         [options]="opcionesRecurso"
-        [(value)]="recursoSeleccionado"
-        (selectionChange)="cambiarRecurso()"
+        [value]="recursos.recurso()"
+        (selectionChange)="cambiarRecurso($event)"
       ></ui-select>
 
       <div id="filtro-estado" class="filtro">
@@ -32,14 +32,18 @@
           label="Status"
           placeholder="Select status"
           [options]="opcionesEstado"
-          [(value)]="estadoSeleccionado"
-          [disabled]="!permiteFiltroEstado()"
+          [value]="estadoSeleccionado()"
+          [disabled]="!recursos.permiteFiltroEstado()"
+          (selectionChange)="cambiarEstado($event)"
         ></ui-select>
-
-        @if (!permiteFiltroEstado()) {
-          <p id="motivo-filtro-estado" role="status">Status is only available for Characters.</p>
-        }
       </div>
+
+      @if (!recursos.permiteFiltroEstado()) {
+        <p id="motivo-filtro-estado" role="status">
+          <span class="nota_estado_completa">Status is only available for Characters.</span>
+          <span class="nota_estado_corta">Characters only</span>
+        </p>
+      }
     </section>
 
     <section id="resultados" [attr.aria-label]="tituloRecurso()" class="flex flex-col">
@@ -48,16 +52,16 @@
         elevation="outlined"
       >
         <!-- Solo este contenedor se desplaza; los filtros quedan fuera. -->
-        <div id="contenedor-tabla">
-          <details id="prueba-tabla">
-            <summary>Preview (sample data)</summary>
-            <ui-select
-              label="Preview state"
-              [options]="opcionesPrueba"
-              [(value)]="estadoPrueba"
-            ></ui-select>
-            <ui-button label="Reset preview" size="sm" variant="secondary" (clicked)="reiniciarPrueba()"></ui-button>
-          </details>
+        <div id="contenedor-tabla" #contenedorTabla tabindex="0" aria-label="Scrollable results">
+          <ui-table
+            id="tabla-recursos"
+            [columns]="columnasTabla()"
+            [rows]="filasTabla()"
+            [loading]="recursos.cargando()"
+            [errorMessage]="recursos.error()"
+            emptyMessage="No results found."
+            (actionTriggered)="registrarAccion($event)"
+          ></ui-table>
 
           <p id="ultima-accion" aria-live="polite">
             @if (ultimaAccion(); as evento) {
@@ -65,15 +69,41 @@
             }
           </p>
 
-          <ui-table
-            id="tabla-recursos"
-            [columns]="columnasTabla()"
-            [rows]="filasTabla()"
-            [loading]="cargandoTabla()"
-            [errorMessage]="errorTabla()"
-            emptyMessage="No results found."
-            (actionTriggered)="registrarAccion($event)"
-          ></ui-table>
+          <!-- La navegación aparece al final de los registros, dentro del scroll. -->
+          @if (recursos.error()) {
+            <div id="accion-error" class="flex justify-center">
+              <ui-button label="Retry" size="sm" (clicked)="reintentar()"></ui-button>
+            </div>
+          } @else if (recursos.sinResultados()) {
+            @if (recursos.filtroEstado() !== null) {
+              <div id="accion-vacio" class="flex justify-center">
+                <ui-button label="Reset filter" size="sm" variant="secondary" (clicked)="restablecerFiltro()"></ui-button>
+              </div>
+            }
+          } @else {
+            <nav id="paginacion" aria-label="Results pagination" class="flex items-center justify-center">
+              <ui-button
+                label="Prev"
+                variant="secondary"
+                size="sm"
+                [disabled]="recursos.cargando() || !recursos.paginacion()?.prev"
+                (clicked)="cambiarPagina(-1)"
+              ></ui-button>
+              <p id="pagina-actual" aria-live="polite">
+                Page {{ recursos.pagina() }}
+                @if (recursos.paginacion(); as informacion) {
+                  / {{ informacion.pages }}
+                }
+              </p>
+              <ui-button
+                label="Next"
+                variant="secondary"
+                size="sm"
+                [disabled]="recursos.cargando() || !recursos.paginacion()?.next"
+                (clicked)="cambiarPagina(1)"
+              ></ui-button>
+            </nav>
+          }
         </div>
       </ui-card>
     </section>
@@ -92,7 +122,8 @@
     <img
       class="miniatura"
       [class.dummy]="fila.tipoRecurso !== 'character'"
-      [src]="fila.imagen"
+      [src]="imagenFila(fila)"
+      (error)="registrarImagenFallida(fila)"
       alt=""
       loading="lazy"
     >
@@ -101,7 +132,7 @@
 </ng-template>
 
 <ng-template #celdaDetalles let-fila>
-  <dl class="detalles_celda flex flex-col">
+  <dl class="detalles_celda flex flex-col" [class.detalles_episodio]="fila.tipoRecurso === 'episode'">
     @for (detalle of fila.detalles; track detalle.etiqueta) {
       <div>
         <dt>{{ detalle.etiqueta }}</dt>
@@ -129,9 +160,11 @@
   Archivos de los que recibe estilos:
   app.component.css -> IDs: aplicacion, encabezado, titulo-principal,
   imagen-titulo, subtitulo, contenido, filtros, resultados,
-  contenedor-tabla, motivo-filtro-estado, prueba-tabla, ultima-accion, pie y enlace-api.
-  app.component.css -> .filtro, .celda_nombre, .miniatura, .dummy,
-  .detalles_celda y .estado_dato (plantillas de celdas proporcionadas por la demo).
+  contenedor-tabla, motivo-filtro-estado, paginacion, pagina-actual,
+  accion-error, accion-vacio, ultima-accion, pie y enlace-api.
+  app.component.css -> .filtro, .nota_estado_completa, .nota_estado_corta,
+  .celda_nombre, .miniatura, .dummy,
+  .detalles_celda, .detalles_episodio y .estado_dato (plantillas de celdas proporcionadas por la demo).
   ../styles.css -> fuente Inter, colores, medidas y estilo global.
   ../styles.css + ../../../../tailwind.config.js -> utilidades flex, flex-col,
   items-center, grid, grid-cols-1 y sm:grid-cols-2 de Tailwind.
@@ -146,19 +179,21 @@
   Angular sirve esa imagen mediante assets en ../../../../angular.json.
   ../../../ui-lib/src/public-api.ts -> CardComponent -> ui-card.
   card.component.html recibe title, subtitle y elevation como inputs, y
-  ng-content aloja los hijos de ui-card de esta plantilla (incluido
-  contenedor-tabla).
+  ng-content aloja contenedor-tabla, incluidas las acciones de la lista
+  proyectadas después de ui-table.
   card.component.css define el aspecto interno de todas las tarjetas.
   ../../../ui-lib/src/public-api.ts -> SelectComponent -> ui-select.
-  app.component.ts -> opcionesRecurso/opcionesEstado y signals locales.
-  [(value)] vincula esos signals con el model() de select.component.ts;
-  selectionChange de Resource -> cambiarRecurso() reinicia Status.
+  app.component.ts -> opcionesRecurso/opcionesEstado y RecursosService.
+  [value] recibe el signal del servicio; selectionChange -> cambiarRecurso()
+  o cambiarEstado() -> métodos del servicio -> HttpClient.
   ../../../ui-lib/src/public-api.ts -> TableComponent -> ui-table.
-  muestras-tabla.ts -> filasTabla() en app.component.ts; columnasTabla()
-  configura key/header y las plantillas celdaNombre, celdaDetalles y celdaEstado.
-  table.component.html recibe las filas y usa las plantillas de esta vista;
-  actionTriggered -> registrarAccion() -> ultimaAccion(). Las imágenes son
-  los dummies locales de ../assets/images, sin consultas de registros.
-  ButtonComponent -> ui-button del control temporal -> reiniciarPrueba().
-  No se reciben datos de recursos.service.ts en esta plantilla todavía.
+  recursos.service.ts -> registros() -> filas-tabla.ts (prepararFila)
+  -> filasTabla() en app.component.ts -> [rows] en ui-table.
+  columnasTabla() configura key/header y las plantillas de celda.
+  table.component.html usa esas plantillas; actionTriggered -> registrarAccion()
+  -> ultimaAccion(). Las fotos de personajes provienen de la API; los
+  dummies locales de ../assets/images son el respaldo y las otras miniaturas.
+  RecursosService.cargando()/error()/sinResultados() -> feedback de la tabla.
+  ButtonComponent -> ui-button de Retry, Reset filter, Prev y Next ->
+  métodos de app.component.ts que delegan al servicio.
 -->

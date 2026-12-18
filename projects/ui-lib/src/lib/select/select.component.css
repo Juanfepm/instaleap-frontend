@@ -32,10 +32,10 @@
   color: var(--color-texto, #1f2937);
   cursor: pointer;
   font-family: inherit;
-  font-size: 1rem;
+  font-size: var(--tamano-texto-selector, 1rem);
   font-weight: 500;
   min-height: var(--alto-control, 44px);
-  padding: var(--espacio-sm, 8px) 44px var(--espacio-sm, 8px) var(--espacio-lg, 16px);
+  padding: var(--espacio-sm, 8px) var(--relleno-flecha-selector, 44px) var(--espacio-sm, 8px) var(--espacio-lg, 16px);
   width: 100%;
 }
 
@@ -115,5 +115,7 @@
   --color-fondo/texto/primario/secundario/borde, --radio-sm/md,
   --borde-acento, --alto-control, --espacio-xs/sm/md/lg. Por ejemplo,
   --color-primario -> borde de .selector -> select nativo de la plantilla.
+  --tamano-texto-selector y --relleno-flecha-selector permiten ajustar
+  la densidad sin reducir el área interactiva.
   var() proporciona respaldos; no se importa ningún recurso de la demo.
 */

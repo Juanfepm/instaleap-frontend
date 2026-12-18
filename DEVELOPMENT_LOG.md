@@ -227,3 +227,48 @@ Los prompts iniciales autorizados y el resumen de las decisiones se encuentran e
 - Queda local para revisión. La próxima fase conecta el servicio de datos a
   los cuatro componentes y desarrolla el detalle y la confirmación. El
   mensaje del usuario aprobó continuar el plan; no se añadió otro prompt.
+
+## 17 de diciembre de 2026 - Integración de API y frontend
+
+- Tras el visto bueno de ui-table se creó el commit 154b523. El intento de
+  push automático falló por la autenticación del entorno, pero main y
+  origin/main se comprobaron sincronizados posteriormente.
+- AppComponent inyecta RecursosService; recurso, filtro, carga, error,
+  registros y paginación provienen del servicio. selectionChange delega
+  los cambios. Se sustituyeron muestras-tabla.ts y sus controles temporales
+  por filas-tabla.ts, que adapta cada resultado y conserva el JSON original.
+- Las fotos de Characters proceden de la API y usan un dummy si fallan.
+  Prev/Next, Retry y Reset filter reutilizan ui-button. Los filtros y los
+  controles de página permanecen fuera del scroll; al consultar se reinicia
+  su posición. No se cambió el servicio ni los contratos de ui-lib.
+- En navegador: los tres recursos y filtros reales, primera y segunda
+  páginas, imágenes y retorno a la primera página comprobados. Se observó
+  un fallo transitorio de Locations y se recuperó con Retry; se verificaron
+  los cinco skeletons durante la carga. Se revisaron los cuatro tamaños
+  pactados y se compactaron espacios en móviles de altura reducida.
+- Cuatro pruebas de integración con respuestas controladas pasaron. Cubren
+  adaptación, datos originales, navegación, vacío/error/reintento, selección
+  y respaldo visual; no necesitan conexión. El código usa las dependencias
+  existentes. Pasaron las 22 pruebas acumuladas, ngc --noEmit, Tailwind,
+  tokens e IDs únicos. build:lib terminó correctamente. La compilación de
+  producción de demo-app en el entorno de asistencia salió con código
+  -1073741819 (también con un worker) sin diagnóstico Angular; debe
+  verificarse el build completo desde la terminal del usuario. La vista
+  de desarrollo respondió correctamente con datos reales.
+- El usuario aprobó continuar el plan; no se añadió otra entrada al historial
+  de prompts. Los cambios de integración permanecen locales para revisión.
+  Pendientes: modal de detalle con todos los campos y confirmación de Delete.
+
+## 17 de diciembre de 2026 - Ajuste de espacio y paginación
+
+- PROMPT 012 autorizado. Reducir espacios verticales para recuperar filas
+  visibles; título centrado con subtítulo debajo. Los filtros quedan fijos.
+- El paginador se movió después del último registro, centrado dentro del
+  contenedor desplazable. Al navegar, el listado vuelve arriba y recibe foco.
+- Tokens CSS locales para densidad de tarjeta, selector y tabla; miniaturas
+  ajustadas a la altura y botones de 44 px conservados. Fecha de episodio
+  abreviada en móvil, sin modificar el registro original.
+- Verificación de tres recursos en siete resoluciones (320 × 568 hasta
+  1920 × 1080): al menos tres filas completas al entrar, sin desborde de la
+  página. Paginación comprobada, incluidos retorno al inicio y cambio de foco.
+- Las 22 pruebas y ngc --noEmit pasaron. Cambios locales para revisión.

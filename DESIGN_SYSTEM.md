@@ -1,6 +1,6 @@
 # Sistema de diseño — Rick & Morty Resource Explorer
 
-**Versión 1.2 · 17 de diciembre de 2026**
+**Versión 1.3 · 17 de diciembre de 2026**
 
 Este documento reúne las decisiones visuales de la demo de la prueba técnica de Instaleap. Es la referencia para programar la interfaz sin tener que recuperar la conversación. Los mockups orientan la apariencia; el PDF determina los requisitos funcionales. No es una modificación de los contratos de la librería.
 
@@ -89,10 +89,10 @@ El objetivo mínimo es 4.5:1 para texto normal. El verde oscuro, los colores dec
 
 | Elemento | Fuente | Tamaño móvil | Tamaño escritorio | Peso / altura de línea |
 | --- | --- | ---: | ---: | --- |
-| Título visual | Imagen original `resource-title.png` | ancho máx. 280 px | 320 px HD / 400 px Full HD | Altura automática |
+| Título visual | Imagen original `resource-title.png` | ancho máx. 224 px | 216 px HD / 300 px Full HD | Altura automática, centrado |
 | Título temático en texto (solo si hace falta) | Rubik Wet Paint | 24–28 px | 32–36 px | 400 / 1.2 |
-| Subtítulo Resource Explorer | Inter | 14 px | 16 px | 600 / 1.4 |
-| Títulos de sección | Inter | 22–24 px | 28 px | 700 / 1.25 |
+| Subtítulo Resource Explorer | Inter | 12 px (11 px en móvil bajo) | 14 px | 600, centrado debajo del logo |
+| Títulos de sección | Inter | 18-22 px | 24 px | 700 / 1.25 |
 | Título de diálogo | Inter | 20 px | 24 px | 700 / 1.3 |
 | Etiquetas, botones y datos | Inter | 16 px | 16 px | 500–600 / 1.5 |
 | Encabezados de tabla / texto secundario | Inter | 14 px | 14–16 px | 400–600 / 1.5 |
@@ -125,17 +125,17 @@ Trabajar con una escala de 4 px: `4, 8, 12, 16, 24, 32, 48`. Usar unidades relat
 | `--ancho-contenido` | 1200 px máximo |
 | `--ancho-dialogo` | 640 px máximo para detalle; 420 px para confirmación |
 
-**Espacios:** margen horizontal móvil de 16 px, separación entre filtros y resultados de 16 px (reducible en alturas pequeñas), entre campos de 10 px, etiqueta y campo de 8 px, entre acciones de 8 px, relleno de tarjeta móvil de 12 px. En escritorio, márgenes de 24-32 px y rellenos de 20 px en HD o 24 px en Full HD. La altura de fila se adapta a la imagen y al nombre: mínimo 104 px móvil, 100 px HD, 112 px Full HD. El nombre se coloca debajo de la imagen en móvil y al lado en escritorio. No forzar altura fija que recorte datos.
+**Espacios:** margen horizontal móvil de 16 px y de escritorio de 24–32 px. Separación vertical de 8 px (4 px con altura de hasta 650 px). Relleno de la tarjeta de resultados de 8 px en móvil y 12 px en escritorio. Altura mínima de fila de 100 px en móvil, 88 px HD y 104 px Full HD (96 px en móvil muy estrecho y bajo); puede crecer para evitar recortes. El nombre se coloca debajo de la imagen en móvil y al lado en escritorio. Los componentes reutilizables conservan sus valores por defecto; la demo ajusta su densidad con propiedades CSS locales.
 
 | Elemento | Móvil desde 360 px | HD (1280 × 720) | Full HD (1920 × 1080) |
 | --- | ---: | ---: | ---: |
-| Foto de personaje | 72 × 72 px | 88 × 88 px | 96 × 96 px |
-| Dummy planeta / bobina | 64 × 64 px | 72 × 72 px | 80 × 80 px |
+| Foto de personaje | 72 × 72 px | 76 × 76 px | 88 × 88 px |
+| Dummy planeta / bobina | 64 × 64 px | 64 × 64 px | 76 × 76 px |
 | Imagen de ficha de detalle | 104 × 104 px | 128 × 128 px | 144 × 144 px |
 | Botón de acción | 44 × 44 px | 44 × 44 px | 44 × 44 px |
 | Icono de acción | 22 × 22 px | 22 × 22 px | 22 × 22 px |
 
-Para móviles de 320–359 px, la foto se reduce a 64 px y el dummy a 56 px, sin ocultarlos. Las dimensiones de miniaturas se aplicarán al implementar ui-table. Los tokens globales de colores, espaciados, radios y tipografía ya están definidos en styles.css.
+Para móviles de 320–359 px o de altura hasta 780 px, la foto se reduce a 64 px y el dummy a 56 px; si coinciden ancho menor a 360 px y altura de hasta 650 px, ambos miden 52 px. Los tokens globales de colores, espaciados, radios y tipografía están definidos en styles.css. Las fechas de episodios se abrevian en móvil sin alterar la fecha original.
 
 **Formas:** bordes de acento verde, esquinas redondeadas uniformes; sombras suaves en paneles elevados. Las formas orgánicas se reservan para la ilustración de fondo, no para controles, columnas o cajas. Sin brillo intenso ni degradados que dificulten la lectura.
 
@@ -145,7 +145,7 @@ Tomar los breakpoints de Tailwind v3, sin crear una segunda escala:
 
 | Ancho | Distribución |
 | --- | --- |
-| Base: 320–639 px | Una columna, encabezado compacto, selectores apilados, tabla con nombre y foto/dummy, datos agrupados, acciones More y Delete, modal casi a todo el ancho. |
+| Base: 320–639 px | Una columna, encabezado compacto, selectores apilados (lado a lado con altura de hasta 780 px), tabla con nombre y foto/dummy, datos agrupados, acciones More y Delete, modal casi a todo el ancho. |
 | `sm`: desde 640 px | Aumentar márgenes a 24 px; si caben los dos selectores, colocarlos lado a lado. |
 | `md`: desde 768 px | Selectores en una fila y más espacio para los datos; mayor relleno de tarjeta. |
 | `lg`: desde 1024 px | Contenedor centrado, tabla más ancha y columnas complementarias según recurso. Modal centrado con ancho máximo. |
@@ -203,6 +203,15 @@ Al seleccionar More (móvil) o View (escritorio), esta ventana usa una `ui-card`
 
 Loading, empty y error son estados obligatorios de la tabla. La confirmación de eliminación también es obligatoria según la sección 4 del PDF (Feedback al usuario). Retry y Reset filter son mejoras de experiencia propuestas y se implementarán manteniendo los contratos del PDF. La API pública es de lectura: la acción Delete debe emitir `actionTriggered` con `{action:'delete', row}`; retirar el registro de la lista local tras confirmación es opcional. No se simulará un borrado en el servidor ni se prometerá persistencia. El mockup no determina por sí solo la semántica de los datos.
 
+**Navegación de resultados:** Prev y Next reutilizan ui-button (variante
+secondary, tamaño sm); el indicador de página queda entre ellos. Los
+controles se centran después del último registro, dentro de `#contenedor-tabla`;
+durante carga o en los límites de la colección se deshabilitan. Retry y
+Reset filter aparecen en su lugar cuando corresponde. Al cambiar de página,
+el listado vuelve al inicio y recibe el foco. En móviles de poca
+altura se compacta el encabezado y el espaciado de la tarjeta sin reducir
+los 44 px de las acciones.
+
 La prioridad visual del estado es carga → error → vacío → datos, sin mostrar dos resultados contradictorios. Las imágenes son referencias, no código; tamaños de controles, texto y bordes se ajustarán a los tokens.
 
 ## 8. Recursos gráficos estáticos
@@ -225,7 +234,7 @@ El montaje de estados `docs/mockups/mobile-states.png` no forma parte de los rec
 
 El fondo se sirve desde `assets/images/space-background.png` con color de respaldo `var(--color-fondo)`, tamaño `cover` y posición `center center` en móvil, `center top` en escritorio. En la revisión de la maquetación se prefirió centrarlo en móvil para evitar que el portal verde compita con el título. No repetir ni estirar la imagen. Se admite el recorte de la decoración periférica; la zona de lectura está despejada. Mantener paneles sólidos para que ilustración y contraste no compitan.
 
-La imagen de título usa `width: min(100%, 280px)`, `height: auto` y `display: block`; en HD ampliar a 320 px y en Full HD a 400 px. No recortar las letras. El texto Resource Explorer permanece en HTML, no en el PNG. Usar un encabezado semántico y alt="Rick & Morty" (evitar duplicar el nombre accesible si ya está en un h1).
+La imagen de título usa `width: 100%`, `height: auto` y ancho máximo de 224 px, 216 px en escritorio y 300 px en ventanas de al menos 1536 × 850 px. En altura de hasta 650 px el ancho máximo es 160 px en escritorio y 136 px en móvil; en móviles muy estrechos y bajos, 116 px. En móviles de altura de hasta 780 px usa 180 px salvo las excepciones anteriores. No recortar las letras. El texto Resource Explorer permanece en HTML debajo del logo, ambos centrados. Usar un encabezado semántico y alt="Rick & Morty" (evitar duplicar el nombre accesible si ya está en un h1).
 
 Los iconos de portal del encabezado o del estado vacío pueden representarse con formas CSS sencillas; no es necesario añadir otro archivo. Los de advertencia, ojo, tres puntos, papelera y controles se harán con iconografía simple accesible, diferenciada de la decoración.
 
@@ -261,7 +270,7 @@ La maqueta estructural [maquetacion.html](docs/mockups/maquetacion.html) contien
 
 La adaptación parte de 390 px y se amplía a HD (1280 × 720 px). En Full HD (1920 × 1080 px) se conserva el contenedor máximo, la jerarquía y el número de columnas; no se crea otra variante gráfica. La maqueta no modifica los estilos ni variables globales de Angular.
 
-En HD, el título se compacta a 320 px y el relleno del panel a 20 px para reservar espacio a las fotos de 88 px. En pantallas más grandes el título alcanza 400 px, las fotos 96 px y el relleno 24 px. Las fichas de detalle desplazan su contenido por dentro y mantienen las acciones de cierre accesibles.
+Los mockups de planeación conservan las medidas originales (320/400 px de título y 88/96 px de foto en HD/Full HD). La demo implementada usa las medidas compactas de las secciones 3–5 para mostrar más registros completos. Las fichas de detalle desplazan su contenido por dentro y mantienen las acciones de cierre accesibles.
 
 Las etiquetas y la atribución pueden llevar una pequeña superficie azul noche de respaldo para conservar contraste cuando coincidan con la decoración verde del fondo.
 

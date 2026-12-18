@@ -11,6 +11,7 @@
     "test:card": "node --test scripts/comprobar-tarjeta.mjs",
     "test:select": "node --test scripts/comprobar-selector.mjs",
     "test:table": "node --test scripts/comprobar-tabla.mjs",
+    "test:integration": "node --test scripts/comprobar-integracion.mjs",
     "test:api": "node scripts/comprobar-api.mjs",
     "test:api:real": "node scripts/comprobar-api.mjs --real"
   },

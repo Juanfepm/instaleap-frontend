@@ -16,7 +16,7 @@
 .tabla th,
 .tabla td {
   overflow-wrap: anywhere;
-  padding: var(--espacio-sm, 8px) var(--espacio-xs, 4px);
+  padding: var(--relleno-fila-y, var(--espacio-sm, 8px)) var(--espacio-xs, 4px);
   text-align: left;
   vertical-align: middle;
 }
@@ -32,7 +32,7 @@
 
 .tabla td {
   border-bottom: var(--borde-fino, 1px) solid var(--color-borde, #cbd5e1);
-  height: 104px;
+  height: var(--alto-fila-tabla, 104px);
 }
 
 .tabla tbody tr:last-child td {
@@ -152,7 +152,7 @@
 @media (min-width: 768px) {
   .tabla th,
   .tabla td {
-    padding: var(--espacio-md, 12px) var(--espacio-sm, 8px);
+    padding: var(--relleno-fila-y, var(--espacio-md, 12px)) var(--espacio-sm, 8px);
   }
 
   .tabla th[data-visibilidad='desktop'],
@@ -166,7 +166,7 @@
   }
 
   .tabla td {
-    height: 100px;
+    height: var(--alto-fila-tabla, 100px);
   }
 
   .tabla th:first-child {
@@ -190,7 +190,7 @@
 
 @media (min-width: 1536px) {
   .tabla td {
-    height: 112px;
+    height: var(--alto-fila-tabla, 112px);
   }
 }
 
@@ -212,5 +212,7 @@
   representación de los estados asíncronos del componente.
   ../../../../demo-app/src/styles.css -> tokens de color, radio, borde,
   espacio y alto-control usados mediante var() con respaldos independientes.
+  --alto-fila-tabla y --relleno-fila-y son personalizaciones opcionales
+  de la densidad del contenido; las filas crecen si lo necesitan.
   Ejemplo: --color-primario -> border-bottom de .tabla th de esta plantilla.
 */

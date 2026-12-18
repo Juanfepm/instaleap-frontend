@@ -358,3 +358,31 @@ DECISIONES
   próximos componentes.
 
 ========================================================================
+
+
+========================================================================
+PROMPT 012
+Fecha: 17/12/2026
+Estado de autorización: aprobado expresamente por el usuario.
+========================================================================
+
+PROMPT ORIGINAL
+
+Está bien pero debemos arreglar el diseño para la vista de pc y tal vez la de movil
+
+1. Al añadir más botones, la tabla ha perdido mucho tamaño por lo cual en la vista de pc solo se puede ver 1 fila y media, en la de movil se puede ver 2 filas y media, por lo cual me gustaría que tanto en pc como en movil se vean las 3 filas completas minimo
+2. Quitarle peso visuales a los alrededores como reducir un poco las margenes verticales y disminuir un poco la imagen del titulo
+3. Una esta imagen anexada como vista de como se vé en mi pc e intenta arreglar los puntos que te mencioné
+
+PROPÓSITO
+
+Ganar espacio para mostrar al menos tres registros sin perder los filtros.
+
+DECISIONES
+
+- Reducir márgenes verticales y rellenos, conservando las acciones de 44 px.
+- Centrar el logo y dejar Resource Explorer debajo, más pequeño.
+- Colocar Prev y Next centrados después del último registro, dentro del scroll.
+- Ajustar las miniaturas y los filtros según la altura disponible.
+
+========================================================================
