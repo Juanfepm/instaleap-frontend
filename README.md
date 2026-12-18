@@ -27,7 +27,7 @@ La aplicación se abre normalmente en `http://localhost:4200`. Para compilar amb
 - `DEVELOPMENT_LOG.md`: bitácora de desarrollo y uso de IA.
 - `DESIGN_SYSTEM.md`: paleta, tipografía, medidas, adaptación, mockups de estados y recursos gráficos de la demo.
 
-La capa de datos y los cuatro componentes obligatorios (`ui-button`, `ui-card`, `ui-select` y `ui-table`) están integrados en la demo. Se consultan los tres recursos, se filtran personajes y se recorren las páginas reales. Falta completar las ventanas de detalle y confirmación.
+La capa de datos y los cuatro componentes obligatorios (`ui-button`, `ui-card`, `ui-select` y `ui-table`) están integrados en la demo. Se consultan los tres recursos, se filtran personajes y se recorren las páginas reales. View abre una ficha completa; Delete pide confirmación y retira la fila solo de la lista local.
 
 ## Componentes de ui-lib
 
@@ -190,8 +190,10 @@ que no declara plantilla muestra su valor como texto. Cada key debe ser única.
 La demo utiliza `filas-tabla.ts` para transformar los registros reales de
 RecursosService en filas adaptadas a cada recurso. Cada fila conserva el
 registro original, incluidas las propiedades que no se muestran en la tabla.
-More/View y Delete notifican el evento; las ventanas de detalle y confirmación
-se implementarán en la siguiente fase.
+More/View abre el detalle con todos los campos del registro, incluidas las
+listas de relaciones y metadatos. Delete abre una confirmación; Cancel y
+Escape conservan el registro. La eliminación confirmada afecta únicamente
+la lista local de esta sesión: la API pública no admite borrar registros.
 
 Ejecutar `npm run build:lib` y `npm run test:table` para comprobar el contrato,
 lectura de celdas, precedencia de estados y eventos sin mutación de filas.
@@ -206,7 +208,7 @@ lectura de celdas, precedencia de estados y eventos sin mutación de filas.
 - [Fuentes locales y licencias](projects/demo-app/src/assets/fonts/README.md).
 - [Validación de alcance de la prueba](docs/VALIDACION_PRUEBA.md): requisitos verificados, planificados y pendientes.
 
-La vista móvil agrupa los datos relevantes sin ocultar la foto ni las acciones. More representa la acción View, que se conectará a la ficha de detalle. Los filtros permanecen visibles mientras se desplazan los registros. El prototipo está separado de Angular y sirve como referencia para la implementación.
+La vista móvil agrupa los datos relevantes sin ocultar la foto ni las acciones. More representa la acción View y abre la ficha de detalle. Los filtros permanecen visibles mientras se desplazan los registros. El prototipo está separado de Angular y sirve como referencia visual.
 
 
 ## Capa de datos de la demo
@@ -232,7 +234,7 @@ No hace falta instalar una base de datos ni crear un backend PHP, Python o Node.
 
 La API entrega hasta 20 registros por página, además de total, número de
 páginas y enlaces siguiente/anterior. El servicio conserva esa información,
-incluidos todos los campos de cada registro para la futura ficha de detalle.
+incluidos todos los campos de cada registro para la ficha de detalle.
 No descarga todos los recursos a la vez. Prev y Next se sitúan centrados
 después del último registro, dentro del scroll de la tabla. Al cambiar de
 página, el listado vuelve al inicio y conserva el filtro. Retry permite
@@ -317,8 +319,8 @@ servicio sin hacer peticiones HTTP desde los componentes.
 
 Las imágenes de personajes proceden de la API, con dummy local de respaldo
 ante un fallo. Locations y Episodes utilizan sus dummies grises como se
-acordó. La aplicación todavía muestra una notificación de prueba al pulsar
-View/Delete; falta conectar esas acciones a sus diálogos.
+acordó. Los diálogos se cierran con Escape, botón o fondo; conservan el foco
+durante su uso y lo devuelven al botón de origen o al listado.
 
 Abrir `http://localhost:4200` después de ejecutar `npm start`.
 Con el paquete compilado, `npm run test:integration` ejecuta cuatro pruebas

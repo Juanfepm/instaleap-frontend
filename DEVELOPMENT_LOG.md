@@ -272,3 +272,14 @@ Los prompts iniciales autorizados y el resumen de las decisiones se encuentran e
   1920 × 1080): al menos tres filas completas al entrar, sin desborde de la
   página. Paginación comprobada, incluidos retorno al inicio y cambio de foco.
 - Las 22 pruebas y ngc --noEmit pasaron. Cambios locales para revisión.
+
+## 17 de diciembre de 2026 - Detalle y confirmación
+
+- Se creó 42380a5 para la integración y el ajuste visual aprobados.
+- View/More abre ficha con todos los campos originales; Delete abre diálogo
+  de confirmación y retira el registro solo de la lista local.
+- Se verificó Cancel, Escape, foco al salir, listas largas con scroll interno
+  y vista de 390 × 740 px sin desborde. Pasaron cuatro pruebas dirigidas de
+  integración y la compilación de plantillas con ngc --noEmit.
+- La ficha utiliza ui-card proyectada dentro de un diálogo semántico. Se
+  agrupa en un commit separado para retomar el trabajo al día siguiente.

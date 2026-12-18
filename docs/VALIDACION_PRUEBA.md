@@ -52,9 +52,9 @@ contener llamadas HTTP ni lógica específica de la serie.
 | Estado manejado en un servicio con signals | Verificado | RecursosService gestiona datos, recurso, filtro, carga, error y paginación. La interfaz lee sus signals y delega las acciones sin duplicar estado. |
 | Mostrar los datos en una tabla genérica | Verificado en navegador | ui-table recibe filas derivadas de los registros reales de los tres recursos; conserva el registro JSON original y adapta las columnas. |
 | Paginación de los recursos | Verificado en navegador | Prev y Next se centran al final del listado desplazable, conservan el filtro, consultan otra página y devuelven el scroll al inicio. |
-| Ver un registro usando una Card | Planificado | Mockups y prototipo muestran modal de detalle; la app final deberá mostrar **todos** los campos, incluidas listas, URLs y metadatos. |
-| Emitir acción de eliminación con el registro | Parcial | La tabla emite delete con la fila completa; el evento se verificó en navegador. Falta el diálogo de confirmación. Retirar el registro del listado local es opcional, no es una eliminación remota. |
-| Feedback de carga, vacío, error y confirmación | Parcial | Carga y error reales comprobados en navegador; vacío y Reset filter comprobados con respuestas controladas. Falta confirmación de eliminación. |
+| Ver un registro usando una Card | Verificado funcionalmente | View abre ui-card dentro del diálogo con todos los campos, incluidas listas, URLs y metadatos. |
+| Emitir acción de eliminación con el registro | Verificado funcionalmente | La tabla emite delete con la fila completa; el diálogo permite Cancel o Delete. Al confirmar se retira solo de la lista local. |
+| Feedback de carga, vacío, error y confirmación | Verificado funcionalmente | Carga y error reales; vacío y Reset filter con respuestas controladas; confirmación probada en navegador y en prueba dirigida. |
 
 ## 4. Cierre de planeación visual
 
@@ -87,10 +87,10 @@ contener llamadas HTTP ni lógica específica de la serie.
 | README con instrucciones de instalación y ejecución | Verificado | Instrucciones básicas y enlaces de planeación; actualizar al finalizar. |
 | README con explicación de arquitectura y uso de componentes | Verificado | README describe arquitectura, contratos de los cuatro componentes y recorrido de datos; actualizar al finalizar los diálogos. |
 | JSDoc de APIs públicas | Pendiente | Parámetros y comportamiento de componentes, tipos y métodos públicos. |
-| Uso de IA y decisiones | Verificado hasta esta fase | `PROMPT_HISTORY.txt` (prompts aprobados 001–011) y `DEVELOPMENT_LOG.md`; seguir registrando únicamente prompts autorizados. |
-| Repositorio remoto con código y entregables | Parcial | Commit aprobado 154b523 de ui-table sincronizado con origin/main. Integración local para revisión. |
+| Uso de IA y decisiones | Verificado hasta esta fase | `PROMPT_HISTORY.txt` (prompts aprobados 001-012) y `DEVELOPMENT_LOG.md`; seguir registrando únicamente prompts autorizados. |
+| Repositorio remoto con código y entregables | Parcial | Integración y diálogos tienen commits locales separados; el push queda pendiente. |
 | Video de explicación/demostración | Pendiente | Grabar solo cuando funcione la demo y el candidato pueda explicar la arquitectura. |
-| Pruebas de la librería y validación de integración | Parcial | Pruebas de lógica de Button, Card, Select y Table y servicio de datos. Falta verificar integración real, detalle, confirmación y accesibilidad visual. Las mejoras opcionales no sustituyen lo obligatorio. |
+| Pruebas de la librería y validación de integración | Parcial | Integración real, detalle y confirmación verificados. Pendientes revisión de zoom y compilación final de producción en la terminal local. |
 
 ## Conclusión
 
@@ -130,7 +130,7 @@ documentar la entrega completa.
 | Estructura semántica Mobile First | Verificado en código | app.component.html con IDs únicos, labels y contenedor de resultados independiente. |
 | Aplicación standalone / OnPush | Verificado | Se conserva AppComponent con plantilla y CSS separados; el compilador Angular acepta la plantilla y TypeScript. |
 | Selectores, Card, Button y Table de ui-lib | Verificado en código | Los cuatro componentes están implementados; Card proyecta Table, los filtros usan Select y Button permite reiniciar la prueba. |
-| Datos en el frontend | Verificado | La interfaz consume los signals del servicio y muestra los tres recursos reales; quedan pendientes las ventanas de detalle y confirmación. |
+| Datos en el frontend | Verificado | La interfaz consume los signals del servicio, muestra los tres recursos reales y presenta detalle y confirmación. |
 | Visualización en navegador | Verificado con datos reales | Tabla, filtros y paginación revisados a 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080 px. |
 
 La adaptación se verificó en el CSS generado para los breakpoints de
@@ -299,3 +299,15 @@ No se observó desborde horizontal de la página. Las filas con contenido
 largo pueden crecer para no recortar información. Pasaron las 22 pruebas
 acumuladas y la comprobación de plantillas con ngc --noEmit. La compilación
 de producción completa sigue pendiente de comprobar en la terminal local.
+
+## 15. Ficha y confirmación
+
+- View/More muestra el objeto original completo, incluidas referencias,
+  listas, URL y fecha de creación. El contenido largo desplaza el interior
+  del diálogo; en 390 × 740 px se verificó sin desborde horizontal.
+- Delete solicita confirmación; Cancel y Escape dejan intacta la lista.
+  Confirmar elimina solo de la vista local durante la sesión. Se comprobó
+  que la primera fila siguiente ocupa su lugar y el servicio mantiene el
+  registro original. Al cerrar vuelve el foco al control anterior o a la lista.
+- Pasaron las cuatro pruebas dirigidas de integración y ngc --noEmit. No se
+  reejecutaron todas las pruebas de componentes porque no cambiaron.

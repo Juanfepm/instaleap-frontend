@@ -1,5 +1,6 @@
 import '@angular/compiler';
 import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
+import { DOCUMENT } from '@angular/common';
 import { Injector, runInInjectionContext } from '@angular/core';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -64,7 +65,7 @@ function prepararPrueba(t) {
       return respuesta;
     },
   });
-  const inyector = Injector.create({ providers: [RecursosService, { provide: HttpClient, useValue: http }] });
+  const inyector = Injector.create({ providers: [RecursosService, { provide: HttpClient, useValue: http }, { provide: DOCUMENT, useValue: { activeElement: null } }] });
   t.after(() => inyector.destroy());
   const servicio = inyector.get(RecursosService);
   const vista = runInInjectionContext(inyector, () => new AppComponent());
@@ -118,9 +119,15 @@ test('la vista obtiene registros y delega navegación y filtros al servicio', (t
   responder([ubicacion]);
   assert.equal(vista.tituloRecurso(), 'Locations');
   assert.equal(vista.filasTabla()[0].residentes, 2);
+  vista.registrarAccion({ action: 'view', row: vista.filasTabla()[0] });
+  assert.deepEqual(vista.camposDetalle().find(campo => campo.etiqueta === 'Residents')?.valor, ubicacion.residents);
+  vista.cerrarDialogo();
   vista.cambiarRecurso({ label: 'Episodes', value: 'episode' });
   responder([episodio]);
   assert.equal(vista.filasTabla()[0].episodio, 'S01E01');
+  vista.registrarAccion({ action: 'view', row: vista.filasTabla()[0] });
+  assert.deepEqual(vista.camposDetalle().find(campo => campo.etiqueta === 'Characters')?.valor, episodio.characters);
+  vista.cerrarDialogo();
 });
 
 test('distingue el error del resultado vacío, reintenta y restablece filtro', (t) => {
@@ -141,17 +148,29 @@ test('distingue el error del resultado vacío, reintenta y restablece filtro', (
   assert.equal(vista.filasTabla().length, 1);
 });
 
-test('la acción conserva todos los datos y el respaldo de foto no altera el JSON', (t) => {
+test('View conserva todos los datos y Delete requiere confirmación local', (t) => {
   const { vista, servicio, responder } = prepararPrueba(t);
   servicio.cargarRecursos();
   responder([personaje]);
   const fila = vista.filasTabla()[0];
   const evento = { action: 'view', row: fila };
   vista.registrarAccion(evento);
-  assert.equal(vista.ultimaAccion().row.registro, personaje);
+  assert.equal(vista.dialogo()?.row.registro, personaje);
+  assert.equal(vista.camposDetalle().find(campo => campo.etiqueta === 'Episodes')?.valor.length, 2);
   assert.equal(vista.imagenFila(fila), personaje.image);
   vista.registrarImagenFallida(fila);
   assert.equal(vista.imagenFila(fila), IMAGEN_PERSONAJE);
   assert.equal(personaje.image, fila.imagen);
   assert.equal(vista.filasTabla().length, 1);
+  vista.cerrarDialogo();
+  assert.equal(vista.filasTabla().length, 1);
+  vista.registrarAccion({ action: 'delete', row: fila });
+  assert.equal(vista.filasTabla().length, 1);
+  vista.cerrarDialogo();
+  assert.equal(vista.filasTabla().length, 1);
+  vista.registrarAccion({ action: 'delete', row: fila });
+  vista.confirmarEliminacion();
+  assert.equal(vista.filasTabla().length, 0);
+  assert.equal(servicio.registros().length, 1);
+  assert.equal(vista.ultimaAccion()?.row.nombre, personaje.name);
 });

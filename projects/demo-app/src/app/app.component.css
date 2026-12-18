@@ -222,6 +222,115 @@
   background-color: var(--color-dead);
 }
 
+/* Diálogos de ficha y confirmación. */
+#fondo-dialogo {
+  background: var(--color-overlay);
+  inset: 0;
+  padding: var(--espacio-lg);
+  position: fixed;
+  z-index: 10;
+}
+
+#panel-dialogo {
+  background: var(--color-panel);
+  border: var(--borde-acento) solid var(--color-primario);
+  border-radius: var(--radio-lg);
+  color: var(--color-texto);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-md);
+  max-height: 85dvh;
+  max-width: 640px;
+  min-width: 0;
+  overflow: hidden;
+  padding: var(--espacio-lg);
+  width: 100%;
+}
+
+#panel-dialogo:has(ui-card) {
+  padding: 0;
+  position: relative;
+}
+
+#panel-dialogo ui-card {
+  --relleno-tarjeta: var(--espacio-lg);
+  --separacion-tarjeta: var(--espacio-md);
+  padding-right: 48px;
+}
+
+#panel-dialogo:has(#titulo-eliminar) {
+  max-width: 420px;
+}
+
+#panel-dialogo h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cerrar_dialogo {
+  border: var(--borde-fino) solid var(--color-secundario);
+  border-radius: var(--radio-md);
+  flex-shrink: 0;
+  font-size: 1.5rem;
+  height: var(--alto-control);
+  position: absolute;
+  right: var(--espacio-sm);
+  top: var(--espacio-sm);
+  width: var(--alto-control);
+  z-index: 1;
+}
+
+.contenido_dialogo {
+  min-height: 0;
+  overflow: auto;
+}
+
+.imagen_detalle {
+  border-radius: var(--radio-sm);
+  height: 104px;
+  margin-bottom: var(--espacio-md);
+  object-fit: contain;
+  width: 104px;
+}
+
+.campos_detalle {
+  display: grid;
+  gap: var(--espacio-md);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.campo_detalle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.campo_detalle dt {
+  color: var(--color-hielo);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.campo_detalle dd {
+  margin-top: var(--espacio-xs);
+}
+
+.lista_relaciones {
+  max-height: 160px;
+  overflow: auto;
+  padding-left: var(--espacio-lg);
+}
+
+.lista_relaciones li {
+  list-style: disc;
+}
+
+.acciones_dialogo {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: var(--espacio-sm);
+}
+
 /* Pie de página */
 #pie {
   color: var(--color-hielo);
@@ -281,6 +390,14 @@
 }
 
 @media (min-width: 768px) {
+  .campos_detalle {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .imagen_detalle {
+    height: 128px;
+    width: 128px;
+  }
   #imagen-titulo {
     max-width: 216px;
   }
@@ -505,7 +622,9 @@
   #paginacion, #pagina-actual, #accion-error y #accion-vacio -> navegación
   y recuperación al final del contenedor de scroll;
   ui-button recibe su estilo de ../../../ui-lib/src/lib/button/button.component.css.
-  #ultima-accion -> respuesta temporal de las acciones de tabla.
+  #ultima-accion -> confirmación de eliminación local.
+  #fondo-dialogo, #panel-dialogo, .contenido_dialogo, .campos_detalle
+  y .acciones_dialogo -> ficha View y confirmación Delete de app.component.html.
   .celda_nombre, .miniatura, .dummy, .detalles_celda, .detalles_episodio
   y .estado_dato ->
   plantillas celdaNombre/celdaDetalles/celdaEstado de app.component.html,
