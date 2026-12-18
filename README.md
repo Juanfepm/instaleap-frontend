@@ -4,19 +4,102 @@ Prueba técnica para el rol de aprendiz frontend. El workspace contiene una libr
 
 ## Configuración inicial
 
-- Angular 21, TypeScript en modo estricto y Tailwind CSS 3.
-- Node.js compatible con Angular 21 (por ejemplo, versión 24).
-- Dependencias locales: no es necesario instalar Angular CLI globalmente.
+### 1. Requisitos previos
 
-Desde la raíz del proyecto:
+- Git para clonar el repositorio.
+- Node.js 24 (recomendado). El proyecto también admite Node.js 20 desde la
+  versión 20.19 y Node.js 22 desde la versión 22.12, según `package.json`.
+- npm, incluido con Node.js.
+- Conexión a Internet para instalar las dependencias, consultar la API pública
+  de Rick and Morty y cargar las imágenes de los personajes.
+
+El proyecto utiliza Angular 21, TypeScript en modo estricto y Tailwind CSS 3.
+Estas dependencias se instalan localmente con npm. No es necesario instalar
+Angular CLI de forma global, configurar variables de entorno, conseguir claves
+de API, levantar un backend adicional ni configurar una base de datos.
+
+Para comprobar que las herramientas están instaladas, ejecutar en una terminal:
+
+```sh
+git --version
+node --version
+npm --version
+```
+
+### 2. Clonar el repositorio
+
+Abrir una terminal en la carpeta donde se desea guardar el proyecto y ejecutar:
+
+```sh
+git clone https://github.com/Juanfepm/instaleap-frontend.git
+cd instaleap-frontend
+```
+
+Si el repositorio ya está descargado, basta con abrir su carpeta raíz (la que
+contiene `package.json` y `angular.json`). También se puede abrir desde Visual
+Studio Code y utilizar su terminal integrada para los pasos siguientes.
+
+### 3. Instalar las dependencias
 
 ```sh
 npm install
+```
+
+Esperar a que termine la instalación. Como alternativa para una instalación
+limpia con las versiones registradas en `package-lock.json`, usar `npm ci`
+en lugar de `npm install`.
+
+### 4. Compilar la librería de componentes
+
+```sh
 npm run build:lib
+```
+
+Este paso es necesario antes de iniciar la demo: genera el paquete `ui-lib` en
+`dist/ui-lib`, del que la aplicación importa los cuatro componentes mediante
+su API pública.
+
+### 5. Iniciar la aplicación
+
+```sh
 npm start
 ```
 
-La aplicación se abre normalmente en `http://localhost:4200`. Para compilar ambos proyectos, ejecutar `npm run build`. Mientras se desarrolla la librería, `npm run watch:lib` reconstruye sus cambios.
+Esperar a que Angular termine la compilación y muestre la dirección local en
+la terminal. Abrir [http://localhost:4200](http://localhost:4200) en el
+navegador. Mantener la terminal abierta mientras se utiliza la aplicación;
+para detener el servidor, presionar `Ctrl+C`.
+
+Al ingresar se muestra el listado de Characters. Desde los selectores se puede
+cambiar entre Characters, Locations y Episodes, y filtrar los personajes por
+estado. La paginación permite recorrer los resultados de la API; View (More
+en móvil) abre el detalle y Delete solicita confirmación antes de retirar un
+registro de la lista local, sin modificar la API externa.
+
+### 6. Otros comandos útiles
+
+| Comando | Función |
+| --- | --- |
+| `npm run build` | Compila la librería y la demo para generar sus archivos de distribución. |
+| `npm run watch:lib` | Reconstruye la librería al editar sus archivos. Ejecutarlo en otra terminal si se está desarrollando la librería. |
+| `npm run test:integration` | Comprueba la integración con respuestas controladas, después de compilar la librería. |
+| `npm run test:api` | Comprueba el servicio HTTP con respuestas controladas. |
+| `npm run test:api:real` | Comprueba el servicio con consultas a la API pública; requiere conexión a Internet. |
+
+La compilación completa genera `dist/ui-lib` y `dist/demo-app`. No es
+necesario ejecutarla para abrir la demo en modo de desarrollo si ya se
+realizó `npm run build:lib`.
+
+### Solución de problemas frecuentes
+
+- Si npm no reconoce un comando, comprobar que Node.js y npm estén instalados
+  y que la terminal esté ubicada en la raíz del repositorio.
+- Si Angular no encuentra `ui-lib`, ejecutar `npm run build:lib` antes de
+  volver a iniciar la aplicación.
+- Si el puerto 4200 está ocupado, detener el servidor anterior o ejecutar
+  `npm start -- --port 4201` y abrir `http://localhost:4201`.
+- Si no se muestran datos, comprobar la conexión con la API pública y usar
+  el botón Retry de la aplicación.
 
 ## Arquitectura
 
