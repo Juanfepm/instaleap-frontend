@@ -1,0 +1,216 @@
+:host {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+.tabla {
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--color-texto, #1f2937);
+  font-size: 0.875rem;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.tabla th,
+.tabla td {
+  overflow-wrap: anywhere;
+  padding: var(--espacio-sm, 8px) var(--espacio-xs, 4px);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabla th {
+  background-color: var(--color-fondo, #f1f5f9);
+  border-bottom: var(--borde-acento, 2px) solid var(--color-primario, #2563eb);
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.tabla td {
+  border-bottom: var(--borde-fino, 1px) solid var(--color-borde, #cbd5e1);
+  height: 104px;
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabla th[data-visibilidad='desktop'],
+.tabla td[data-visibilidad='desktop'] {
+  display: none;
+}
+
+.tabla .columna_acciones {
+  text-align: center;
+  width: 104px;
+}
+
+.acciones_tabla {
+  gap: var(--espacio-sm, 8px);
+}
+
+.accion_tabla {
+  background-color: transparent;
+  border: var(--borde-acento, 2px) solid currentColor;
+  border-radius: var(--radio-md, 12px);
+  cursor: pointer;
+  font-size: 0.625rem;
+  font-weight: 600;
+  height: var(--alto-control, 44px);
+  line-height: 1;
+  padding: 0;
+  width: var(--alto-control, 44px);
+}
+
+.accion_tabla svg {
+  height: 22px;
+  width: 22px;
+}
+
+.accion_tabla.ver {
+  color: var(--color-secundario, #0369a1);
+}
+
+.accion_tabla.eliminar {
+  color: var(--color-peligro, #b91c1c);
+}
+
+.accion_tabla:focus-visible {
+  outline: 2px solid var(--color-texto, #1f2937);
+  outline-offset: 1px;
+}
+
+.accion_tabla:hover {
+  background-color: var(--color-fondo, #f1f5f9);
+}
+
+.icono_ver,
+.texto_ver {
+  display: none;
+}
+
+/* Estados de la tabla */
+.skeleton {
+  animation: pulso 1.4s ease-in-out infinite alternate;
+  background-color: var(--color-skeleton, #cbd5e1);
+  border-radius: var(--radio-sm, 8px);
+  display: block;
+  height: 32px;
+  width: 100%;
+}
+
+.fila_carga td:first-child .skeleton {
+  height: 64px;
+}
+
+.mensaje_tabla,
+.estado_tabla {
+  color: var(--color-texto-secundario, #475569);
+  padding: var(--espacio-lg, 16px);
+  text-align: center;
+}
+
+.estado_tabla {
+  align-content: center;
+  display: grid;
+  gap: var(--espacio-md, 12px);
+  justify-items: center;
+  min-height: 144px;
+  overflow-wrap: anywhere;
+}
+
+.estado_error {
+  color: var(--color-peligro, #b91c1c);
+}
+
+.icono_error {
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  display: grid;
+  font-size: 1.25rem;
+  font-weight: 700;
+  height: 36px;
+  place-items: center;
+  width: 36px;
+}
+
+@keyframes pulso {
+  from { opacity: 0.65; }
+  to { opacity: 0.95; }
+}
+
+@media (max-width: 359px) {
+  .tabla .columna_acciones {
+    width: 60px;
+  }
+}
+
+@media (min-width: 768px) {
+  .tabla th,
+  .tabla td {
+    padding: var(--espacio-md, 12px) var(--espacio-sm, 8px);
+  }
+
+  .tabla th[data-visibilidad='desktop'],
+  .tabla td[data-visibilidad='desktop'] {
+    display: table-cell;
+  }
+
+  .tabla th[data-visibilidad='mobile'],
+  .tabla td[data-visibilidad='mobile'] {
+    display: none;
+  }
+
+  .tabla td {
+    height: 100px;
+  }
+
+  .tabla th:first-child {
+    width: 28%;
+  }
+
+  .tabla .columna_acciones {
+    width: 116px;
+  }
+
+  .icono_mas,
+  .texto_mas {
+    display: none;
+  }
+
+  .icono_ver,
+  .texto_ver {
+    display: block;
+  }
+}
+
+@media (min-width: 1536px) {
+  .tabla td {
+    height: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/*
+  CONEXIONES DE ESTOS ESTILOS
+
+  table.component.ts -> styleUrl carga este CSS. table.component.html ->
+  .tabla, th, td y data-visibilidad organizan las columnas; th conserva
+  la cabecera fija dentro del contenedor de scroll que define el consumidor.
+  .columna_acciones, .acciones_tabla, .accion_tabla, .ver y .eliminar ->
+  botones de cada fila; .icono_mas/.icono_ver y textos cambian por resolución.
+  .skeleton, .mensaje_tabla, .estado_tabla, .estado_error, .icono_error ->
+  representación de los estados asíncronos del componente.
+  ../../../../demo-app/src/styles.css -> tokens de color, radio, borde,
+  espacio y alto-control usados mediante var() con respaldos independientes.
+  Ejemplo: --color-primario -> border-bottom de .tabla th de esta plantilla.
+*/

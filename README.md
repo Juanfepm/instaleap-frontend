@@ -27,7 +27,7 @@ La aplicación se abre normalmente en `http://localhost:4200`. Para compilar amb
 - `DEVELOPMENT_LOG.md`: bitácora de desarrollo y uso de IA.
 - `DESIGN_SYSTEM.md`: paleta, tipografía, medidas, adaptación, mockups de estados y recursos gráficos de la demo.
 
-La capa de datos ya está implementada y probada de forma aislada. `ui-button`, `ui-card` y `ui-select` están implementados; Table y la conexión de la interfaz con el servicio se desarrollarán en las siguientes fases.
+La capa de datos ya está implementada y probada de forma aislada. Los cuatro componentes obligatorios (`ui-button`, `ui-card`, `ui-select` y `ui-table`) están implementados. Falta conectar la tabla y los filtros al servicio y completar las acciones de detalle y confirmación.
 
 ## Componentes de ui-lib
 
@@ -61,8 +61,8 @@ el paquete compilado en otro proyecto con Tailwind, se debe incluir su
 bundle en las rutas de escaneo (o generar las utilidades equivalentes).
 Los colores y las medidas tienen valores de respaldo en el CSS del botón.
 
-La muestra temporal de la demo presenta las variantes, tamaños y estados,
-y cuenta los clics válidos. Se retirará al integrar las acciones reales.
+La muestra temporal de variantes, tamaños y estados se retiró al incorporar
+la tabla; `ui-button` se usa en Reset preview y se reutilizará en las acciones reales.
 
 Para comprobar el contrato y la lógica del botón compilado, ejecutar
 `npm run build:lib` seguido de `npm run test:button`. La prueba usa Node
@@ -100,9 +100,9 @@ al componente consumidor; por eso `cerrar()` se define fuera de la librería.
 La tarjeta no conoce los datos ni impone un desplazamiento propio.
 La demo aporta los tokens CSS y decide qué sección puede desplazarse.
 
-La tarjeta outlined es el panel de resultados real. Dentro contiene
-ejemplos temporales flat y raised, y permite probar los encabezados y un
-botón proyectado sin acceder a la API. Ejecutar `npm run build:lib` y
+La tarjeta outlined es el panel de resultados real. Ahora proyecta la tabla
+y las pruebas de estados; los ejemplos de flat y raised se retiraron tras
+validar el componente. Ejecutar `npm run build:lib` y
 `npm run test:card` para comprobar el contrato, los valores iniciales,
 el evento y el punto de proyección del componente compilado.
 
@@ -145,6 +145,56 @@ cambiar de selección; la integración del servicio será una fase posterior.
 Ejecutar `npm run build:lib` y `npm run test:select` para comprobar contrato,
 model, eventos, bloqueo y cambios en la lista de opciones. Las pruebas usan
 signals simulados, sin DOM ni nuevas dependencias.
+
+### `ui-table`
+
+Tabla HTML reutilizable, standalone y OnPush, con un tipo genérico `T`
+para los registros. No conoce la API ni modifica sus filas.
+
+| Entrada | Tipo | Valor inicial |
+| --- | --- | --- |
+| `columns` | `TableColumn<T>[]` (`key` y `header`) | `[]` |
+| `rows` | `T[]` | `[]` |
+| `loading` | `boolean` | `false` |
+| `emptyMessage` | `string` | `No results found.` |
+| `errorMessage` | `string \| null` | `null` |
+
+**Salida:** `actionTriggered` emite `{ action: 'view' | 'delete', row: T }`.
+La tabla decide cómo representar los cuatro estados, con prioridad carga,
+error, vacío y resultados; las acciones solo están disponibles con datos.
+
+```typescript
+interface Producto {
+  nombre: string;
+  cantidad: number;
+}
+
+readonly columnas: TableColumn<Producto>[] = [
+  { key: 'nombre', header: 'Name' },
+  { key: 'cantidad', header: 'Quantity' },
+];
+readonly filas: Producto[] = [{ nombre: 'Cable', cantidad: 4 }];
+```
+
+```html
+<ui-table [columns]="columnas" [rows]="filas" (actionTriggered)="registrarAccion($event)"></ui-table>
+```
+
+`key` identifica la propiedad de cada objeto y `header` el encabezado.
+La tabla genera las filas y celdas mediante `@for`. Las columnas admiten
+dos propiedades opcionales: `visibility` (`mobile` o `desktop`) y `template`
+(`TemplateRef` con la fila como contexto). Esto permite renderizar imágenes
+y detalles desde la demo sin acoplar la librería a un dominio. Una columna
+que no declara plantilla muestra su valor como texto. Cada key debe ser única.
+
+La demo utiliza `muestras-tabla.ts` con datos ilustrativos locales y dummies;
+los filtros cambian las columnas y filtran los registros de muestra. En
+Table state preview se pueden simular carga, vacío y error y volver a Results.
+More/View y Delete solo notifican el evento durante esta fase. La confirmación,
+fichas de detalle y datos de la API se conectarán en la siguiente etapa.
+
+Ejecutar `npm run build:lib` y `npm run test:table` para comprobar el contrato,
+lectura de celdas, precedencia de estados y eventos sin mutación de filas.
 
 ## Planeación visual
 
@@ -247,9 +297,10 @@ la plantilla. El servicio conserva su consulta inicial independiente.
 - `projects/demo-app/src/app/app.component.css`: fondo y detalles de la demo.
 
 Abrir `http://localhost:4200` después de ejecutar `npm start`.
-Los selectores ya utilizan ui-select con estado estático local. El panel
-usa ui-card y, por ahora, proyecta ejemplos de los tres componentes en
-lugar de ui-table. No hay cambios en el servicio de la API.
+Los selectores utilizan ui-select con estado estático local. El panel
+usa ui-card y proyecta ui-table con registros ilustrativos. No hay cambios
+en el servicio de la API. El control de prueba incluye ui-button para
+reiniciar los estados temporales.
 
 
 ### Convenciones de implementación

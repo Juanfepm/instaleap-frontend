@@ -1,0 +1,108 @@
+@if (estadoTabla() === 'loading') {
+  <p class="mensaje_tabla" role="status">Loading results...</p>
+}
+
+<table class="tabla" [attr.aria-busy]="loading() ? 'true' : null">
+  <thead>
+    <tr>
+      @for (columna of columns(); track columna.key) {
+        <th scope="col" [attr.data-visibilidad]="columna.visibility">{{ columna.header }}</th>
+      }
+      <th scope="col" class="columna_acciones">Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    @if (estadoTabla() === 'loading') {
+      @for (filaCarga of filasCarga; track filaCarga) {
+        <tr class="fila_carga" aria-hidden="true">
+          @for (columna of columns(); track columna.key) {
+            <td [attr.data-visibilidad]="columna.visibility">
+              <span class="skeleton"></span>
+            </td>
+          }
+          <td><span class="skeleton"></span></td>
+        </tr>
+      }
+    } @else if (estadoTabla() === 'ready') {
+      @for (fila of rows(); track fila; let indice = $index) {
+        <tr>
+          @for (columna of columns(); track columna.key) {
+            <td [attr.data-visibilidad]="columna.visibility">
+              @if (columna.template; as plantilla) {
+                <ng-container [ngTemplateOutlet]="plantilla" [ngTemplateOutletContext]="{ $implicit: fila }"></ng-container>
+              } @else {
+                {{ mostrarCelda(fila, columna) }}
+              }
+            </td>
+          }
+
+          <td class="columna_acciones">
+            <div class="acciones_tabla flex flex-wrap justify-center">
+              <button
+                type="button"
+                class="accion_tabla ver flex flex-col items-center justify-center"
+                [attr.aria-label]="'View row ' + (indice + 1)"
+                (click)="ejecutarAccion('view', fila)"
+              >
+                <svg class="icono_mas" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                  <circle cx="5" cy="12" r="2"></circle>
+                  <circle cx="12" cy="12" r="2"></circle>
+                  <circle cx="19" cy="12" r="2"></circle>
+                </svg>
+                <svg class="icono_ver" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span class="texto_mas">More</span>
+                <span class="texto_ver">View</span>
+              </button>
+
+              <button
+                type="button"
+                class="accion_tabla eliminar flex flex-col items-center justify-center"
+                [attr.aria-label]="'Delete row ' + (indice + 1)"
+                (click)="ejecutarAccion('delete', fila)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"></path>
+                </svg>
+                <span>Delete</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>
+
+@switch (estadoTabla()) {
+  @case ('empty') {
+    <div class="estado_tabla" role="status">
+      <p>{{ emptyMessage() }}</p>
+    </div>
+  }
+  @case ('error') {
+    <div class="estado_tabla estado_error" role="alert">
+      <span class="icono_error" aria-hidden="true">!</span>
+      <p>{{ errorMessage() || 'Unable to load results.' }}</p>
+    </div>
+  }
+}
+
+<!--
+  CONEXIONES DE ESTA PLANTILLA
+
+  table.component.ts -> templateUrl carga este HTML. columns() define
+  encabezados y celdas; rows() aporta filas; estadoTabla() controla skeleton,
+  resultados, vacío o error. ejecutarAccion() emite actionTriggered.
+  NgTemplateOutlet -> utiliza la plantilla opcional de una columna con fila
+  como $implicit; sin plantilla se utiliza mostrarCelda().
+  table.component.css -> .tabla, columna_acciones, acciones_tabla, accion_tabla,
+  iconos, estados y data-visibilidad (columnas móvil/escritorio).
+  ../../../../../tailwind.config.js -> utilidades flex, flex-wrap, flex-col,
+  justify-center e items-center durante la compilación de la demo.
+  ../../public-api.ts -> exporta TableComponent y sus tipos genéricos.
+  El consumidor decide columnas, filas y acciones; no hay IDs fijos ni HTTP.
+-->

@@ -98,7 +98,7 @@
 }
 
 #contenedor-tabla {
-  border: var(--borde-fino) dashed var(--color-borde);
+  border: var(--borde-fino) solid var(--color-borde);
   border-radius: var(--radio-sm);
   flex: 1 1 0%;
   min-height: 0;
@@ -106,51 +106,93 @@
   overflow: auto;
 }
 
-/* Muestra temporal de los componentes de la librería. */
-#pruebas-componentes {
-  gap: var(--espacio-xl);
-  margin: auto;
-  padding: var(--espacio-lg);
-  width: min(100%, 760px);
-}
-
-#prueba-tarjetas,
-#prueba-botones {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-lg);
-}
-
-#variantes-tarjeta,
-#ejemplos-selectores {
-  gap: var(--espacio-lg);
-}
-
-#prueba-selectores {
-  gap: var(--espacio-lg);
-}
-
-#titulo-prueba-botones {
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.grupo_botones {
-  align-items: center;
-  gap: var(--espacio-sm);
-}
-
-#contador-clics,
-#encabezado-pulsado,
-#ultima-seleccion {
-  color: var(--color-hielo);
-  font-weight: 600;
-}
-
-#mensaje-construccion {
+/* Control temporal de estados para probar ui-table. */
+#prueba-tabla {
   color: var(--color-texto-secundario);
   font-size: 0.875rem;
-  line-height: 1.25rem;
+  padding: var(--espacio-sm);
+}
+
+#prueba-tabla summary {
+  cursor: pointer;
+}
+
+#prueba-tabla ui-select {
+  margin-top: var(--espacio-sm);
+  max-width: 260px;
+}
+
+#prueba-tabla ui-button {
+  display: inline-block;
+  margin-top: var(--espacio-sm);
+}
+
+#ultima-accion {
+  color: var(--color-hielo);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+#ultima-accion:not(:empty) {
+  padding: var(--espacio-sm);
+}
+
+/* Las celdas personalizadas pertenecen a la demo, no a la tabla genérica. */
+.celda_nombre {
+  flex-direction: column;
+  font-weight: 600;
+  gap: var(--espacio-sm);
+  min-width: 0;
+  text-align: center;
+}
+
+.miniatura {
+  border-radius: var(--radio-sm);
+  flex-shrink: 0;
+  height: 72px;
+  max-width: 100%;
+  object-fit: cover;
+  width: 72px;
+}
+
+.miniatura.dummy {
+  height: 64px;
+  object-fit: contain;
+  width: 64px;
+}
+
+.detalles_celda {
+  font-size: 0.8125rem;
+  gap: var(--espacio-sm);
+  line-height: 1.35;
+}
+
+.detalles_celda dt {
+  color: var(--color-texto-secundario);
+  font-size: 0.75rem;
+}
+
+.estado_dato {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--espacio-xs);
+}
+
+.estado_dato::before {
+  background-color: var(--color-unknown);
+  border-radius: 50%;
+  content: '';
+  flex-shrink: 0;
+  height: 8px;
+  width: 8px;
+}
+
+.estado_dato[data-estado='alive']::before {
+  background-color: var(--color-alive);
+}
+
+.estado_dato[data-estado='dead']::before {
+  background-color: var(--color-dead);
 }
 
 /* Pie de página */
@@ -173,10 +215,39 @@
 }
 
 /* Adaptación Mobile First */
+@media (max-width: 359px) {
+  .miniatura {
+    height: 64px;
+    width: 64px;
+  }
+
+  .miniatura.dummy {
+    height: 56px;
+    width: 56px;
+  }
+}
+
 @media (min-width: 640px) {
   #aplicacion {
     padding-left: var(--espacio-xl);
     padding-right: var(--espacio-xl);
+  }
+}
+
+@media (min-width: 768px) {
+  .celda_nombre {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .miniatura {
+    height: 88px;
+    width: 88px;
+  }
+
+  .miniatura.dummy {
+    height: 72px;
+    width: 72px;
   }
 }
 
@@ -204,6 +275,34 @@
 @media (min-width: 1536px) {
   #imagen-titulo {
     max-width: 400px;
+  }
+
+  .miniatura {
+    height: 96px;
+    width: 96px;
+  }
+
+  .miniatura.dummy {
+    height: 80px;
+    width: 80px;
+  }
+}
+
+/* Ganamos espacio para las filas en móviles de poca altura. */
+@media (max-width: 639px) and (max-height: 600px) {
+  #aplicacion,
+  #contenido,
+  #filtros {
+    gap: var(--espacio-sm);
+  }
+
+  #aplicacion {
+    padding-top: var(--espacio-sm);
+    padding-bottom: var(--espacio-sm);
+  }
+
+  #imagen-titulo {
+    max-width: 200px;
   }
 }
 
@@ -247,12 +346,12 @@
   el fondo, título, borde y padding internos pasan a
   ../../../ui-lib/src/lib/card/card.component.css. #contenedor-tabla
   mantiene el scroll del contenido proyectado dentro de ui-card.
-  #pruebas-componentes, #prueba-selectores, #ejemplos-selectores,
-  #ultima-seleccion, #prueba-tarjetas, #variantes-tarjeta, #encabezado-pulsado,
-  #prueba-botones, #titulo-prueba-botones, .grupo_botones, #contador-clics y
-  #mensaje-construccion -> distribución de los ejemplos temporales.
-  Los botones internos se estilizan en
-  ../../../ui-lib/src/lib/button/button.component.css.
+  #prueba-tabla y #ultima-accion -> controles de prueba temporales.
+  .celda_nombre, .miniatura, .dummy, .detalles_celda y .estado_dato ->
+  plantillas celdaNombre/celdaDetalles/celdaEstado de app.component.html,
+  proyectadas en ui-table. --color-alive/dead/unknown -> puntos de estado.
+  ../../../ui-lib/src/lib/table/table.component.css -> cabecera, filas,
+  acciones y estados genéricos de ui-table.
   #pie y #enlace-api -> footer y enlace.
 
   Ejemplo: ../styles.css (--color-texto-secundario) -> color de

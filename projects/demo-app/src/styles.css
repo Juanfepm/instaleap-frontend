@@ -128,9 +128,11 @@
   app/app.component.css -> utiliza las variables con var() para el fondo,
   los radios y los espaciados del layout.
   ../../ui-lib/src/lib/button/button.component.css,
-  ../../ui-lib/src/lib/card/card.component.css y
-  ../../ui-lib/src/lib/select/select.component.css -> reciben los tokens
-  por herencia CSS para botones, tarjetas y selectores, respectivamente.
+  ../../ui-lib/src/lib/card/card.component.css,
+  ../../ui-lib/src/lib/select/select.component.css y
+  ../../ui-lib/src/lib/table/table.component.css -> reciben los tokens
+  por herencia CSS para botones, tarjetas, selectores y tablas.
+  --color-alive/dead/unknown -> app/app.component.css (.estado_dato).
   app/app.component.html -> recibe fuente, colores base, foco y utilidades.
   ../../../tailwind.config.js -> referencia las variables para generar
   utilidades como bg-panel, border-primario y rounded-control.

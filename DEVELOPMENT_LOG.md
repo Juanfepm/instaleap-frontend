@@ -201,3 +201,29 @@ Los prompts iniciales autorizados y el resumen de las decisiones se encuentran e
 - Sin nuevas dependencias. Select queda local hasta aprobación; el siguiente
   componente es ui-table. El mensaje del usuario continúa el plan aprobado,
   por lo que no se añadió como entrada independiente al historial de prompts.
+
+## 17 de diciembre de 2026 - Componente ui-table
+
+- Tras el visto bueno de ui-select se creó el commit f62e3eb. Se comprobó
+  que main y origin/main están sincronizados.
+- TableComponent genérico, standalone y OnPush recibe columnas y filas
+  tipadas, carga, mensajes de vacío/error y emite actionTriggered con el
+  registro completo. Usa una tabla HTML nativa y permite plantillas de celda
+  y visibilidad por resolución sin acoplar la biblioteca a la API.
+- La aplicación utiliza muestras locales de Characters, Locations y Episodes
+  para probar la tabla y sus filtros. Se añadieron los dummies, columna de
+  detalles móvil, acciones More/View y Delete, y un control temporal de
+  estados. Las acciones solo notifican el registro; no lo eliminan ni abren
+  diálogos todavía. No se modificó RecursosService.
+- Se verificaron la compilación de la librería, ngc de la demo y 18 pruebas
+  de lógica (4 table, 4 select, 3 card, 3 button y 4 API). No hay nuevas
+  dependencias.
+- En localhost se probaron los tres recursos, el filtro Dead, carga con cinco
+  skeletons, error, ausencia de resultados, recuperación y eventos View/Delete.
+  Se comprobaron 320 × 568, 390 × 844, 1280 × 720 y 1920 × 1080 sin desborde
+  horizontal. Los botones miden 44 × 44 px; la cabecera es sticky y el scroll
+  de los registros no desplaza los filtros. Se compactó el encabezado en
+  pantallas móviles de poca altura.
+- Queda local para revisión. La próxima fase conecta el servicio de datos a
+  los cuatro componentes y desarrolla el detalle y la confirmación. El
+  mensaje del usuario aprobó continuar el plan; no se añadió otro prompt.

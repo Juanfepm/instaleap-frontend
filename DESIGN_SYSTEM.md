@@ -311,8 +311,13 @@ en móvil/HD/Full HD y el radio es 16 px. `ui-select` conserva el fondo,
 borde, mínimo táctil de 44 px, radio de 12 px, etiqueta visible y flecha
 centrada en 24 px. Durante la carga sustituye la flecha por un spinner;
 los estados deshabilitados conservan contraste diferenciado. Los filtros
-usan datos estáticos y siguen fuera de la zona de scroll. Table y la
-integración de datos aún están pendientes.
+usan datos estáticos y siguen fuera de la zona de scroll. `ui-table`
+implementa la cabecera sticky, columnas agrupadas por debajo de 768 px,
+acciones de 44 px con More/View y Delete, skeleton, vacío y error. Los
+dummies locales y las etiquetas de estado se renderizan en las plantillas
+de la demo; las dimensiones de miniaturas siguen la tabla de medidas.
+La integración de datos, los modales y las acciones definitivas aún están
+pendientes.
 
 
 ### Convención de código HTML/CSS aprobada

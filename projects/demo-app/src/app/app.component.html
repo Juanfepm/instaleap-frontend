@@ -24,7 +24,7 @@
         placeholder="Select resource"
         [options]="opcionesRecurso"
         [(value)]="recursoSeleccionado"
-        (selectionChange)="cambiarRecurso($event)"
+        (selectionChange)="cambiarRecurso()"
       ></ui-select>
 
       <div id="filtro-estado" class="filtro">
@@ -34,7 +34,6 @@
           [options]="opcionesEstado"
           [(value)]="estadoSeleccionado"
           [disabled]="!permiteFiltroEstado()"
-          (selectionChange)="registrarSeleccion($event)"
         ></ui-select>
 
         @if (!permiteFiltroEstado()) {
@@ -47,85 +46,34 @@
       <ui-card
         [title]="tituloRecurso()"
         elevation="outlined"
-        (headerClicked)="registrarEncabezado(tituloRecurso())"
       >
-        <!-- Solo este contenedor se desplazará cuando existan registros. -->
-        <div id="contenedor-tabla" class="flex">
-          <!-- Contenido temporal que Angular proyecta dentro de ui-card. -->
-          <div id="pruebas-componentes" class="flex flex-col">
-            <section id="prueba-selectores" aria-label="Select component preview" class="flex flex-col">
-              <div id="ejemplos-selectores" class="grid grid-cols-1 sm:grid-cols-2">
-                <ui-select
-                  label="Placeholder example"
-                  placeholder="Choose a resource"
-                  [options]="opcionesRecurso"
-                  (selectionChange)="registrarSeleccion($event)"
-                ></ui-select>
-                <ui-select label="Loading example" placeholder="Loading options..." [loading]="true"></ui-select>
-              </div>
+        <!-- Solo este contenedor se desplaza; los filtros quedan fuera. -->
+        <div id="contenedor-tabla">
+          <details id="prueba-tabla">
+            <summary>Preview (sample data)</summary>
+            <ui-select
+              label="Preview state"
+              [options]="opcionesPrueba"
+              [(value)]="estadoPrueba"
+            ></ui-select>
+            <ui-button label="Reset preview" size="sm" variant="secondary" (clicked)="reiniciarPrueba()"></ui-button>
+          </details>
 
-              <p id="ultima-seleccion" aria-live="polite">
-                @if (ultimaSeleccion(); as opcion) {
-                  Selected option: {{ opcion.label }} ({{ opcion.value === '' ? 'empty value' : opcion.value }})
-                } @else {
-                  Selected option: None yet
-                }
-              </p>
-            </section>
+          <p id="ultima-accion" aria-live="polite">
+            @if (ultimaAccion(); as evento) {
+              {{ evento.action === 'view' ? 'View' : 'Delete' }}: {{ evento.row.nombre }} (preview only)
+            }
+          </p>
 
-            <section id="prueba-tarjetas" aria-label="Card component preview">
-              <div id="variantes-tarjeta" class="grid grid-cols-1 sm:grid-cols-2">
-                <ui-card
-                  title="Flat"
-                  subtitle="No shadow"
-                  elevation="flat"
-                  (headerClicked)="registrarEncabezado('Flat')"
-                >
-                  <p>Projected text.</p>
-                </ui-card>
-
-                <ui-card
-                  title="Raised"
-                  subtitle="Soft shadow"
-                  elevation="raised"
-                  (headerClicked)="registrarEncabezado('Raised')"
-                >
-                  <ui-button label="Projected button" size="sm" (clicked)="registrarClic()"></ui-button>
-                </ui-card>
-              </div>
-
-              <p id="encabezado-pulsado" aria-live="polite">
-                Last header: {{ encabezadoPulsado() ?? 'None' }}
-              </p>
-            </section>
-
-            <section id="prueba-botones" aria-labelledby="titulo-prueba-botones">
-              <h3 id="titulo-prueba-botones">Button component — preview</h3>
-
-              <div class="grupo_botones flex flex-wrap">
-                <ui-button label="Primary" (clicked)="registrarClic()"></ui-button>
-                <ui-button label="Secondary" variant="secondary" (clicked)="registrarClic()"></ui-button>
-                <ui-button label="Danger" variant="danger" (clicked)="registrarClic()"></ui-button>
-              </div>
-
-              <div class="grupo_botones flex flex-wrap">
-                <ui-button label="Small" size="sm" (clicked)="registrarClic()"></ui-button>
-                <ui-button label="Medium" size="md" (clicked)="registrarClic()"></ui-button>
-                <ui-button label="Large" size="lg" (clicked)="registrarClic()"></ui-button>
-              </div>
-
-              <div class="grupo_botones flex flex-wrap">
-                <ui-button label="Disabled" [disabled]="true" (clicked)="registrarClic()"></ui-button>
-                <ui-button label="Loading" [loading]="true" (clicked)="registrarClic()"></ui-button>
-              </div>
-
-              <p id="contador-clics" aria-live="polite">Clicks recorded: {{ clics() }}</p>
-            </section>
-
-            <p id="mensaje-construccion">
-              The results table and API integration are still under construction.
-            </p>
-          </div>
+          <ui-table
+            id="tabla-recursos"
+            [columns]="columnasTabla()"
+            [rows]="filasTabla()"
+            [loading]="cargandoTabla()"
+            [errorMessage]="errorTabla()"
+            emptyMessage="No results found."
+            (actionTriggered)="registrarAccion($event)"
+          ></ui-table>
         </div>
       </ui-card>
     </section>
@@ -138,6 +86,39 @@
   </footer>
 </div>
 
+<!-- Plantillas que la demo proporciona a columnas específicas de la tabla. -->
+<ng-template #celdaNombre let-fila>
+  <div class="celda_nombre flex items-center">
+    <img
+      class="miniatura"
+      [class.dummy]="fila.tipoRecurso !== 'character'"
+      [src]="fila.imagen"
+      alt=""
+      loading="lazy"
+    >
+    <span>{{ fila.nombre }}</span>
+  </div>
+</ng-template>
+
+<ng-template #celdaDetalles let-fila>
+  <dl class="detalles_celda flex flex-col">
+    @for (detalle of fila.detalles; track detalle.etiqueta) {
+      <div>
+        <dt>{{ detalle.etiqueta }}</dt>
+        @if (detalle.etiqueta === 'Status') {
+          <dd class="estado_dato" [attr.data-estado]="detalle.valor.toLowerCase()">{{ detalle.valor }}</dd>
+        } @else {
+          <dd>{{ detalle.valor }}</dd>
+        }
+      </div>
+    }
+  </dl>
+</ng-template>
+
+<ng-template #celdaEstado let-fila>
+  <span class="estado_dato" [attr.data-estado]="fila.estado?.toLowerCase()">{{ fila.estado }}</span>
+</ng-template>
+
 <!--
   CONEXIONES DE ESTA PLANTILLA
 
@@ -148,14 +129,12 @@
   Archivos de los que recibe estilos:
   app.component.css -> IDs: aplicacion, encabezado, titulo-principal,
   imagen-titulo, subtitulo, contenido, filtros, resultados,
-  contenedor-tabla, motivo-filtro-estado, pruebas-componentes, prueba-selectores,
-  ejemplos-selectores, ultima-seleccion, prueba-tarjetas, variantes-tarjeta,
-  encabezado-pulsado, prueba-botones, titulo-prueba-botones, contador-clics,
-  mensaje-construccion, pie y enlace-api.
-  app.component.css -> clases: filtro y grupo_botones (agrupa los ejemplos).
+  contenedor-tabla, motivo-filtro-estado, prueba-tabla, ultima-accion, pie y enlace-api.
+  app.component.css -> .filtro, .celda_nombre, .miniatura, .dummy,
+  .detalles_celda y .estado_dato (plantillas de celdas proporcionadas por la demo).
   ../styles.css -> fuente Inter, colores, medidas y estilo global.
   ../styles.css + ../../../../tailwind.config.js -> utilidades flex, flex-col,
-  items-center, flex-wrap, grid, grid-cols-1 y sm:grid-cols-2 de Tailwind.
+  items-center, grid, grid-cols-1 y sm:grid-cols-2 de Tailwind.
   ../../../../.postcssrc.json -> procesamiento de Tailwind durante la compilación.
 
   Ejemplo del recorrido de un selector:
@@ -165,18 +144,21 @@
 
   Recurso: ../assets/images/resource-title.png -> img imagen-titulo.
   Angular sirve esa imagen mediante assets en ../../../../angular.json.
-  ../../../ui-lib/src/public-api.ts -> ButtonComponent -> import de 'ui-lib'
-  en app.component.ts -> ui-button en esta plantilla. Cada botón usa
-  button.component.html y button.component.css. Su evento clicked
-  llega a registrarClic() en app.component.ts y actualiza el contador clics().
   ../../../ui-lib/src/public-api.ts -> CardComponent -> ui-card.
   card.component.html recibe title, subtitle y elevation como inputs, y
   ng-content aloja los hijos de ui-card de esta plantilla (incluido
-  contenedor-tabla). headerClicked -> registrarEncabezado() en app.component.ts.
+  contenedor-tabla).
   card.component.css define el aspecto interno de todas las tarjetas.
   ../../../ui-lib/src/public-api.ts -> SelectComponent -> ui-select.
   app.component.ts -> opcionesRecurso/opcionesEstado y signals locales.
   [(value)] vincula esos signals con el model() de select.component.ts;
-  selectionChange -> cambiarRecurso() o registrarSeleccion() en la demo.
+  selectionChange de Resource -> cambiarRecurso() reinicia Status.
+  ../../../ui-lib/src/public-api.ts -> TableComponent -> ui-table.
+  muestras-tabla.ts -> filasTabla() en app.component.ts; columnasTabla()
+  configura key/header y las plantillas celdaNombre, celdaDetalles y celdaEstado.
+  table.component.html recibe las filas y usa las plantillas de esta vista;
+  actionTriggered -> registrarAccion() -> ultimaAccion(). Las imágenes son
+  los dummies locales de ../assets/images, sin consultas de registros.
+  ButtonComponent -> ui-button del control temporal -> reiniciarPrueba().
   No se reciben datos de recursos.service.ts en esta plantilla todavía.
 -->
